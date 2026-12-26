@@ -1041,6 +1041,7 @@ test("computer commands stay local, and diagnostic IPC rejects an unrelated fram
 test("without a chosen screen, the computer check is about the one with the pointer", async (t) => {
   const bounds = { x: 1000, y: 0, width: 1600, height: 900 };
   const submit = loadCommand(t, class {}, {}, () => ({ x: 1200, y: 300 }), {
+    platform: "win32",
     displays: [{ id: 2, bounds, scaleFactor: 1.5 }],
     media: () => ({ value: "data:image/jpeg;base64,QUJD" }),
     nativeImage: { createFromDataURL: () => ({ isEmpty: () => false }) },
