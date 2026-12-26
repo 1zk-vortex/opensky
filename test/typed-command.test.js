@@ -47,7 +47,11 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
     screen: {
       getCursorScreenPoint: cursor,
       getPrimaryDisplay: () => display,
-      getAllDisplays: () => [display],
+      getAllDisplays: () => [display, ...(options.displays ?? [])],
+      getDisplayNearestPoint: ({ x }) =>
+        [display, ...(options.displays ?? [])].find(
+          ({ bounds }) => x >= bounds.x && x < bounds.x + bounds.width,
+        ),
       getDisplayMatching: () => ({
         ...display,
         workArea: display.bounds,
@@ -213,6 +217,12 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
   submit.last = () => webContents.last;
   submit.opened = () => webContents.opened;
   submit.diagnostics = (event) => handles.get("testAccess")(event);
+  submit.choose = (value) =>
+    handles.get("set")(
+      { sender: webContents, senderFrame: webContents.mainFrame },
+      "workScreen",
+      value,
+    );
   submit.permission = (action, event = {}) =>
     handles.get("permissions")(
       { sender: webContents, senderFrame: webContents.mainFrame, ...event },
@@ -1025,6 +1035,27 @@ test("computer commands stay local, and diagnostic IPC rejects an unrelated fram
     submit.diagnostics({ sender: submit.bar.webContents, senderFrame: {} }),
     /current task/,
   );
+});
+
+// "Move the pointer onto the selected display" made no sense if none was chosen.
+test("without a chosen screen, the computer check is about the one with the pointer", async (t) => {
+  const bounds = { x: 1000, y: 0, width: 1600, height: 900 };
+  const submit = loadCommand(t, class {}, {}, () => ({ x: 1200, y: 300 }), {
+    displays: [{ id: 2, bounds, scaleFactor: 1.5 }],
+    media: () => ({ value: "data:image/jpeg;base64,QUJD" }),
+    nativeImage: { createFromDataURL: () => ({ isEmpty: () => false }) },
+  });
+  const { webContents } = submit.bar;
+  const event = { sender: webContents, senderFrame: webContents.mainFrame };
+  const check = async () => {
+    const rows = await submit.diagnostics(event);
+    const row = (name) => rows.find((r) => r.name === name);
+    return [row("Display").detail, row("Pointer").ok];
+  };
+  assert.deepEqual(await check(), ["1600 × 900 · 150%", true]);
+  // A chosen screen stays, wherever the pointer is.
+  await submit.choose(1);
+  assert.deepEqual(await check(), ["1000 × 800 · 100%", false]);
 });
 
 test("window selection, reviewed native press, capture and Stop stay bound to the same source", async (t) => {
