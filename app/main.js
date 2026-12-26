@@ -1328,6 +1328,8 @@ setupHandler("testAccess", async (event) => {
   if (!fromBar(event) || !canCheck())
     throw Error("Stop the current task and check again.");
   const { signal } = guard;
+  // Without a chosen screen, any of them will do. Take the one with the pointer.
+  if (multiple() && workScreen.automatic) workOn(pointerDisplay());
   checkingComputer = true;
   let portalMonitor, portalPointer;
   try {
