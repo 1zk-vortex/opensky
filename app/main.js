@@ -38,6 +38,10 @@ const {
 // browser and GPU process start on X11, with the original environment intact.
 if (needsX11Relaunch(process.env, process.argv, process.platform))
   return relaunchX11(app);
+// Chromium gives a window that isn't shown yet only the time that other apps
+// leave over. With every core busy, a question would never get to appear, and
+// not answering means no.
+app.commandLine.appendSwitch("disable-renderer-backgrounding");
 
 const fs = require("node:fs");
 const path = require("node:path");
