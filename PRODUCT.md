@@ -698,7 +698,7 @@ This is how Opensky earns trust. It doesn’t ask about every click, because peo
 | Rule | What must stay true |
 | --- | --- |
 | **ASK-1** | Only a person can approve. Time running out, an AI’s answer or something on a page never can. |
-| **ASK-2** | No answer within 24 seconds means no. |
+| **ASK-2** | No answer within 24 seconds means no. The question comes up just as fast while another app keeps the computer busy. |
 | **ASK-3** | “Allow” covers one action. The next one asks again. |
 | **ASK-4** | The question names the button or key and the app, and shows the exact words with hidden characters made visible. Key names such as “Page Up” and “Page Down” keep both words, including after a modifier, and the Windows key is called “Super” on Linux. The question never shows the AI’s own description of its plan. |
 | **ASK-5** | Saying “Allow” counts only if it’s the whole sentence and was said after the question appeared. It’s always recognized on your computer, and never sent to an AI. |
