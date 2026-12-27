@@ -236,7 +236,8 @@ async function typeWindowsText(text, driver, check, delay, target) {
 // No event starts with a space if there's another way. macOS takes two such
 // events in a row for a double space. It can turn that into a full stop, and in
 // Mail and Safari the text after it arrives first. Only a gap of more than 17
-// spaces needs one. From the second one on, each is a part of its own.
+// spaces needs one. From the second one on, each is a part of its own. After a
+// double space a new event starts, or Mail keeps only one of the two.
 function* macText(text) {
   const segments = new Intl.Segmenter("und", { granularity: "grapheme" });
   const pieces = [...segments.segment(text)].flatMap(({ segment }) =>
@@ -255,6 +256,7 @@ function* macText(text) {
     if (
       last &&
       (!alone || space) &&
+      (space || control || !last.join("").endsWith("  ")) &&
       // Leave room for a space and a line break after it.
       joined.length <= (control ? 20 : space ? 18 : 17) &&
       (size(joined) <= 12 || control || space)

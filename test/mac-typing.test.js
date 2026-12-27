@@ -165,6 +165,8 @@ test("no key event starts with a space, so long text arrives in order", () => {
     assert.equal(pieces(text).join(""), text);
     assert(!pieces(text).some((piece) => /^ /.test(piece)), text);
     assert(pieces(text).every((piece) => piece.length <= 20));
+    // Mail drops one of two spaces that have more text after them.
+    assert(!pieces(text).some((piece) => /  [^\s]/.test(piece)), text);
   }
 });
 
