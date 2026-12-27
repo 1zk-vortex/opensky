@@ -106,8 +106,9 @@ function quartz() {
         }
     },
     scroll: (dy) => emit(wheel(null, 0, 1, -dy)),
-    // Where the last key of a shortcut is on this Mac's keyboard.
-    find: macKeys(ffi),
+    // Where the last key of a shortcut is on this Mac's keyboard, and whether a
+    // digit needs Shift there.
+    ...macKeys(ffi),
     key(code, down, mask) {
       const e = keyboard(null, code, down);
       flags(e, mask);
