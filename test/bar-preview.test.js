@@ -1377,9 +1377,32 @@ test("the field has the keyboard before the first key, also while it can't be se
   assert.equal(get("carry").hidden, true);
   assert.deepEqual(ready(), { keyboard: true, seen: true });
   assert.deepEqual(sent, [["warm"]]);
+
+  // When the work is over, the next request can be typed right away, also
+  // while the bar still says so.
+  field.value = "";
+  await ui("status", "Working…");
+  await ui("end", { kind: "done", text: "Done" });
+  assert.deepEqual(ready(), { keyboard: true, seen: false });
+  sent.length = 0;
+  type("n");
+  assert.equal(get("mark").hidden, true);
+  assert.deepEqual(ready(), { keyboard: true, seen: true });
+  assert.deepEqual(sent, [["warm"]]);
   field.value = "";
   await ui("status", "Working…");
   assert.equal(field.hidden, true);
+  get("stop").focus();
+  await ui("end", {
+    kind: "notice",
+    notice: { title: "Paused", text: "", right: { label: "OK", act: "" } },
+  });
+  assert.equal(get("stop").hidden, true);
+  assert.deepEqual(ready(), { keyboard: true, seen: true });
+  // Later it only gets the keyboard from a click or a key.
+  get("gear").focus();
+  await ui("busy", false);
+  assert.equal(active(), get("gear"));
 });
 
 test("the field doesn't take the keyboard from a button or submit while it can't be seen", async (t) => {

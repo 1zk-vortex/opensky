@@ -98,6 +98,7 @@ function refresh() {
   // An input method such as Korean only works in a field that has the
   // keyboard. While typing is possible the field is there, only unseen.
   const unseen = !idle && typable();
+  const back = input.hidden;
   panel.classList.toggle("unseen", unseen);
   input.hidden = !idle && !unseen;
   const hasReply = !$("sheet").hidden && $("sheet").dataset.kind === "reply";
@@ -140,7 +141,10 @@ function refresh() {
   else wave.stop();
   // The button that had the keyboard may just have gone.
   const at = document.activeElement;
-  if (unseen && (!at || at === document.body || at.closest("[hidden]")))
+  if (
+    (unseen || (idle && back && !open)) &&
+    (!at || at === document.body || at.closest("[hidden]"))
+  )
     input.focus();
   fit();
 }
@@ -536,15 +540,16 @@ async function listenOnOpen() {
 }
 // Typing instead of speaking goes into the bar and stops listening. Words that
 // were heard are already a request.
+const ended = () => ["paused", "done"].includes(mode);
 function typable() {
-  return waiting || mode === "paused" || (mode === "listening" && !said);
+  return waiting || ended() || (mode === "listening" && !said);
 }
 function typing() {
   if (!typable()) return;
-  const paused = mode === "paused";
-  if (paused) show("idle");
+  const quiet = ended() && !voice;
+  if (ended()) show("idle");
   // After a pause the microphone can still be on.
-  if (!paused || voice) {
+  if (!quiet) {
     reset();
     sky.send("stop");
   }
