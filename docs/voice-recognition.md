@@ -93,7 +93,7 @@ Turbo was the most accurate by word count in that run. It used 574 MB of weights
 
 Yes. On the same audio, [NVIDIA Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3), [Whisper Turbo](https://huggingface.co/openai/whisper-large-v3-turbo) and Small all heard “type stock” when the script said “type stop”. Keeping only unanimous actions still let that error through. About half the intended actions would have needed another way to proceed.
 
-This comparison deliberately stresses literal typing. We replayed **648 English clips** including 234 dictation requests, 120 other shortcuts, 30 standalone Stop commands and 264 requests that should trigger none of those local actions. The first three groups give 384 opportunities to choose the correct action. A wrong action on the other 264 counts separately. Every model received the same PCM and the same macOS action scorer, including Automatic’s multilingual shortcuts. We simulated the decision without acting on any transcript.
+This comparison deliberately stresses literal typing. We replayed **648 English clips** including 234 dictation requests, 120 other shortcuts, 30 standalone Stop commands and 264 requests that should trigger none of those local actions. The first three groups give 384 opportunities to choose the correct action. A wrong action on the other 264 counts separately. Every model received the same PCM and the same macOS action scorer, including Automatic’s multilingual shortcuts. We simulated the decision without acting on any transcript. “Please stop” was one of the 264 then, with six clips. It’s the same as Stop now, so a replay counts 36 Stop commands, 390 opportunities and 258 other requests.
 
 | Recognizer | Word errors | Exact transcripts / 648 | Correct actions / 384 | Wrong / 384 | Missed / 384 | False actions / 264 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -272,6 +272,8 @@ The same clips went through three versions on the Mac above, one run at a time, 
 - **Base, as on Windows and Intel Macs.** Read with Base on the same Mac, the merged code hears speech as main does: as many commands were right in every set, none of the 1,032 requests in other languages came out differently, and 8 of the 5,734 English clips did. Sounds are the difference. This branch switches Whisper’s own silence rule off, and main’s check for noise leans on that rule. One of the 202 clips of sounds became words: wind, read as a web address. Without [the rule for Base](#sounds-that-arent-speech) three did, and on main none.
 
 After the merge was committed, the held-out clips, the recordings and the sounds went through it once more: 406 right commands of 600, 24.20% wrong words, the recordings as before and the same three sounds. Whisper’s retries are random, so counts move by a few between runs of the same code.
+
+Main has since made “Please stop” the same as Stop. Nine of the 4,464 clips are that sentence, and every number in this document counts them as a request for an AI. Scored as Stop, each version has eight more right commands, of 2,118: 1,142, 1,559 and 1,561. No other reading is scored differently, and no sound became a Stop.
 
 ## What other voice apps do
 
