@@ -1,12 +1,15 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { EventEmitter } = require("node:events");
+const { spawn } = require("node:child_process");
+const { EventEmitter, once } = require("node:events");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { WhisperServer, files, programs } = require("../app/whisper");
 const { ModelServer } = require("../app/on-device");
+const { keepInMemory } = require("../app/windows-memory");
 const LocalVision = require("../app/local-vision");
+const { wave } = require("../app/speech");
 const {
   ready,
   transcribe,
@@ -40,8 +43,10 @@ function fixture(options = {}) {
       stdio,
       pid: launched.length + 1,
       stdin: Object.assign(new EventEmitter(), { end() {} }),
-      kill() {
+      kill(signal) {
         child.killed = true;
+        // One that hangs doesn't get to handle any other signal.
+        assert.equal(signal, "SIGKILL");
       },
     });
     launched.push(child);
@@ -53,6 +58,8 @@ function fixture(options = {}) {
     arch: "x64",
     request: healthy,
     prioritize() {},
+    keep() {},
+    free: () => 0.5,
     ...options,
     spawn,
   });
@@ -115,6 +122,87 @@ test("on Windows, speech goes before programs that use the whole processor", asy
   assert.match(await refused.server.start(), /^http:/);
   assert.equal(refused.launched.length, 1);
 });
+
+test("Windows leaves the speech program in memory once it has warmed up", async () => {
+  const steps = [];
+  const watched = (extra) =>
+    fixture({
+      request: async (url) => {
+        if (url.endsWith("/inference")) steps.push("warm");
+        return healthy(url);
+      },
+      keep: (pid) => steps.push(pid),
+      ...extra,
+    });
+  await watched().server.start();
+  assert.deepEqual(steps, ["warm", 1]);
+  // A Mac makes memory smaller instead of using the disk first.
+  await watched({ platform: "darwin" }).server.start();
+  assert.deepEqual(steps, ["warm", 1, "warm"]);
+  // Speech still works on a PC that doesn't allow it.
+  const refused = fixture({
+    keep() {
+      throw Error("Access denied");
+    },
+  });
+  assert.match(await refused.server.start(), /^http:/);
+  assert.equal(refused.launched.length, 1);
+});
+
+test("the memory limit is what the program uses, and its handle is closed", () => {
+  const calls = [];
+  let handle = 9n,
+    known = 1;
+  const system = {
+    OpenProcess(access, inherit, pid) {
+      calls.push(["open", access, inherit, pid]);
+      return handle;
+    },
+    K32GetProcessMemoryInfo(program, counters, size) {
+      assert.deepEqual([program, size], [handle, counters.length]);
+      assert.equal(counters.readUInt32LE(0), size);
+      counters.writeBigUInt64LE(170000000n, 16);
+      return known;
+    },
+    SetProcessWorkingSetSizeEx(...change) {
+      calls.push(["limit", ...change]);
+      return 1;
+    },
+    CloseHandle: (program) => calls.push(["close", program]),
+  };
+  const ffi = {
+    load: () => ({
+      func: (signature) => system[signature.match(/\w+(?=\()/)[0]],
+    }),
+  };
+  const open = ["open", 0x1100, 0, 42];
+  assert.equal(keepInMemory(42, ffi), true);
+  assert.deepEqual(calls.splice(0), [
+    open,
+    ["limit", 9n, 170000000, 340000000, 9],
+    ["close", 9n],
+  ]);
+  known = 0;
+  assert.equal(keepInMemory(42, ffi), false);
+  assert.deepEqual(calls.splice(0), [open, ["close", 9n]]);
+  handle = null;
+  assert.equal(keepInMemory(42, ffi), false);
+  assert.deepEqual(calls, [open]);
+});
+
+test(
+  "Windows accepts the limit for a real program",
+  { skip: process.platform !== "win32" },
+  async () => {
+    const child = spawn(process.execPath, ["-e", "setInterval(() => {}, 1e3)"]);
+    await once(child, "spawn");
+    try {
+      assert.equal(keepInMemory(child.pid), true);
+    } finally {
+      child.kill();
+    }
+  },
+);
 
 test("a slow packaged Whisper skips previews and still runs the final command", async (t) => {
   t.after(() => usePackagedWhisper(null));
@@ -582,16 +670,84 @@ test("a barely fast enough short window does not put a full preview ahead of the
   }
 });
 
-test("a timeout changes only the next request on the same server and never resends audio", async (t) => {
+// After a problem with the graphics chip, a Mac refuses everything from that
+// program until it's started again.
+test("a speech program that's stuck is replaced for the next request", async (t) => {
+  t.after(() => usePackagedWhisper(null));
+  const { signal } = new AbortController();
+  const failures = {
+    "an error for every clip": async () => ({ ok: false, status: 500 }),
+    "an answer without words": async () => ok({ error: "failed" }),
+    "an answer nobody can read": async () => ({
+      ok: true,
+      json: async () => JSON.parse("<html>"),
+    }),
+    "no answer at all": async () => {
+      throw new DOMException("too long", "TimeoutError");
+    },
+  };
+  for (const [name, fail] of Object.entries(failures)) {
+    const { server, launched } = fixture();
+    t.after(() => server.close());
+    usePackagedWhisper(server);
+    const urls = [];
+    let stuck = true;
+    const request = async (url) => {
+      urls.push(url);
+      return launched.length === 1 && stuck ? fail() : healthy(url);
+    };
+    await assert.rejects(transcribe(wav, request, signal, "en"), (error) => {
+      assert.match(error.message, /Voice stopped unexpectedly|30 seconds/);
+      return true;
+    });
+    assert.equal(launched[0].killed, true, name);
+    // Nothing starts and no sound is sent again until somebody speaks.
+    assert.equal(launched.length, 1, name);
+    assert.equal(urls.length, 1, name);
+    // The old one can take a moment to go away.
+    const said = transcribe(wav, request, signal, "en");
+    launched[0].emit("exit", null);
+    assert.equal(await said, "Scroll down", name);
+    assert.equal(launched.length, 2, name);
+    assert.equal(launched[1].killed, undefined, name);
+    assert.notEqual(urls[0], urls[1], name);
+    // Somebody who presses Stop doesn't mean that the program is broken.
+    stuck = false;
+    const stop = new AbortController();
+    await assert.rejects(
+      transcribe(
+        wav,
+        async () => {
+          stop.abort();
+          throw stop.signal.reason;
+        },
+        stop.signal,
+        "en",
+      ),
+    );
+    assert.equal(launched[1].killed, undefined, name);
+  }
+});
+
+test("a server that people run themselves is never stopped", async () => {
+  for (const reply of [{ ok: false, status: 500 }, ok({ error: "failed" })])
+    await assert.rejects(
+      transcribe(wav, async () => reply, new AbortController().signal, "en"),
+      /Check whisper-server|Missing local transcript/,
+    );
+});
+
+test("on a slow computer, a timeout changes only the next request and never resends audio", async (t) => {
   t.after(() => usePackagedWhisper(null));
   const { wave } = require("../app/speech");
   const data = wave(Buffer.alloc(64000, 8), 16000);
-  const { server } = fixture();
+  const { server, launched } = fixture();
   t.after(() => server.close());
   usePackagedWhisper(server);
+  await server.start();
   const sizes = [];
-  for (const failure of ["AbortError", "TimeoutError"]) {
-    await assert.rejects(
+  const fail = (failure) =>
+    assert.rejects(
       transcribe(
         data,
         async (_, { body }) => {
@@ -602,7 +758,9 @@ test("a timeout changes only the next request on the same server and never resen
         "en",
       ),
     );
-  }
+  await fail("AbortError");
+  server.inferenceMs = 9000;
+  await fail("TimeoutError");
   const read = async (_, { body }) => {
     sizes.push(body.get("audio_ctx"));
     return ok({ text: "Stop." });
@@ -612,7 +770,59 @@ test("a timeout changes only the next request on the same server and never resen
   t.after(() => other.close());
   usePackagedWhisper(other);
   await transcribe(data, read, new AbortController().signal, "en");
-  assert.deepEqual(sizes, [null, null, "1024", null]);
+  assert.deepEqual(sizes, [null, "1024", "1024", null]);
+  assert.equal(launched.length, 1);
+  // Twice in a row is more than slow.
+  usePackagedWhisper(server);
+  server.inferenceMs = 9000;
+  await fail("TimeoutError");
+  assert.equal(launched[0].killed, undefined);
+  await fail("TimeoutError");
+  assert.equal(launched[0].killed, true);
+});
+
+test("a program that's slow because memory is full isn't thrown away", async (t) => {
+  t.after(() => usePackagedWhisper(null));
+  let free = 0.1;
+  const late = async () => {
+    throw new DOMException("too long", "TimeoutError");
+  };
+  const say = (request) =>
+    transcribe(wav, request, new AbortController().signal, "en");
+  const full = /^Error: Your computer’s memory is full\. Close /;
+  const stopped = /^Error: Voice stopped unexpectedly/;
+  const { server, launched } = fixture({ free: () => free });
+  t.after(() => server.close());
+  usePackagedWhisper(server);
+  await server.start();
+  // It was quick before. Windows had moved it out to the disk.
+  server.inferenceMs = 200;
+  await assert.rejects(say(late), full);
+  assert.equal(launched[0].killed, undefined);
+  assert.equal(await say(healthy), "Scroll down");
+  // The connection can break then, too.
+  const lost = async () => {
+    throw TypeError("fetch failed");
+  };
+  await assert.rejects(say(lost), full);
+  assert.equal(launched[0].killed, undefined);
+  // Twice in a row, it's stuck as well.
+  await assert.rejects(say(late), full);
+  await assert.rejects(say(late), stopped);
+  assert.equal(launched[0].killed, true);
+  // With enough memory, one that was quick before is stuck at once.
+  await server.start();
+  free = 0.4;
+  server.inferenceMs = 200;
+  await assert.rejects(say(lost), stopped);
+  await assert.rejects(say(late), stopped);
+  // A Mac counts what it could free up as used.
+  const mac = fixture({ free: () => 0.01, platform: "darwin" });
+  t.after(() => mac.server.close());
+  usePackagedWhisper(mac.server);
+  await mac.server.start();
+  mac.server.inferenceMs = 200;
+  await assert.rejects(say(late), stopped);
 });
 
 // Answers like the packaged server: the words, and with `verbose_json` how
@@ -658,6 +868,7 @@ test("Automatic starts with the likely language and listens again only if it was
     en: "Oven Chrome",
     es: "Abre Chrome",
     ja: "クロームを開いて",
+    fr: "Ouvre Chrome",
   };
   const spanish = await hear({ es: 0.97, en: 0.002 }, texts);
   assert.equal(spanish.text, "Abre Chrome");
@@ -672,6 +883,9 @@ test("Automatic starts with the likely language and listens again only if it was
   // A noise isn't a language.
   await hear({ nn: 0.4, en: 0.1 }, { nn: "[BLANK_AUDIO]" });
   assert.deepEqual((await hear({ ja: 0.9 }, texts)).languages, ["ja"]);
+  // French has its own words too.
+  const french = await hear({ fr: 0.97 }, texts);
+  assert.match(french.passes[1].hint, /navigateur, onglet/);
   // A language chosen in Settings is never questioned.
   const chosen = await hear({ es: 0.97 }, texts, "en");
   assert.deepEqual(chosen.languages, ["en"]);
@@ -683,12 +897,20 @@ test("Automatic takes a short request for the computer’s own language before a
     usePackagedWhisper(null);
     expectLanguages([]);
   });
-  const texts = { es: "Abre Chrome", pl: "A w rekrym", en: "Scroll down" };
+  const texts = {
+    es: "Abre Chrome",
+    pl: "A w rekrym",
+    en: "Scroll down",
+    hi: "नीचे स्क्रॉल करो",
+  };
   for (const [languages, odds, expected] of [
     // “Abre Chrome” sounds Polish to the small speech model.
     [["es-ES", "en-GB"], { pl: 0.41, es: 0.2, en: 0.05 }, "es"],
     // Without Spanish on this computer, nothing speaks for it.
     [["en-US"], { pl: 0.41, es: 0.2, en: 0.05 }, "pl"],
+    // “Click the blue button” with an Indian accent, on an English computer.
+    [["en-IN"], { hi: 0.39, en: 0.37, bn: 0.12 }, "en"],
+    [["en-US"], { hi: 0.7, en: 0.05 }, "hi"],
     // Clear speech in a third language stays what it is.
     [["es-ES"], { pl: 0.95, es: 0.01, en: 0.002 }, "pl"],
     // Clear English stays English on a Spanish computer.
@@ -707,6 +929,130 @@ test("Automatic takes a short request for the computer’s own language before a
     assert.equal(passes.at(-1).language, expected);
     assert.ok(passes.length <= 2);
   }
+});
+
+test("Chinese comes in the characters of the computer or the chosen language", async (t) => {
+  t.after(() => {
+    usePackagedWhisper(null);
+    expectLanguages([]);
+  });
+  const simplified = /浏览器、标签页/;
+  const traditional = /瀏覽器、分頁/;
+  for (const [languages, choice, expected] of [
+    [["zh-CN"], "auto", simplified],
+    [["zh-Hans-SG", "zh-TW"], "auto", simplified],
+    [["en-US", "zh-Hant-TW"], "auto", traditional],
+    [["zh-HK"], "zh", traditional],
+    // A choice in Settings comes first.
+    [["zh-TW"], "zh-Hans", simplified],
+    [["zh-CN"], "zh-Hant", traditional],
+    [["de-DE"], "zh-Hans", simplified],
+    // Nothing tells which characters this person reads.
+    [["en-US"], "auto", null],
+    [["en-US"], "zh", null],
+  ]) {
+    const { server } = fixture();
+    t.after(() => server.close());
+    usePackagedWhisper(server);
+    expectLanguages(languages);
+    const { passes, request } = spoken({ zh: 0.98 }, { zh: "打开浏览器" });
+    const { signal } = new AbortController();
+    await transcribe(wav, request, signal, choice);
+    const { language, hint } = passes.at(-1);
+    assert.equal(language, "zh");
+    if (expected) assert.match(hint, expected, languages.join());
+    else assert.equal(hint, null);
+  }
+});
+
+test("a sound without a voice counts as words only if it's heard twice", async (t) => {
+  t.after(() => {
+    usePackagedWhisper(null);
+    expectLanguages([]);
+  });
+  const { server } = fixture();
+  t.after(() => server.close());
+  usePackagedWhisper(server);
+  expectLanguages(["ja-JP"]);
+  // One second at 16 kHz. A voice repeats, here 130 times a second.
+  const sound = (sample) => {
+    const data = Buffer.alloc(32000);
+    for (let i = 4000; i < 12000; i++)
+      data.writeInt16LE(Math.round(sample(i)), i * 2);
+    return wave(data, 16000);
+  };
+  let seed = 7;
+  const random = () =>
+    ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+  const cough = sound(() => random() * 9000);
+  const voice = sound((i) => {
+    const turn = (2 * Math.PI * 130 * i) / 16000;
+    return 6000 * (Math.sin(turn) + 0.5 * Math.sin(3 * turn));
+  });
+  const hear = async (clip, hinted, plain, language = "ja") => {
+    const hints = [];
+    const request = async (_, { body }) => {
+      hints.push(body.get("prompt"));
+      return ok({ text: body.get("prompt") ? hinted : plain });
+    };
+    const { signal } = new AbortController();
+    const text = await transcribe(clip, request, signal, language);
+    return [text, hints.length];
+  };
+  // With the hint words, Whisper makes this out of a cough.
+  assert.deepEqual(await hear(cough, "ブラウォン。", "(咳)"), ["", 2]);
+  assert.deepEqual(await hear(cough, "チャンネル登録よろしく", "おはよう"), [
+    "",
+    2,
+  ]);
+  // A whisper has no voice in it either.
+  assert.deepEqual(await hear(cough, "ブラウザを開いて", "ブラウザー開いて"), [
+    "ブラウザを開いて",
+    2,
+  ]);
+  // It's spelled differently each time, and Hindi can come in Urdu's letters.
+  for (const [hinted, plain, language] of [
+    ["계산기, 예라저", "기산기 열었죠", "ko"],
+    ["点击蓝色按钮", "點擊藍色按鈕", "zh-Hans"],
+    ["नीले बटन पर क्लिक करो", "نیلے باتن پر گلیک کرو", "hi"],
+  ])
+    assert.deepEqual(await hear(cough, hinted, plain, language), [hinted, 2]);
+  // Speech is read once, whatever comes out.
+  assert.deepEqual(await hear(voice, "電卓を開いて", ""), ["電卓を開いて", 1]);
+  // Nothing heard stays nothing.
+  assert.deepEqual(await hear(cough, "[BLANK_AUDIO]", "x"), ["", 1]);
+});
+
+test("descriptions of sounds and the hint words are no request", async () => {
+  const hear = (text, language) =>
+    transcribe(
+      wav,
+      async () => ok({ text }),
+      new AbortController().signal,
+      language,
+    );
+  for (const [text, language] of [
+    ["*clap*", "fr"],
+    ["* Musik *", "de"],
+    ["*bruits de la bêche*", "fr"],
+    ["(笑)", "ja"],
+    ["字幕:J Chong", "zh"],
+    ["字幕製作:貝爾", "zh"],
+    // The hint words, with one of them missing or twice.
+    ["デスクトップ、電卓、メール、設定、カレンダー。", "ja"],
+    ["「ブラウザ、ブラウザ、メール、設定」", "ja"],
+    ["navigateur, onglet, fenêtre.", "fr"],
+  ])
+    assert.equal(await hear(text, language), "", text);
+  for (const [text, language] of [
+    ["打开字幕", "zh"],
+    ["5 * 3 * 2", "en"],
+    // One word can be the answer to a question.
+    ["カレンダー", "ja"],
+    ["navigateur, onglet, musique", "fr"],
+    ["Chrome, Gmail and Slack", "en"],
+  ])
+    assert.equal(await hear(text, language), text);
 });
 
 test("Stop between the two readings ends the request", async (t) => {
@@ -773,14 +1119,15 @@ test("a clear switch away from English gets full padding on Small", async (t) =>
         sizes.push(body.get("audio_ctx"));
         return ok({
           text: body.get("language") === "en" ? "ChungJi" : "중지",
-          language_probabilities: { ko, en: 0.18 },
+          language_probabilities: { ko, en: 0.1 },
         });
       },
       new AbortController().signal,
       "auto",
     );
     assert.equal(text, "중지");
-    assert.deepEqual(sizes, ["512", expected]);
+    // The test sound has no voice in it, so Korean is heard twice.
+    assert.deepEqual(sizes, ["512", expected, expected]);
   }
 });
 
@@ -987,7 +1334,7 @@ test("doubtful words split across segments cannot become a different instruction
   await pending.result;
   await assert.rejects(
     speech.transcript("audio", pending.controller.signal, pending),
-    /recognition failed/,
+    /Voice stopped unexpectedly/,
   );
   assert.deepEqual(calls, ["512", "512", null]);
   assert.deepEqual(events, ["interrupt"]);
@@ -1306,7 +1653,7 @@ test("words that Small only hears after its plain list are not a request", async
   const stopped = await hear("click", 0.3, "", { fail: "cancel" });
   await assert.rejects(stopped.result, { name: "AbortError" });
   const failed = await hear("click", 0.3, "", { fail: "server" });
-  await assert.rejects(failed.result, /recognition failed/);
+  await assert.rejects(failed.result, /Voice stopped unexpectedly/);
   assert.deepEqual(failed.asked, checked);
 });
 
@@ -1326,6 +1673,8 @@ test("a sound that English has no words for is not a request in another language
   // `check` is the English reading after the punctuated list.
   async function hear(english, silent, [to, other], options = {}) {
     const { clip, blocks = 80, check = "", share = 0.4, spoken } = options;
+    // English counts three times, so another language needs more than that.
+    const { en = 0.1 } = options;
     const data = wave(Buffer.alloc(640 * blocks, 8), 16000);
     const asked = [];
     server.spoken = spoken;
@@ -1346,7 +1695,7 @@ test("a sound that English has no words for is not a request in another language
           return ok({
             text: spoken ? other : english,
             segments: [{ no_speech_prob: silent, words: [] }],
-            language_probabilities: { en: 0.3, [to]: share },
+            language_probabilities: { en, [to]: share },
           });
         return ok({
           text: language !== "en" ? other : again ? english : check,
@@ -1413,18 +1762,22 @@ test("a sound that English has no words for is not a request in another language
     await hear("[END PLAYBACK]", 0.19, ["pt", "Para."], { blocks: 30 }),
     { text: "Para", asked: ["en full", "pt full"], spoken: "pt" },
   );
+  // The test sound has no voice in it. In Arabic and four other languages
+  // such a clip is heard once more, without the list.
   assert.deepEqual(
     await hear("the walk", 0.3, ["ar", "توقف"], { check: "(thumping)" }),
-    { text: "توقف", asked: ["en 512", "ar 512"], spoken: "ar" },
+    { text: "توقف", asked: ["en 512", "ar 512", "ar 512"], spoken: "ar" },
   );
   // English words that stay are checked once, not once for each rule.
   assert.deepEqual(
     await hear("Skip this track", 0.2, ["ms", "Teruskan eskip"], {
       check: "Skip this track.",
+      en: 0.2,
+      share: 0.7,
     }),
     {
       text: "Skip this track",
-      asked: ["en 512", "ms 512", "check 512", "again full"],
+      asked: ["en 512", "ms full", "check 512", "again full"],
       spoken: "en",
     },
   );
@@ -1445,7 +1798,7 @@ test("a sound that English has no words for is not a request in another language
     clip: answer,
     blocks: 30,
   });
-  assert.deepEqual(allowed.asked, ["en full", "ko full"]);
+  assert.deepEqual(allowed.asked, ["en full", "ko full", "ko full"]);
   assert.equal(allowed.text, "허용");
   // The time of the check says nothing about this computer.
   const clip = {};
@@ -1455,7 +1808,7 @@ test("a sound that English has no words for is not a request in another language
   // was. There is no English reading to go by.
   assert.deepEqual(
     await hear("", 0.9, ["ko", "브라우저 열어 줘"], { spoken: "ko" }),
-    { text: "브라우저 열어 줘", asked: ["ko 512"], spoken: "ko" },
+    { text: "브라우저 열어 줘", asked: ["ko 512", "ko 512"], spoken: "ko" },
   );
   // Base, as on Windows, writes a label for speech in another language too.
   // There a sound is a label that comes with near certainty of silence.
@@ -1475,7 +1828,7 @@ test("a sound that English has no words for is not a request in another language
         return ok({
           text: language === "en" ? english : other,
           segments: [silent].flat().map((odd) => ({ no_speech_prob: odd })),
-          language_probabilities: { en: 0.3, [to]: 0.4 },
+          language_probabilities: { en: 0.1, [to]: 0.4 },
         });
       },
       new AbortController().signal,
@@ -1485,7 +1838,6 @@ test("a sound that English has no words for is not a request in another language
     );
     return { text, asked, spoken: base.spoken };
   }
-  const read = ["en", "ko"];
   for (const [label, silent] of [
     ["[BELL RINGING]", 0.9],
     ["[MUSIC]", 0.97],
@@ -1493,9 +1845,10 @@ test("a sound that English has no words for is not a request in another language
   ])
     assert.deepEqual(await onBase(label, silent, ["ko", "-감사합니다."]), {
       ...nothing,
-      asked: read,
+      asked: ["en", "ko"],
     });
-  // Somebody speaking Korean, whatever Base called it in English.
+  // Somebody speaking Korean, whatever Base called it in English. The test
+  // sound has no voice in it, so Korean is heard once more.
   const korean = ["ko", "창 닫아 줘"];
   for (const [label, silent] of [
     ["[Speaking in Spanish]", 0.845],
@@ -1512,7 +1865,7 @@ test("a sound that English has no words for is not a request in another language
   ])
     assert.deepEqual(await onBase(label, silent, korean), {
       text: "창 닫아 줘",
-      asked: read,
+      asked: ["en", "ko", "ko"],
       spoken: "ko",
     });
   // Stop is never held back, and an answer to “Allow?” keeps its own rules.
@@ -1717,17 +2070,24 @@ test("Automatic leaves English on Small only for a command or a clear other lang
     ms: "Teruskan eskip",
     whole: "Skip this track",
   };
-  // An accent or a noise makes the small model name another language for
-  // English words. A fifth of the vote for English is enough to stay.
+  // English counts three times as much as another language, and then it
+  // isn't read in another one at all.
   assert.deepEqual(await hear({ ms: 0.5, en: 0.3 }, malay), {
     text: "Open Chrome",
-    readings: ["en 512 true", "ms 512 false"],
+    readings: ["en 512 true"],
+    spoken: "en",
+  });
+  // An accent or a noise makes the small model name another language for
+  // English words. A fifth of the vote for English is enough to stay.
+  assert.deepEqual(await hear({ ms: 0.7, en: 0.2 }, malay), {
+    text: "Open Chrome",
+    readings: ["en 512 true", "ms  false"],
     spoken: "en",
   });
   // What isn't a command gets the full window, like any English request.
-  assert.deepEqual(await hear({ ms: 0.5, en: 0.3 }, track), {
+  assert.deepEqual(await hear({ ms: 0.7, en: 0.2 }, track), {
     text: "Skip this track",
-    readings: ["en 512 true", "ms 512 false", "en  false"],
+    readings: ["en 512 true", "ms  false", "en  false"],
     spoken: "en",
   });
   // With less than that, the full window has the say. It hears the language
@@ -1746,7 +2106,8 @@ test("Automatic leaves English on Small only for a command or a clear other lang
     await hear({ hi: 0.9, en: 0.05 }, hindi, { whole: { hi: 0.8, en: 0.1 } }),
     {
       text: hindi.hi,
-      readings: ["en 512 true", "hi  false", "en  true"],
+      // The test sound has no voice in it, so Hindi is heard twice.
+      readings: ["en 512 true", "hi  false", "en  true", "hi  false"],
       spoken: "hi",
     },
   );
@@ -1756,7 +2117,7 @@ test("Automatic leaves English on Small only for a command or a clear other lang
     [spanish, "es", spanish.es],
     [{ en: "Bear and tea", ms: "Berhenti." }, "ms", "Berhenti"],
   ])
-    assert.deepEqual(await hear({ [to]: 0.5, en: 0.3 }, texts), {
+    assert.deepEqual(await hear({ [to]: 0.5, en: 0.1 }, texts), {
       text: word,
       readings: ["en 512 true", to + " 512 false"],
       spoken: to,
@@ -1773,7 +2134,7 @@ test("Automatic leaves English on Small only for a command or a clear other lang
   // No English words, no English: Stop is taken in the language it came in.
   // Other words without English ones are a sound, which has its own test.
   assert.deepEqual(
-    await hear({ ms: 0.5, en: 0.3 }, { en: "[BLANK_AUDIO]", ms: "Berhenti." }),
+    await hear({ ms: 0.5, en: 0.1 }, { en: "[BLANK_AUDIO]", ms: "Berhenti." }),
     {
       text: "Berhenti",
       readings: ["en 512 true", "ms 512 false"],
@@ -1790,7 +2151,7 @@ test("Automatic leaves English on Small only for a command or a clear other lang
   // An answer to “Allow?” keeps both readings, as before.
   let first;
   const answer = await hear(
-    { ms: 0.5, en: 0.3 },
+    { ms: 0.5, en: 0.1 },
     { en: "Allow", ms: "Alau" },
     {
       clip: { useFirstReading: (text) => ((first = text), false) },
@@ -1802,12 +2163,12 @@ test("Automatic leaves English on Small only for a command or a clear other lang
   // Staying in English never turns doubtful words into typing.
   const clip = {};
   const typed = await hear(
-    { ms: 0.5, en: 0.3 },
+    { ms: 0.7, en: 0.2 },
     { en: "Type hello there", ms: "Taip helo" },
     { clip },
   );
   assert.equal(typed.text, "");
   assert.equal(clip.uncertain, true);
   assert.equal(clip.rememberLanguage, undefined);
-  assert.deepEqual(typed.readings, ["en 512 true", "ms 512 false"]);
+  assert.deepEqual(typed.readings, ["en 512 true", "ms  false"]);
 });
