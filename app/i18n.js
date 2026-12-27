@@ -1013,11 +1013,11 @@ const korean = {
   "Waiting for a screen image. Retry your request.":
     "화면 이미지를 아직 받지 못했습니다. 다시 요청하세요.",
   "Gemini Live upload stalled. Check your connection.":
-    "Gemini Live로 보내는 데이터가 멈췄습니다. 인터넷 연결을 확인하세요.",
+    "Gemini Live로 데이터를 보내는 데 시간이 너무 오래 걸립니다. 인터넷 연결을 확인하세요.",
   "Choose a Gemini Live model in Settings.":
     "설정에서 Gemini Live 모델을 선택하세요.",
   "Action did not match the spoken command.":
-    "말한 내용과 다른 작업이라 실행하지 않았습니다.",
+    "음성 명령과 일치하지 않아 작업을 실행하지 않았습니다.",
   "ChatGPT ended the turn during an action.":
     "ChatGPT가 작업 도중에 응답을 끝냈습니다.",
   "The Studio model changed. Refresh your connection in Settings.":
@@ -1031,11 +1031,11 @@ const korean = {
   "Clipboard changed. Nothing was pasted.":
     "클립보드 내용이 바뀌어 붙여넣지 않았습니다.",
   "Couldn’t put your clipboard back.":
-    "클립보드의 원래 내용을 되돌리지 못했습니다.",
+    "이전 클립보드 내용을 복원하지 못했습니다.",
   "Opensky could not enable start at login.":
-    "로그인할 때 Opensky가 열리도록 설정하지 못했습니다.",
+    "“로그인할 때 열기” 설정을 켜지 못했습니다.",
   "Opensky could not disable start at login.":
-    "로그인할 때 Opensky가 열리는 설정을 끄지 못했습니다.",
+    "“로그인할 때 열기” 설정을 끄지 못했습니다.",
   "Can't verify the display selected in GNOME.":
     "GNOME에서 선택한 화면을 확인할 수 없습니다.",
   "Input requires GNOME, Hyprland or an X11 session.":
@@ -1054,7 +1054,7 @@ const korean = {
   "The active window changed.": "사용 중인 창이 바뀌었습니다.",
   "The workflow target changed.": "워크플로에서 사용할 대상이 바뀌었습니다.",
   "Expected one matching control in the active window.":
-    "현재 창에서 이름이 일치하는 항목을 하나로 정할 수 없습니다.",
+    "현재 창에서 조건에 맞는 항목이 정확히 하나인지 확인하지 못했습니다.",
   "Check the workflow name and arguments.":
     "워크플로의 이름과 입력값을 확인하세요.",
   "Check the workflow JSON.": "워크플로의 JSON을 확인하세요.",
@@ -1066,14 +1066,13 @@ const korean = {
   "This workflow already exists.": "같은 이름의 워크플로가 이미 있습니다.",
   "Workflow not found.": "워크플로를 찾을 수 없습니다.",
   "Specify only a workflow name.": "워크플로 이름만 입력하세요.",
-  "This workflow takes no inputs.":
-    "이 워크플로에는 입력값이 필요하지 않습니다.",
+  "This workflow takes no inputs.": "이 워크플로는 입력값을 받지 않습니다.",
   "Expected a local command.": "내장 명령만 단계로 사용할 수 있습니다.",
   "Unknown workflow step.": "알 수 없는 워크플로 단계입니다.",
   "Expected a control name up to 96 characters.":
     "항목 이름은 96자 이하로 입력하세요.",
   "Use a separate input such as type {{query}}.":
-    "입력값은 type {{query}}처럼 따로 적으세요.",
+    "type {{query}}처럼 값이 들어갈 자리를 표시하세요.",
   "OpenRouter model list unavailable.":
     "OpenRouter의 모델 목록을 가져올 수 없습니다.",
   "TrustedRouter model list unavailable.":
@@ -2079,8 +2078,8 @@ const simplifiedChinese = {
     "无法保留剪贴板中的内容，因此没有粘贴。请复制其他内容，然后重试。",
   "Clipboard changed. Nothing was pasted.": "剪贴板内容已改变，因此没有粘贴。",
   "Couldn’t put your clipboard back.": "无法恢复剪贴板中原来的内容。",
-  "Opensky could not enable start at login.": "无法设置在登录时打开 Opensky。",
-  "Opensky could not disable start at login.": "无法关闭“登录时打开 Opensky”。",
+  "Opensky could not enable start at login.": "无法打开“登录时打开”设置。",
+  "Opensky could not disable start at login.": "无法关闭“登录时打开”设置。",
   "Can't verify the display selected in GNOME.":
     "无法确认在 GNOME 中选择的显示器。",
   "Input requires GNOME, Hyprland or an X11 session.":
@@ -2098,7 +2097,7 @@ const simplifiedChinese = {
   "The active window changed.": "当前窗口已改变。",
   "The workflow target changed.": "工作流的目标已改变。",
   "Expected one matching control in the active window.":
-    "在当前窗口中，需要恰好有一个名称相符的控件。",
+    "无法确认当前窗口中恰好有一个符合条件的控件。",
   "Check the workflow name and arguments.": "请检查工作流的名称和输入内容。",
   "Check the workflow JSON.": "请检查工作流的 JSON。",
   "Check the saved workflows.": "请检查已保存的工作流文件。",
@@ -2109,13 +2108,13 @@ const simplifiedChinese = {
   "This workflow already exists.": "已有同名的工作流。",
   "Workflow not found.": "找不到该工作流。",
   "Specify only a workflow name.": "请只输入工作流名称。",
-  "This workflow takes no inputs.": "此工作流不需要输入内容。",
+  "This workflow takes no inputs.": "此工作流不接受输入内容。",
   "Expected a local command.": "步骤只能使用内置指令。",
   "Unknown workflow step.": "未知的工作流步骤。",
   "Expected a control name up to 96 characters.":
     "请输入不超过 96 个字符的控件名称。",
   "Use a separate input such as type {{query}}.":
-    "请将输入内容单独写成一项，例如 type {{query}}。",
+    "请标出要填入内容的位置，例如 type {{query}}。",
   "OpenRouter model list unavailable.": "无法获取 OpenRouter 的模型列表。",
   "TrustedRouter model list unavailable.":
     "无法获取 TrustedRouter 的模型列表。",
@@ -3121,9 +3120,8 @@ const traditionalChinese = {
     "無法保留剪貼簿中的內容，因此沒有貼上。請複製其他內容，然後重試。",
   "Clipboard changed. Nothing was pasted.": "剪貼簿內容已變更，因此沒有貼上。",
   "Couldn’t put your clipboard back.": "無法還原剪貼簿中原來的內容。",
-  "Opensky could not enable start at login.": "無法設定在登入時開啟 Opensky。",
-  "Opensky could not disable start at login.":
-    "無法關閉「登入時開啟 Opensky」。",
+  "Opensky could not enable start at login.": "無法開啟「登入時開啟」設定。",
+  "Opensky could not disable start at login.": "無法關閉「登入時開啟」設定。",
   "Can't verify the display selected in GNOME.":
     "無法確認在 GNOME 中選擇的顯示器。",
   "Input requires GNOME, Hyprland or an X11 session.":
@@ -3141,7 +3139,7 @@ const traditionalChinese = {
   "The active window changed.": "目前的視窗已變更。",
   "The workflow target changed.": "工作流程的目標已變更。",
   "Expected one matching control in the active window.":
-    "在目前的視窗中，需要剛好有一個名稱相符的控制項。",
+    "無法確認目前視窗中剛好有一個符合條件的控制項。",
   "Check the workflow name and arguments.": "請檢查工作流程的名稱和輸入內容。",
   "Check the workflow JSON.": "請檢查工作流程的 JSON。",
   "Check the saved workflows.": "請檢查已儲存的工作流程檔案。",
@@ -3152,13 +3150,13 @@ const traditionalChinese = {
   "This workflow already exists.": "已有同名的工作流程。",
   "Workflow not found.": "找不到該工作流程。",
   "Specify only a workflow name.": "請只輸入工作流程名稱。",
-  "This workflow takes no inputs.": "此工作流程不需要輸入內容。",
+  "This workflow takes no inputs.": "此工作流程不接受輸入內容。",
   "Expected a local command.": "步驟只能使用內建指令。",
   "Unknown workflow step.": "未知的工作流程步驟。",
   "Expected a control name up to 96 characters.":
     "請輸入不超過 96 個字元的控制項名稱。",
   "Use a separate input such as type {{query}}.":
-    "請將輸入內容單獨寫成一項，例如 type {{query}}。",
+    "請標出要填入內容的位置，例如 type {{query}}。",
   "OpenRouter model list unavailable.": "無法取得 OpenRouter 的模型清單。",
   "TrustedRouter model list unavailable.":
     "無法取得 TrustedRouter 的模型清單。",
