@@ -103,6 +103,76 @@ test("losing unsaved work and placing an order ask in every language", () => {
         assert.equal(cost(click("none"), { item: item(written) }), kind, name);
 });
 
+// What macOS calls its own buttons, and Windows where that differs.
+test("everyday buttons ask in every language, not only in English", () => {
+  const all = {
+    pay: `Abonnieren · Zur Kasse · Réserver · S’abonner · Procéder au paiement
+      Suscribirse · Reservar · Transferir dinero · Assinar · Encomendar · Abbonati
+      Prenota · Koop · Betaal · Bestel nu · Abonneer · Оформить подписку · Заказать
+      Subskrybuj · Zamów · 送金 · 購読する · 구입 · 구독 · 송금하기
+      订阅 · 訂閱 · 转账 · 轉帳 · 预订 · اشترك الآن · ख़रीदें · सब्सक्राइब करें`,
+    delete: `Deinstallieren · In den Papierkorb legen · Papierkorb entleeren
+      Ohne Speichern schließen · Schließen ohne zu speichern · Close without saving
+      Désinstaller · Retirer · Placer dans la corbeille · Fermer sans enregistrer
+      Desinstalar · Quitar · Vaciar papelera · Cerrar sin guardar · Remover
+      Remover Download · Fechar sem salvar · Limpar histórico · Disinstalla
+      Rimuovi · Chiudi senza salvare · Sluiten zonder opslaan · Wis geschiedenis
+      Закрыть без сохранения · Очистить корзину · Убрать · Odinstaluj
+      Zamknij bez zapisywania · Opróżnij Kosz · アンインストール · 모두 지우기
+      清除历史记录 · 丟到垃圾桶 · إزالة · إزالة التنزيل · إلغاء التثبيت
+      الإغلاق بدون حفظ · अनइंस्टॉल करें · बिना सहेजे बंद करें`,
+    send: `Einladen · Freigeben · Einreichen · Inviter · Soumettre · Invitar
+      Partilhar · Partilhar… · Convidar · Invita · Deel · Deel mijn locatie
+      Verstuur · Stuur · Nodig uit · Поделиться · Пригласить · Udostępnij · Zaproś
+      Opublikuj · 参加依頼 · シェアする · 초대 · 共享 · 共享我的位置 · 邀请
+      邀請 · 送出 · دعوة الأصدقاء · शेयर करें · आमंत्रित करें · सबमिट करें`,
+    move: `Overwrite · Umbenennen · Umbenennen … · Verschieben · Bewegen · Ersetzen
+      Alle ersetzen · Überschreiben · Renommer · Déplacer · Déplacer vers… · Remplacer
+      Écraser · Renombrar · Cambiar nombre · Mover · Trasladar · Reemplazar
+      Sobrescribir · Renomear · Alterar nome · Substituir · Sobrescrever · Rinomina
+      Sposta · Sostituisci · Sovrascrivi · Wijzig naam · Naam wijzigen · Verplaats
+      Vervang · Overschrijf · Переименовать · Переместить · Заменить · Перезаписать
+      Zmień nazwę · Przenieś · Zastąp · Nadpisz · 名称変更 · 名前の変更 · 置き換え
+      上書き · 이름 바꾸기 · 대치 · 덮어쓰기 · 替换 · 取代 · 覆盖 · 覆寫 · 搬移
+      إعادة التسمية · إعادة تسمية… · نقل · استبدال · नाम बदलें · मूव करें`,
+    agree: `Installieren · Jetzt installieren · Installer · Installer et redémarrer
+      Instalar · Installa · Installeer · Установить · Установить обновление
+      Zainstaluj · تثبيت الآن · इंस्टॉल करें · Erlauben · Immer erlauben · Zulassen
+      Autoriser · Autoriser une fois · Permitir · Permitir siempre · Permitir acceso
+      Permitir sempre · Consenti · Sta toe · Toestaan · Разрешить · Разрешать всегда
+      Pozwól · Zezwalaj · السماح · السماح لمرة واحدة · अनुमति दें · Genehmigen
+      Approuver · Aprobar · Aprovar · Approva · Goedkeuren · Одобрить · Zatwierdź
+      核准`,
+  };
+  for (const [kind, names] of Object.entries(all))
+    for (const name of names.split(/ · |\n\s*/))
+      for (const written of [name, name.normalize("NFD")])
+        assert.equal(cost(click("none"), { item: item(written) }), kind, name);
+  // Words that also mean something harmless.
+  const harmless = `Papierkorb · Nach oben bewegen · Alle Cookies zulassen
+    Auswahl erlauben · Alle erlauben · Kaufdatum · Déplacer vers le haut
+    Autoriser tous les cookies · Mover hacia arriba · Mover para baixo
+    Permitir todas las cookies · Adicionar ao carrinho · Sposta in basso
+    Per abbonati · Consenti tutti · Te koop · Deel 2 · Stuur door · Alles toestaan
+    В корзину · Подписаться · Убрать в Dock · Установить время · Przenieś w górę
+    Do koszyka · Prześlij dalej · ロック解除 · 최대치 · 구입목록 · 구독 취소
+    共享图库 · 订阅者 · 已邀请 · 显示替换 · التنقل · الاشتراكات · बदलें`;
+  for (const name of harmless.split(/ · |\n\s*/))
+    assert.equal(cost(click("none"), { item: item(name) }), null, name);
+});
+
+test("a space or a mark that nobody sees doesn’t hide what a button does", () => {
+  for (const name of [
+    "Don’t\u00a0Save",
+    "Del\u200bete",
+    "\u200fDelete",
+    " Delete\u2069",
+    "Nicht\u202fspeichern",
+    "Ver\u00adwij\u00adder",
+  ])
+    assert.equal(cost(click("none"), { item: item(name) }), "delete", name);
+});
+
 test("saving, looking at orders and refusing cookies don’t ask", () => {
   const names = `Sichern · Speichern · Bestellungen · Bestellung anzeigen
     Enregistrer · Mes commandes · Suivre ma commande · Annuler
