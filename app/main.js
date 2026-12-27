@@ -4323,6 +4323,7 @@ else
     if (windows) bar.on("moved", trimBar);
     bar.webContents.on("before-input-event", (_, input) => barTyped(input));
     bar.setBounds(layout.place(primary().workArea, null));
+    trimBar();
     driver.steady?.().catch(() => {});
     if (mac)
       systemPreferences.subscribeWorkspaceNotification(
