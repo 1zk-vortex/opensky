@@ -121,6 +121,7 @@ const { Updates } = require("./updates");
 const { permissions, requestMicrophone, OldAccess } = require("./permissions");
 const { compact, BarBounds, trim, watchDisplays } = require("./bar-bounds");
 const {
+  Redraw,
   Visibility,
   coverage,
   everywhere,
@@ -2329,6 +2330,7 @@ function coverScreen() {
 }
 function mark(s, center) {
   if (!overlay || overlay.isDestroyed()) return;
+  redraw?.leave();
   coverScreen();
   overlay.showInactive();
   if (windows && s.action === "label") {
@@ -2343,9 +2345,11 @@ function mark(s, center) {
 // screenshots, or the check that nothing changed there would see it.
 let pointing = false,
   pointerTimer,
+  redraw,
   unseen;
 async function showPointer({ x, y }, point, bounds) {
   if (!overlay || overlay.isDestroyed()) return;
+  redraw?.leave();
   clearTimeout(pointerTimer);
   clearTimeout(clearMarks);
   coverScreen();
@@ -3275,6 +3279,8 @@ function connect() {
       // Windows still sends pictures with the bar for a moment. Opensky would
       // take it for a change on the screen and not send the step.
       settled = delay(named ? 200 : windows ? pictureLag : 55);
+      // By then the system has let go of the bar.
+      redraw?.soon(30);
     }
   }
   // The image stays bound to its original target while the bar is visible.
@@ -4328,6 +4334,7 @@ else
         leftOut: () => driver.leftOut(overlay.getNativeWindowHandle()),
         showing: () => pointing,
       });
+    if (mac) redraw = new Redraw(overlay, coverScreen);
     bar = windowFor("bar", compact);
     if (windows) trueFocus(bar, () => driver.active());
     toBar = mail(bar.webContents);

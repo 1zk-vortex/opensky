@@ -5,6 +5,7 @@ const { EventEmitter } = require("node:events");
 const fs = require("node:fs");
 const path = require("node:path");
 const {
+  Redraw,
   Visibility,
   coverage,
   everywhere,
@@ -84,6 +85,43 @@ test("Windows first paint after voice startup keeps the target focused", () => {
   visibility.restore();
   win.setFocused(true);
   assert.equal(visibility.park(), false);
+});
+
+test("an empty window makes macOS take a new picture after the bar hid", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const win = fakeWindow();
+  win.hide();
+  const log = [];
+  const redraw = new Redraw(win, () => log.push(win.isVisible()));
+  redraw.soon(30);
+  t.mock.timers.tick(29);
+  assert.equal(win.isVisible(), false);
+  t.mock.timers.tick(1);
+  // It covers the right screen before anybody could see it.
+  assert.deepEqual(log, [false]);
+  assert.equal(win.isVisible(), true);
+  t.mock.timers.tick(20);
+  assert.equal(win.isVisible(), false);
+  // A mark or the pointer that comes meanwhile stays.
+  redraw.soon(30);
+  t.mock.timers.tick(30);
+  redraw.leave();
+  t.mock.timers.tick(1000);
+  assert.equal(win.isVisible(), true);
+  // One that is there already does too.
+  redraw.soon(30);
+  t.mock.timers.tick(1000);
+  assert.equal(win.isVisible(), true);
+  assert.equal(log.length, 2);
+  // Quitting in between breaks nothing.
+  win.hide();
+  redraw.soon(30);
+  t.mock.timers.tick(30);
+  win.destroy();
+  t.mock.timers.tick(20);
+  redraw.soon(30);
+  t.mock.timers.tick(1000);
+  assert.equal(log.length, 3);
 });
 
 test("whoever takes pictures hears about the bar right before it hides", (t) => {
