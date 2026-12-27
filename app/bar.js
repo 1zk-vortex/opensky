@@ -542,7 +542,10 @@ async function listenOnOpen() {
 // were heard are already a request.
 const ended = () => ["paused", "done"].includes(mode);
 function typable() {
-  return waiting || ended() || (mode === "listening" && !said);
+  return (
+    $("settings").hidden &&
+    (waiting || ended() || (mode === "listening" && !said))
+  );
 }
 function typing() {
   if (!typable()) return;

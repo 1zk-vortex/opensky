@@ -1421,6 +1421,15 @@ test("the field doesn't take the keyboard from a button or submit while it can't
   await submit();
   key({ target: get("prompt"), key: "Enter", preventDefault });
   assert.equal(preventDefault.mock.callCount(), 2);
+  // Settings can open from the menu meanwhile. What someone writes there, such
+  // as a key, stays there.
+  get("settings").hidden = false;
+  await ui("end", { kind: "paused", text: "Paused. You took over." });
+  assert.equal(get("prompt").hidden, true);
+  key({ target: {}, key: "s", preventDefault: assert.fail });
+  assert.equal(get("prompt").value, "");
+  get("settings").hidden = true;
+  await ui("end", { kind: "paused", text: "Paused. You took over." });
   // A letter goes into the field by itself.
   key({ target: get("prompt"), key: "h", preventDefault: assert.fail });
   assert.equal(get("prompt").value, "");
