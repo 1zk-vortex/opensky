@@ -1224,7 +1224,11 @@ test("words spoken after Look again are a new request, with its actions and loca
     const submit = loadCommand(
       t,
       Client,
-      { typing: () => false, scroll: (...args) => scrolls.push(args) },
+      {
+        active: () => 7n,
+        typing: () => false,
+        scroll: (...args) => scrolls.push(args),
+      },
       () => ({ x: 10, y: 10 }),
       { config: { localVoice, reviewMode: "never" } },
     );
