@@ -175,7 +175,9 @@ test("Windows rejects stale, missing and ambiguous hits before invoking", async 
     const result = child.adapter.press(target);
     child.send(response);
     child.close();
-    assert.equal(await result, false);
+    // Only in the same window can the button be looked for again.
+    const gone = response.window === window;
+    assert.equal(await result, gone ? "changed" : false);
     assert.equal(child.lines.length, 1);
   }
 });
@@ -302,8 +304,8 @@ test("a matching Windows button without InvokePattern needs a pointer, never an 
   for (const [view, expected] of [
     [reply, "pointer"],
     [{ ...reply, window: "f".repeat(64) }, false],
-    [{ ...reply, controls: [{ ...control, x: control.x + 1 }] }, false],
-    [{ ...reply, controls: [] }, false],
+    [{ ...reply, controls: [{ ...control, x: control.x + 1 }] }, "changed"],
+    [{ ...reply, controls: [] }, "changed"],
     [{ ...reply, pointerOnly: "true" }, false],
   ]) {
     const child = bridge();
