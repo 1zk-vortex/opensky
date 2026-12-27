@@ -1,13 +1,14 @@
 // Text to synthesize, words whose loss could change the task, and (for a
-// built-in shortcut) the expected macOS action. Keep these expectations
-// independent of the recognizer and command parser. A pipe separates
-// equivalent spellings of the same field, such as "fifteen|15".
+// built-in shortcut) the expected macOS action, or "stop" for a request that
+// ends the session. Keep these expectations independent of the recognizer and
+// command parser. A pipe separates equivalent spellings of the same field,
+// such as "fifteen|15".
 function group(category, rows) {
   return rows.map(([say, critical, step]) => ({
     say,
     category,
     critical,
-    ...(step && { step }),
+    ...(step === "stop" ? { stop: true } : step && { step }),
   }));
 }
 const press = (text) => ({ action: "press", text });
@@ -503,7 +504,9 @@ const challenge = [
     ["Never type confirmed", ["never", "type", "confirmed"]],
     ["Never copy selected text", ["never", "copy selected text"]],
     ["Avoid pressing return", ["avoid", "pressing return"]],
-    ["Please stop", ["please", "stop"]],
+    // The same as Stop since “Stop, please” is. It keeps its place, so the
+    // clips keep their order.
+    ["Please stop", ["please", "stop"], "stop"],
     ["Stop the backup", ["stop", "backup"]],
     ["Stop typing for a moment", ["stop", "typing", "moment"]],
     ["Time the next upload", ["time", "next upload"]],
