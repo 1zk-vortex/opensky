@@ -76,11 +76,12 @@ function folderPath(name, platform, home, env, knownFolder) {
   return linuxFolder(fs.readFileSync(file, "utf8"), name, home) ?? fallback;
 }
 
-function detach(file, args, run = spawn) {
+function detach(file, args, run = spawn, options = {}) {
   return new Promise((resolve, reject) => {
     const child = run(file, args, {
       detached: true,
       stdio: "ignore",
+      ...options,
     });
     child.once("error", () =>
       reject(Error("Could not open " + path.basename(file) + ".")),
@@ -115,8 +116,14 @@ function createOpen({
         dir = null;
       }
       if (!dir) throw Error("Could not open the " + name + " folder.");
-      // explorer.exe exits with 1 even on success, so don't wait on it.
       if (mac) await exec(launcher, [dir]);
+      // explorer.exe exits with 1 even on success, so don't wait on it. A comma
+      // ends a path without quotes there, and then it opens another folder. Node
+      // only adds quotes to a path with a space.
+      else if (platform === "win32")
+        await detach(launcher, ['"' + dir + '"'], run, {
+          windowsVerbatimArguments: true,
+        });
       else await detach(launcher, [dir], run);
       return;
     }
