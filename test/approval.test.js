@@ -37,6 +37,10 @@ test("buttons that pay, send or delete ask, whatever the model says", () => {
     ["Änderungen verwerfen", "delete"],
     ["Enviar", "send"],
     ["送信", "send"],
+    ["שינוי השם", "move"],
+    ["העברה", "move"],
+    ["התקנה", "agree"],
+    ["תמיד לאפשר", "agree"],
   ])
     assert.equal(cost(click("none"), { item: item(name) }), kind, name);
 });
@@ -55,7 +59,10 @@ test("losing unsaved work and placing an order ask in every language", () => {
     保存しない · 保存せずに閉じる · 変更内容を破棄
     저장하지 않음 · 저장 안 함 · 변경 사항 폐기
     عدم الحفظ · لا تحفظ · تجاهل التغييرات
-    न सहेजें · परिवर्तन ख़ारिज करें · डिलीट करें · हटाएँ · मिटाएँ`;
+    न सहेजें · परिवर्तन ख़ारिज करें · डिलीट करें · हटाएँ · मिटाएँ
+    לא לשמור · אל תשמור · אל תשמרו · ביטול השינויים · בטל שינויים
+    מחיקה · מחק · מחיקת הכול · מחיקת ההודעה · הסרה מהאלבום · הסר התקנה
+    הסרת ההתקנה · העברה לפח · ריקון הפח · רוקן את סל המיחזור · ניקוי ההיסטוריה`;
   const paid = `Zahlungspflichtig buchen · Bestellung aufgeben · Kauf abschliessen
     Passer la commande · Valider ma commande · Confirmer l’achat
     Realizar pedido · Finalizar compra · Confirmar el pago · Tramitar pedido
@@ -63,8 +70,14 @@ test("losing unsaved work and placing an order ask in every language", () => {
     Effettua l'ordine · Completa l’acquisto · Ordina ora
     Bestelling plaatsen · Nu bestellen · Bestelling afronden
     Оформить заказ · Złóż zamówienie · Zamawiam z obowiązkiem zapłaty
-    提交订单 · 提交訂單 · 确认订单 · 注文を確定する · 주문하기 · تأكيد الطلب · إتمام الطلب · अपना ऑर्डर दें`;
-  for (const [kind, names] of Object.entries({ delete: lost, pay: paid }))
+    提交订单 · 提交訂單 · 确认订单 · 注文を確定する · 주문하기 · تأكيد الطلب · إتمام الطلب · अपना ऑर्डर दें
+    תשלום · מעבר לתשלום · ביצוע תשלום כעת · שלם עכשיו · לקופה · רכישה
+    קנה עכשיו · קנו עכשיו · הזמינו עכשיו · בצע הזמנה · ביצוע ההזמנה
+    השלמת הרכישה · אישור תשלום`;
+  const sent = `שליחה · שלח · שליחת הודעה · פרסום · פרסמו · שיתוף… · שתף
+    שליחת ההזמנה · הזמנה · הזמנת חברים`;
+  const lists = { delete: lost, pay: paid, send: sent };
+  for (const [kind, names] of Object.entries(lists))
     for (const name of names.split(/ · |\n\s*/))
       for (const written of [name, name.normalize("NFD")])
         assert.equal(cost(click("none"), { item: item(written) }), kind, name);
@@ -77,7 +90,10 @@ test("saving, looking at orders and refusing cookies don’t ask", () => {
     Salvar · Meus pedidos · Ignorar · Salva · I miei ordini · Annulla
     Bewaar · Opslaan · Mijn bestellingen · Сохранить · Мои заказы · Отмена
     Zachowaj · Moje zamówienia · Odrzuć wszystkie · Anuluj
-    保存 · 我的订单 · 取消 · 保存する · キャンセル · 저장 · 취소 · حفظ · إلغاء · सहेजें`;
+    保存 · 我的订单 · 取消 · 保存する · キャンセル · 저장 · 취소 · حفظ · إلغاء · सहेजें
+    שמירה · שמור · ביטול · אישור · סגירה · המשך · חיפוש · הורדה · התקנים
+    ההזמנות שלי · היסטוריית הזמנות · סל הקניות · הוספה לסל · המשך בקניות
+    יום שלם · התחלת תקופת ניסיון ללא תשלום · קנה מידה · לא מסכים/ה`;
   for (const name of names.split(/ · |\n\s*/))
     assert.equal(cost(click("none"), { item: item(name) }), null, name);
 });
@@ -141,6 +157,8 @@ test("answering a cookie notice isn’t accepting terms", () => {
     "允许所有 Cookie",
     "모든 쿠키 허용",
     "クッキーを許可",
+    "אפשר את כל קובצי ה-Cookie",
+    "לאפשר עוגיות",
   ])
     assert.equal(cost(click("none"), { item: item(name) }), null, name);
   // The word alone excuses nothing else.
@@ -151,6 +169,7 @@ test("answering a cookie notice isn’t accepting terms", () => {
     ["Allow all", "agree"],
     ["Install Cookie Helper", "agree"],
     ["Allow Cookie Helper", "agree"],
+    ["מחיקת כל קובצי ה-Cookie", "delete"],
   ])
     assert.equal(cost(click("none"), { item: item(name) }), kind, name);
   // An AI can still add a question.
