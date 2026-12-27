@@ -315,9 +315,21 @@ async function transcribe(wav, request, signal, language, tr) {
     const hint = vocabulary[spoken];
     if (hint) form.append("prompt", hint);
     const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(limit)]);
+    // Our own server got sound that it can read, so it is what's broken.
+    const failed = (text) => {
+      server?.restart(url);
+      return Error(server ? "Voice stopped unexpectedly. Try again." : text);
+    };
     const timeout = (error) => {
-      if (server && !signal.aborted && error?.name === "TimeoutError")
+      if (server && !signal.aborted && error?.name === "TimeoutError") {
+        // On a slow computer, a clip can take too long once. The next one gets
+        // a shorter window. One that was quick before, or takes too long again,
+        // is stuck.
+        const slow =
+          server.inferenceMs >= limit / 4 && server.inferenceMs < limit;
+        if (!slow) return failed();
         server.inferenceMs = limit;
+      }
       return timeoutError(
         error,
         signal,
@@ -342,15 +354,15 @@ async function transcribe(wav, request, signal, language, tr) {
     });
     if (requestSignal.aborted) throw timeout(requestSignal.reason);
     if (!res.ok)
-      throw Error("Local speech recognition failed. Check whisper-server.");
+      throw failed("Local speech recognition failed. Check whisper-server.");
     const data = await res.json().catch((error) => {
       if (requestSignal.aborted || error?.name === "TimeoutError")
         throw timeout(requestSignal.reason ?? error);
-      throw Error("Local speech recognition failed. Check whisper-server.");
+      throw failed("Local speech recognition failed. Check whisper-server.");
     });
     if (requestSignal.aborted) throw timeout(requestSignal.reason);
     if (typeof data?.text !== "string")
-      throw Error("Missing local transcript.");
+      throw failed("Missing local transcript.");
     // A longer request can come back in several lines.
     const line = data.text.replace(/\s+/g, " ");
     const trimmed = cleanTranscript(line, language);

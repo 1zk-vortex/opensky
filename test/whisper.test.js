@@ -40,8 +40,10 @@ function fixture(options = {}) {
       stdio,
       pid: launched.length + 1,
       stdin: Object.assign(new EventEmitter(), { end() {} }),
-      kill() {
+      kill(signal) {
         child.killed = true;
+        // One that hangs doesn't get to handle any other signal.
+        assert.equal(signal, "SIGKILL");
       },
     });
     launched.push(child);
@@ -480,16 +482,84 @@ test("a barely fast enough short window does not put a full preview ahead of the
   }
 });
 
-test("a timeout changes only the next request on the same server and never resends audio", async (t) => {
+// After a problem with the graphics chip, a Mac refuses everything from that
+// program until it's started again.
+test("a speech program that's stuck is replaced for the next request", async (t) => {
+  t.after(() => usePackagedWhisper(null));
+  const { signal } = new AbortController();
+  const failures = {
+    "an error for every clip": async () => ({ ok: false, status: 500 }),
+    "an answer without words": async () => ok({ error: "failed" }),
+    "an answer nobody can read": async () => ({
+      ok: true,
+      json: async () => JSON.parse("<html>"),
+    }),
+    "no answer at all": async () => {
+      throw new DOMException("too long", "TimeoutError");
+    },
+  };
+  for (const [name, fail] of Object.entries(failures)) {
+    const { server, launched } = fixture();
+    t.after(() => server.close());
+    usePackagedWhisper(server);
+    const urls = [];
+    let stuck = true;
+    const request = async (url) => {
+      urls.push(url);
+      return launched.length === 1 && stuck ? fail() : healthy(url);
+    };
+    await assert.rejects(transcribe(wav, request, signal, "en"), (error) => {
+      assert.match(error.message, /Voice stopped unexpectedly|30 seconds/);
+      return true;
+    });
+    assert.equal(launched[0].killed, true, name);
+    // Nothing starts and no sound is sent again until somebody speaks.
+    assert.equal(launched.length, 1, name);
+    assert.equal(urls.length, 1, name);
+    // The old one can take a moment to go away.
+    const said = transcribe(wav, request, signal, "en");
+    launched[0].emit("exit", null);
+    assert.equal(await said, "Scroll down", name);
+    assert.equal(launched.length, 2, name);
+    assert.equal(launched[1].killed, undefined, name);
+    assert.notEqual(urls[0], urls[1], name);
+    // Somebody who presses Stop doesn't mean that the program is broken.
+    stuck = false;
+    const stop = new AbortController();
+    await assert.rejects(
+      transcribe(
+        wav,
+        async () => {
+          stop.abort();
+          throw stop.signal.reason;
+        },
+        stop.signal,
+        "en",
+      ),
+    );
+    assert.equal(launched[1].killed, undefined, name);
+  }
+});
+
+test("a server that people run themselves is never stopped", async () => {
+  for (const reply of [{ ok: false, status: 500 }, ok({ error: "failed" })])
+    await assert.rejects(
+      transcribe(wav, async () => reply, new AbortController().signal, "en"),
+      /Check whisper-server|Missing local transcript/,
+    );
+});
+
+test("on a slow computer, a timeout changes only the next request and never resends audio", async (t) => {
   t.after(() => usePackagedWhisper(null));
   const { wave } = require("../app/speech");
   const data = wave(Buffer.alloc(64000, 8), 16000);
-  const { server } = fixture();
+  const { server, launched } = fixture();
   t.after(() => server.close());
   usePackagedWhisper(server);
+  await server.start();
   const sizes = [];
-  for (const failure of ["AbortError", "TimeoutError"]) {
-    await assert.rejects(
+  const fail = (failure) =>
+    assert.rejects(
       transcribe(
         data,
         async (_, { body }) => {
@@ -500,7 +570,9 @@ test("a timeout changes only the next request on the same server and never resen
         "en",
       ),
     );
-  }
+  await fail("AbortError");
+  server.inferenceMs = 9000;
+  await fail("TimeoutError");
   const read = async (_, { body }) => {
     sizes.push(body.get("audio_ctx"));
     return ok({ text: "Stop." });
@@ -510,7 +582,15 @@ test("a timeout changes only the next request on the same server and never resen
   t.after(() => other.close());
   usePackagedWhisper(other);
   await transcribe(data, read, new AbortController().signal, "en");
-  assert.deepEqual(sizes, [null, null, "1024", null]);
+  assert.deepEqual(sizes, [null, "1024", "1024", null]);
+  assert.equal(launched.length, 1);
+  // Twice in a row is more than slow.
+  usePackagedWhisper(server);
+  server.inferenceMs = 9000;
+  await fail("TimeoutError");
+  assert.equal(launched[0].killed, undefined);
+  await fail("TimeoutError");
+  assert.equal(launched[0].killed, true);
 });
 
 // Answers like the packaged server: the words, and with `verbose_json` how

@@ -1035,7 +1035,7 @@ Things go wrong: the internet drops, a key expires, a plan runs out. Opensky say
 | Your Codex is too old for the ChatGPT model | Let Opensky add its own copy |
 | The AI’s service fails or never answers, or ChatGPT’s connector stops during a request | Try again, or use another AI. It isn’t shown as a problem with your internet, key or sign-in |
 | Your server doesn’t answer, or answers with an error of its own | Try again, or use another AI |
-| Voice stopped or couldn’t start | Try again, or type |
+| Voice stopped or couldn’t start | Try again, or type. If the speech program inside Opensky stopped answering, Opensky has replaced it by then. The same goes for the private AI |
 | The speech server you run yourself drops the connection before it answers | Restart it, then try again |
 | The model on your computer stopped | Try again, or use another AI |
 | The AI sent something Opensky can’t use | Try again, or use another AI |

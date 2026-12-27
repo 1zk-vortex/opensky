@@ -3297,6 +3297,7 @@ function connect() {
     ...(mode === "here"
       ? {
           server: () => onDevice.start(),
+          restart: (url) => onDevice.server.restart(url),
           pace: privatePace,
           smaller: (frame) =>
             jpeg(nativeImage.createFromDataURL(frame), 78, 1024),
