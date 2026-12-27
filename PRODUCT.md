@@ -597,7 +597,7 @@ To type a character that isn’t on your keyboard on X11, such as “ or 😀, O
 
 On X11 and Hyprland, an input method such as Pinyin also gets the letters Opensky types, and turned “hello world” into “合理咯我人类的”. So if one from IBus or Fcitx is on, Opensky switches it off for as long as the text takes, then on again, also if you stop it halfway. Your keyboard layout stays the same. IBus starts its input method afresh then, so a Korean one is back to Latin letters, and Pinyin to Chinese.
 
-On a Mac, a short text arrives one character at a time, but a space comes together with the character before it. macOS turns two quick spaces into a full stop, and sometimes did that with a single one.
+On a Mac, a short text arrives one character at a time and a longer one in small pieces. A space comes together with the character before it. If two pieces in a row start with a space, macOS takes that for a double space. It can turn it into a full stop, and in Mail and Safari some of the words landed in the wrong place. A gap of more than 17 spaces doesn’t fit into one piece, so there Opensky waits a moment before it goes on.
 
 A Mac presses a key by its place on the keyboard. Where a US keyboard has A, a French one has Q, so before each shortcut Opensky asks macOS which key has that letter now. “Select all” then never quits an app. On keyboards without a [ key, macOS puts “Back” on another one, such as Ö on a German keyboard, and Opensky follows it.
 
