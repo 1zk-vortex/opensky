@@ -121,7 +121,7 @@ In these separate runs the median time after supplying a clip was 45 ms for revi
 - **Spoken approval.** A [simulated language switch](../test/approval.test.js) could replace “No” with “Allow”. A refusal now takes effect immediately. When two readings are needed, only agreement can approve. An unclear reply leaves the question open. This check cannot detect a mistake in a single reading.
 - **Language changes.** We played the first Stop, down, up, browser and calculator phrases from the [phrasebook](../app/phrases.json) with each of the eleven non-English voices from the [language fixture](../scripts/check-languages.js), in quiet and with noise at 500 and 900. Each clip began in Automatic on an English computer. Of 165 requests, correct actions rose from 77 to 88, including 15 to 16 of 33 Stops. Median recognition time rose from 103 to 140 ms. Higher confidence switches out of English now use full padding for the second reading. This restored a Korean Stop. Some switches still took several seconds.
 - **Uncertain typing.** A Turkish request to open the browser became “Type in the last”. Small chose English with just 27% of the reported language probability. The new guard withheld that false action, the only one on the 165 clips. It also withheld one wrong English payload on the 648 clips, losing one case-insensitive transcript match. It cannot catch a confident mistake. A trial that checked the word “type” again without English hints would have blocked 39 correct commands too.
-- **Rejected alternative.** Doubling the weight of English on close decisions could have recovered an English request that took six seconds after a mistaken switch to Latin. It would also have changed another Turkish browser request into “Type in your password” and lost correct Hindi and Korean shortcuts. We kept the original language weights.
+- **Rejected alternative.** Doubling the weight of English on close decisions could have recovered an English request that took six seconds after a mistaken switch to Latin. It would also have changed another Turkish browser request into “Type in your password” and lost correct Hindi and Korean shortcuts. We kept the original language weights. Main has since given English three times the weight on every computer, and this branch has that now. [What it changed here](#with-mains-changes) is below.
 
 ### Speech boundaries and noise
 
@@ -147,7 +147,7 @@ Small reads a short English request in a shorter window, which answers a built-i
 - **A second reading.** Words that aren’t Stop, a built-in command or a numbered button go to an AI after the longer pause. In that time Small reads the same clip once more with the full window. A built-in command that only the full window hears is taken. Other words are replaced only if Small was surer of the second reading, measured as the mean log probability of the pieces it wrote. The second reading never becomes text to type and never empties a request. It has 0.3 seconds, and a computer that needs longer reads once, as before.
 - **Staying in English.** In the shorter window Small named another language for one English request in forty, mostly with an accent or a noise, and Opensky then read the request in Malay or Hindi. English words now stay English unless the other language is clear: with a fifth of the probability for English, or when the full window hears English. A command or Stop in the other language is still taken at once, and so is a language the computer is set to.
 
-Each row compares the branch before these changes with the code now on identical audio, through the app’s own `transcribe()` on Automatic, on an English computer, one run at a time on the Mac above.
+Each row compares the branch before these changes with the branch after them on identical audio, through the app’s own `transcribe()` on Automatic, on an English computer, one run at a time on the Mac above. Main’s changes came [later](#with-mains-changes).
 
 | Test | Right built-in commands | Wrong words | Word for word | Read as another language |
 | --- | ---: | ---: | ---: | ---: |
@@ -240,6 +240,38 @@ What this doesn’t cover:
 - Time. A sound can keep Whisper busy for a few seconds, as before, because of its retries, and a request spoken right after it waits that long.
 - Windows and Intel Macs. The guard is for Small. Base has the rule for another language and the corrected figure, and both were measured on the Mac above only.
 - Real microphones. Every sound here is a recording or was made by a program.
+
+### With main’s changes
+
+Everything above was measured before this branch took in what main changed on the same days. Main counts English three times as much as other foreign languages on every computer, because an accent can make it sound like Hindi or Malay. French and Chinese have computer terms of their own. In Japanese, Korean, Chinese, Hindi and Arabic, a sound without a voice in it has to be heard twice. [The voice guide](fast-voice.md#which-language-you-speak) has main’s own results, with Base.
+
+The same clips went through three versions on the Mac above, one run at a time, on 28 December 2026: main at [7bfe09b](https://github.com/saadkamal/opensky/tree/7bfe09b35393c87039d642e795716a629b893dd4) with the speech program and Base of 0.9.18, the branch before the merge, and the two together.
+
+| Same clips | Main, Base | Branch, Small | Merged, Small |
+| --- | ---: | ---: | ---: |
+| 4,464 English clips: right built-in commands of 2,109 | 1,134 | 1,551 | 1,553 |
+| Wrong words | 15.84% | 10.58% | 10.45% |
+| Word for word | 2,760 | 3,340 | 3,346 |
+| Commands nobody asked for | 30 | 46 | 48 |
+| Read as another language | 33 | 20 | 7 |
+| No words | 8 | 67 | 67 |
+| 1,200 held-out clips: right built-in commands of 600 | 267 | 395 | 404 |
+| Wrong words | 44.79% | 25.14% | 24.57% |
+| Word for word | 461 | 707 | 711 |
+| Read as another language | 26 | 25 | 13 |
+| 70 public recordings: wrong words | 27.62% | 14.64% | 14.64% |
+| 1,032 requests in 36 other languages: right commands of 660 | 99 | 180 | 179 |
+| Word for word | 115 | 273 | 257 |
+| Read in English | 142 | 127 | 214 |
+| 202 clips of sounds: became words | 0 | 3 | 3 |
+
+- **English.** Main’s weighting and the branch’s second look both keep English words English, and together fewer clips leave it: 7 instead of 20, and 13 instead of 25 of the held-out ones.
+- **No words.** 66 of the 67 are requests to type that Opensky held back because Small was in doubt, [as above](#what-changed-during-testing). For 59 of them the first reading had the wrong text, and for 7 the right one. The person has to say it again. Of the 1,044 requests to type in these sets, 627 were typed exactly, up from 383 on main. The merge changed none of this.
+- **Other languages on an English computer.** With the weighting, Small reads 214 of the 1,032 requests in English, up from 127, and 16 fewer come out word for word. Right commands stayed, and no version made a command that nobody asked for. Main’s guide reports the same cost for Hindi with Base, and that adding the language to the computer’s languages or choosing it in Settings avoids it. We measured neither with Small.
+- **Time.** The merge adds one reading, for a clip without a voice in it that came out in one of those five languages. A request in another language took 241 ms at the median (243 ms on the branch), and 95 of 100 came within 804 ms (843 ms).
+- **Base, as on Windows and Intel Macs.** Read with Base on the same Mac, the merged code hears speech as main does: as many commands were right in every set, none of the 1,032 requests in other languages came out differently, and 8 of the 5,734 English clips did. Sounds are the difference. This branch switches Whisper’s own silence rule off, and main’s check for noise leans on that rule. One of the 202 clips of sounds became words: wind, read as a web address. Without [the rule for Base](#sounds-that-arent-speech) three did, and on main none.
+
+After the merge was committed, the held-out clips, the recordings and the sounds went through it once more: 406 right commands of 600, 24.20% wrong words, the recordings as before and the same three sounds. Whisper’s retries are random, so counts move by a few between runs of the same code.
 
 ## What other voice apps do
 
