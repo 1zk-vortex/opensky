@@ -7,6 +7,8 @@ const order = ["pay", "delete", "run", "send", "record", "move", "agree"];
 const effects = ["none", ...declared];
 
 // Words on buttons. Latin words need a boundary, so “Bookmarks” isn’t “Book”.
+// So do Hebrew ones, which can start with “the” or “to” and end differently for
+// each person spoken to.
 // Scripts without spaces match anywhere in the name.
 const latin = {
   pay: [
@@ -53,6 +55,14 @@ const latin = {
     "купить",
     "zapłać",
     "kup",
+    // Not “a whole day”, “free of charge” or “scale”.
+    "^של(?:ם|מ[וי])|לשלם|(?<!ללא )[הל]?תשלום",
+    "קנ[הוי](?! מידה)|[הל]?קני?יה",
+    "רכש[וי]|לרכוש|[הל]?רכיש[הת]",
+    "[הל]?קופה",
+    "הזמ(?:ן|ינ[וי]) (?:עכשיו|כעת)",
+    "(?:בצע[וי]?|ביצוע|השלם|השלימ[וי]|השלמת|אשר[וי]?|אישור) (?:את )?ה?הזמנה",
+    "תרמ[וי]|לתרום|תרומה",
   ],
   delete: [
     "delete",
@@ -101,6 +111,14 @@ const latin = {
     "verwijderen",
     "удалить",
     "usuń",
+    "מחק[וי]?|למחוק|מחיק[הת]",
+    "הסר[הת]?|הסיר[וי]|להסיר",
+    "לא לשמור|אל תשמ(?:ור|ר[וי])",
+    "(?:בטל[וי]?|לבטל|ביטול) (?:את )?ה?שינוי(?:ים)?",
+    "רוקן|רוקנ[וי]|ריקון",
+    "לפח|לאשפה|לסל המי?חזור",
+    "(?:נק[הוי]|ניקוי) (?:את )?ה?(?:כו?ל|היסטוריה|נתונים)",
+    "סגירת ה?חשבון",
   ],
   send: [
     "send",
@@ -128,8 +146,20 @@ const latin = {
     "отправить",
     "опубликовать",
     "wyślij",
+    "שלח[וי]?|לשלוח|שליח[הת]",
+    "פרסם|פרסמ[וי]|לפרסם|ל?פרסום",
+    "שתף|שתפ[וי]|לשתף|ל?שיתוף",
+    "^הזמנה$|הזמנת",
   ],
-  move: ["move", "rename", "new folder with selection", "replace"],
+  move: [
+    "move",
+    "rename",
+    "new folder with selection",
+    "replace",
+    "העבר[הת]?|העביר[וי]|להעביר",
+    "(?:שנ[הו]|שינוי) (?:את )?ה?שם",
+    "החלף|החליפ[וי]|להחליף|החלפ[הת]",
+  ],
   agree: [
     "allow",
     "authori[sz]e",
@@ -140,6 +170,10 @@ const latin = {
     "deploy",
     "merge",
     "i agree",
+    // On its own, or it also means a device.
+    "^התקן$|התקן (?:עכשיו|כעת|את)|התקינ[וי]|להתקין|התקנ[הת]",
+    "אפשר[וי]?|לאפשר|הרשאה קבועה|הרשאת גישה",
+    "(?<!לא )מסכי(?:ם|מה|מים)",
   ],
 };
 const unspaced = {
@@ -163,7 +197,7 @@ const harmless =
   /^(?:orders|order (?:by|history)|posts$|bookings$|payments?$|shared|move (?:up|down))/i;
 // “Allow all cookies” gives a website nothing that another click can't take back.
 const cookies =
-  /\ballow\b.*\bcookies\b|(?:允许|允許).*cookie|쿠키.*허용|(?:クッキー|cookie).*許可/i;
+  /\ballow\b.*\bcookies\b|(?:允许|允許).*cookie|쿠키.*허용|(?:クッキー|cookie).*許可|אפשר.*(?:cookie|עוגיות|קוקיז)/i;
 function named(written) {
   // An app can send “ö” as two characters.
   const name = written?.normalize("NFC");

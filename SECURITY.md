@@ -143,7 +143,7 @@ Each list gets a new random prefix. The system’s window and control identifier
 
 Opensky decides on this computer, using:
 
-- the name of the button or link, in 15 languages
+- the name of the button or link, in 16 languages
 - the app in front. Return runs a command in a terminal and sends a message in a chat app. If Opensky can’t tell which app it is, as with a Mac program that has no app ID, it asks before Return
 - the key, such as Delete in File Explorer or Command + Delete
 
