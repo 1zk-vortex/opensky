@@ -234,7 +234,7 @@ class Setup {
       16000,
     );
     speech.useLocalTranscription(
-      (audio, signal) => this.transcribe(audio, signal),
+      (audio, signal, clip) => this.transcribe(audio, signal, clip),
       undefined,
       (text) => this.isScroll(text),
     );

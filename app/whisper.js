@@ -7,10 +7,20 @@ const { join } = require("node:path");
 const { setTimeout: delay } = require("node:timers/promises");
 const { wave } = require("./speech");
 
-// scripts/whisper.js builds these files for the installer.
-const model = "ggml-base-q5_1.bin";
-const modelDigest =
-  "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898";
+// Both Mac builds have one exact file list. The download and package
+// checks select the pinned weights for the target, not the build machine.
+const usesSmall = (platform, arch) => platform === "darwin" && arch === "arm64";
+function modelFor(platform, arch) {
+  const small = usesSmall(platform, arch);
+  const base = "ggml-base-q5_1.bin";
+  return {
+    upstream: small ? "ggml-small-q5_1.bin" : base,
+    file: platform === "darwin" ? "ggml-model.bin" : base,
+    sha256: small
+      ? "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb"
+      : "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898",
+  };
+}
 function programs(platform, arch = process.arch) {
   if (platform !== "win32") return ["whisper-server"];
   return arch === "arm64"
@@ -21,7 +31,7 @@ function programs(platform, arch = process.arch) {
 const forArm = (program) => program.replace(/\.exe$/, "-arm64.exe");
 const files = (platform, arch) => [
   ...programs(platform, arch),
-  model,
+  modelFor(platform, arch).file,
   "LICENSE",
 ];
 const illegalInstruction = 0xc000001d;
@@ -170,6 +180,9 @@ class PackagedServer {
 }
 
 class WhisperServer extends PackagedServer {
+  get smallModel() {
+    return usesSmall(this.platform, this.arch);
+  }
   available() {
     return files(this.platform, this.arch).every((name) =>
       existsSync(join(this.dir, name)),
@@ -181,7 +194,12 @@ class WhisperServer extends PackagedServer {
     return [
       ["--host", "127.0.0.1", "--port", String(port)],
       ["--threads", String(threads())],
-      ["--request-path", path, "--model", model],
+      [
+        "--request-path",
+        path,
+        "--model",
+        modelFor(this.platform, this.arch).file,
+      ],
     ].flat();
   }
   // It only works while someone waits for their words. Windows would make it
@@ -222,6 +240,6 @@ module.exports = {
   files,
   programs,
   forArm,
-  model,
-  modelDigest,
+  model: modelFor(process.platform, process.arch).file,
+  modelFor,
 };
