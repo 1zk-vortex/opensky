@@ -1,11 +1,13 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { EventEmitter } = require("node:events");
+const { spawn } = require("node:child_process");
+const { EventEmitter, once } = require("node:events");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { WhisperServer, files, programs } = require("../app/whisper");
 const { ModelServer } = require("../app/on-device");
+const { keepInMemory } = require("../app/windows-memory");
 const LocalVision = require("../app/local-vision");
 const { wave } = require("../app/speech");
 const {
@@ -56,6 +58,8 @@ function fixture(options = {}) {
     arch: "x64",
     request: healthy,
     prioritize() {},
+    keep() {},
+    free: () => 0.5,
     ...options,
     spawn,
   });
@@ -118,6 +122,87 @@ test("on Windows, speech goes before programs that use the whole processor", asy
   assert.match(await refused.server.start(), /^http:/);
   assert.equal(refused.launched.length, 1);
 });
+
+test("Windows leaves the speech program in memory once it has warmed up", async () => {
+  const steps = [];
+  const watched = (extra) =>
+    fixture({
+      request: async (url) => {
+        if (url.endsWith("/inference")) steps.push("warm");
+        return healthy(url);
+      },
+      keep: (pid) => steps.push(pid),
+      ...extra,
+    });
+  await watched().server.start();
+  assert.deepEqual(steps, ["warm", 1]);
+  // A Mac makes memory smaller instead of using the disk first.
+  await watched({ platform: "darwin" }).server.start();
+  assert.deepEqual(steps, ["warm", 1, "warm"]);
+  // Speech still works on a PC that doesn't allow it.
+  const refused = fixture({
+    keep() {
+      throw Error("Access denied");
+    },
+  });
+  assert.match(await refused.server.start(), /^http:/);
+  assert.equal(refused.launched.length, 1);
+});
+
+test("the memory limit is what the program uses, and its handle is closed", () => {
+  const calls = [];
+  let handle = 9n,
+    known = 1;
+  const system = {
+    OpenProcess(access, inherit, pid) {
+      calls.push(["open", access, inherit, pid]);
+      return handle;
+    },
+    K32GetProcessMemoryInfo(program, counters, size) {
+      assert.deepEqual([program, size], [handle, counters.length]);
+      assert.equal(counters.readUInt32LE(0), size);
+      counters.writeBigUInt64LE(170000000n, 16);
+      return known;
+    },
+    SetProcessWorkingSetSizeEx(...change) {
+      calls.push(["limit", ...change]);
+      return 1;
+    },
+    CloseHandle: (program) => calls.push(["close", program]),
+  };
+  const ffi = {
+    load: () => ({
+      func: (signature) => system[signature.match(/\w+(?=\()/)[0]],
+    }),
+  };
+  const open = ["open", 0x1100, 0, 42];
+  assert.equal(keepInMemory(42, ffi), true);
+  assert.deepEqual(calls.splice(0), [
+    open,
+    ["limit", 9n, 170000000, 340000000, 9],
+    ["close", 9n],
+  ]);
+  known = 0;
+  assert.equal(keepInMemory(42, ffi), false);
+  assert.deepEqual(calls.splice(0), [open, ["close", 9n]]);
+  handle = null;
+  assert.equal(keepInMemory(42, ffi), false);
+  assert.deepEqual(calls, [open]);
+});
+
+test(
+  "Windows accepts the limit for a real program",
+  { skip: process.platform !== "win32" },
+  async () => {
+    const child = spawn(process.execPath, ["-e", "setInterval(() => {}, 1e3)"]);
+    await once(child, "spawn");
+    try {
+      assert.equal(keepInMemory(child.pid), true);
+    } finally {
+      child.kill();
+    }
+  },
+);
 
 test("a slow packaged Whisper skips previews and still runs the final command", async (t) => {
   t.after(() => usePackagedWhisper(null));
@@ -592,6 +677,50 @@ test("on a slow computer, a timeout changes only the next request and never rese
   assert.equal(launched[0].killed, undefined);
   await fail("TimeoutError");
   assert.equal(launched[0].killed, true);
+});
+
+test("a program that's slow because memory is full isn't thrown away", async (t) => {
+  t.after(() => usePackagedWhisper(null));
+  let free = 0.1;
+  const late = async () => {
+    throw new DOMException("too long", "TimeoutError");
+  };
+  const say = (request) =>
+    transcribe(wav, request, new AbortController().signal, "en");
+  const full = /^Error: Your computer’s memory is full\. Close /;
+  const stopped = /^Error: Voice stopped unexpectedly/;
+  const { server, launched } = fixture({ free: () => free });
+  t.after(() => server.close());
+  usePackagedWhisper(server);
+  await server.start();
+  // It was quick before. Windows had moved it out to the disk.
+  server.inferenceMs = 200;
+  await assert.rejects(say(late), full);
+  assert.equal(launched[0].killed, undefined);
+  assert.equal(await say(healthy), "Scroll down");
+  // The connection can break then, too.
+  const lost = async () => {
+    throw TypeError("fetch failed");
+  };
+  await assert.rejects(say(lost), full);
+  assert.equal(launched[0].killed, undefined);
+  // Twice in a row, it's stuck as well.
+  await assert.rejects(say(late), full);
+  await assert.rejects(say(late), stopped);
+  assert.equal(launched[0].killed, true);
+  // With enough memory, one that was quick before is stuck at once.
+  await server.start();
+  free = 0.4;
+  server.inferenceMs = 200;
+  await assert.rejects(say(lost), stopped);
+  await assert.rejects(say(late), stopped);
+  // A Mac counts what it could free up as used.
+  const mac = fixture({ free: () => 0.01, platform: "darwin" });
+  t.after(() => mac.server.close());
+  usePackagedWhisper(mac.server);
+  await mac.server.start();
+  mac.server.inferenceMs = 200;
+  await assert.rejects(say(late), stopped);
 });
 
 // Answers like the packaged server: the words, and with `verbose_json` how

@@ -288,6 +288,8 @@ function timeoutError(error, signal, ms, text, tr) {
     cause: error,
   });
 }
+const memoryFull =
+  "Your computer’s memory is full. Close some apps or browser tabs, then try again.";
 // Whisper reads speech in parts of 30 seconds. Each part gets this long.
 const whisperTimeout = 30000;
 const parts = (audio) =>
@@ -375,13 +377,15 @@ async function transcribe(wav, request, signal, language, tr) {
     };
     const timeout = (error) => {
       if (server && !signal.aborted && error?.name === "TimeoutError") {
-        // On a slow computer, a clip can take too long once. The next one gets
-        // a shorter window. One that was quick before, or takes too long again,
-        // is stuck.
-        const slow =
-          server.inferenceMs >= limit / 4 && server.inferenceMs < limit;
-        if (!slow) return failed();
+        // On a slow computer, or while memory is full, a clip can take too long
+        // once. The next one gets a shorter window. One that was quick before,
+        // or takes too long again, is stuck.
+        const { crowded, inferenceMs } = server;
+        const slow = crowded || inferenceMs >= limit / 4;
+        if (!slow || inferenceMs >= limit) return failed();
         server.inferenceMs = limit;
+        // Starting it again would take even longer.
+        if (crowded) return Error(memoryFull);
       }
       return timeoutError(
         error,
@@ -399,9 +403,11 @@ async function transcribe(wav, request, signal, language, tr) {
     }).catch((error) => {
       if (error.message === "fetch failed")
         throw Error(
-          server
-            ? "Voice stopped unexpectedly. Try again."
-            : "Local Whisper disconnected. Restart whisper-server and try again.",
+          !server
+            ? "Local Whisper disconnected. Restart whisper-server and try again."
+            : server.crowded
+              ? memoryFull
+              : "Voice stopped unexpectedly. Try again.",
         );
       throw timeout(error);
     });

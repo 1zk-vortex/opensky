@@ -806,6 +806,8 @@ const korean = {
     "음성 인식을 시작하지 못했습니다. 다시 시도하거나 Opensky를 다시 여세요. 텍스트 입력은 계속 사용할 수 있습니다.",
   "Voice stopped unexpectedly. Try again.":
     "음성 인식이 예기치 않게 중단되었습니다. 다시 시도하세요.",
+  "Your computer’s memory is full. Close some apps or browser tabs, then try again.":
+    "컴퓨터의 메모리가 가득 찼습니다. 앱이나 브라우저 탭을 몇 개 닫은 다음 다시 시도하세요.",
   "Unknown connection.": "알 수 없는 연결 방식입니다.",
   "Use a locally installed model.": "이 컴퓨터에 설치된 모델을 사용하세요.",
   "Select a supported Gemini Live model.":
@@ -1824,6 +1826,8 @@ const simplifiedChinese = {
   "Voice couldn’t start. Try again, or reopen Opensky. You can still type.":
     "无法启动语音识别。请重试或重新打开 Opensky。仍可输入文字。",
   "Voice stopped unexpectedly. Try again.": "语音识别意外停止。请重试。",
+  "Your computer’s memory is full. Close some apps or browser tabs, then try again.":
+    "电脑内存已满。请关闭一些应用或浏览器标签页，然后重试。",
   "Choose TrustedRouter for this key.": "要使用此密钥，请选择 TrustedRouter。",
 
   "Try scroll, screenshot, open or label.":
@@ -2866,6 +2870,8 @@ const traditionalChinese = {
   "Voice couldn’t start. Try again, or reopen Opensky. You can still type.":
     "無法啟動語音辨識。請再試一次或重新開啟 Opensky。仍可輸入文字。",
   "Voice stopped unexpectedly. Try again.": "語音辨識意外停止。請再試一次。",
+  "Your computer’s memory is full. Close some apps or browser tabs, then try again.":
+    "電腦記憶體已滿。請關閉一些應用程式或瀏覽器分頁，然後再試一次。",
   "Choose TrustedRouter for this key.": "要使用此金鑰，請選擇 TrustedRouter。",
 
   "Try scroll, screenshot, open or label.":
