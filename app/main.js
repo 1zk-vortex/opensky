@@ -620,7 +620,11 @@ const guard = new Guard({
   },
   showLabel: mark,
   read: () => media("frame"),
-  front: frontApp,
+  // Without an ID, nobody knows whether it's a terminal or a chat.
+  front: () => {
+    const app = frontApp();
+    return app?.id ? app : null;
+  },
   approve: async (proposal) => {
     let pressed = 0,
       clicked = false,
