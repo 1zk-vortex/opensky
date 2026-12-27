@@ -8,9 +8,6 @@ hl.window_rule({
     match = { title = "^Opensky$" },
     float = true,
     pin = true,
-    -- The bar has a round edge of its own.
-    border_size = 0,
-    no_shadow = true,
     move = { "monitor_w * 0.5 - window_w * 0.5", 40 },
 })
 hl.window_rule({
@@ -21,4 +18,12 @@ hl.window_rule({
     no_initial_focus = true,
     move = { 0, 0 },
     size = { "monitor_w", "monitor_h" },
+})
+-- They have a round edge of their own, and blur would cover the whole screen.
+hl.window_rule({
+    name = "opensky-plain",
+    match = { title = "^Opensky( Overlay)?$" },
+    border_size = 0,
+    no_shadow = true,
+    no_blur = true,
 })
