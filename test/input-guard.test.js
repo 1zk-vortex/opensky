@@ -21,11 +21,16 @@ test("Windows gamepad state cannot masquerade as typing or mask real keys", () =
   const state = (vk) => (held.has(vk) ? -32768 : 0);
   for (let vk = 0xc3; vk <= 0xda; vk++) held.add(vk);
   assert.equal(windowsTyping(state), false);
-  for (const key of [8, 13, 16, 27, 65, 0xc0, 0xdb, 0xde, 0xe2]) {
+  // The last two are ! on a French keyboard and < beside its left Shift.
+  for (const key of [8, 13, 16, 27, 65, 0xc0, 0xdb, 0xde, 0xdf, 0xe2]) {
     held.add(key);
     assert.equal(windowsTyping(state), true);
     held.delete(key);
   }
+  // Characters that Opensky sends, and the switches of an input method, which
+  // can stay down.
+  for (const key of [0xe5, 0xe7, 0xf0, 0xf2, 0xf3, 0xf4]) held.add(key);
+  assert.equal(windowsTyping(state), false);
   assert.equal(
     windowsTyping(() => 1),
     false,
@@ -195,7 +200,7 @@ test("Windows waits for the submitting Enter to lift alone", async () => {
 });
 
 test("Windows pauses typed commands on another key, focus change, pointer input, Stop or a stuck Enter", async () => {
-  for (const key of [1, 2, 4, 5, 6, 16, 17, 18, 27, 65, 0xe2]) {
+  for (const key of [1, 2, 4, 5, 6, 16, 17, 18, 27, 65, 0xdf, 0xe2]) {
     const keys = enterKeys([[13], [13, key], []]);
     await assert.rejects(keys.run(), /You took control/);
   }
@@ -370,8 +375,8 @@ test("key presses are counted, but not which ones or the modifiers", () => {
   // Mouse buttons are counted on their own.
   down.add(1);
   assert.equal(strokes(), 3);
-  // The extra character key on an ISO keyboard counts once while held.
-  down.add(0xe2);
-  assert.equal(strokes(), 4);
-  assert.equal(strokes(), 4);
+  // Keys that only some keyboards have.
+  down.add(0xdf).add(0xe2);
+  assert.equal(strokes(), 5);
+  assert.equal(strokes(), 5);
 });

@@ -94,14 +94,15 @@ function windowsKeyboard(read) {
 }
 
 function* windowsKeys(held) {
-  for (let vk = 8; vk < 223; vk++) {
+  for (let vk = 8; vk <= 0xe2; vk++) {
     // VK_GAMEPAD_A through VK_GAMEPAD_RIGHT_THUMBSTICK_LEFT are controller
     // states. A separately mapped keyboard key still counts as typing.
     if (vk >= 0xc3 && vk <= 0xda) continue;
+    // Only some keyboards have the last two: 0xdf is ! on a French one and
+    // 0xe2 the key beside its left Shift. In between, no key has a character.
+    if (vk === 0xe0 || vk === 0xe1) continue;
     if (held(vk) < 0) yield vk;
   }
-  // VK_OEM_102 is the extra character key on ISO keyboards.
-  if (held(0xe2) < 0) yield 0xe2;
 }
 function windowsTyping(held) {
   return !windowsKeys(held).next().done;
