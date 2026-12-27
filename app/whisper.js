@@ -137,7 +137,7 @@ class PackagedServer {
           delay(500, undefined, { signal: controller.signal }).catch(() => {}),
         ]);
       controller.abort();
-      child.kill();
+      child.kill("SIGKILL");
       if (this.child === child) this.child = null;
       throw cause;
     }
@@ -160,11 +160,20 @@ class PackagedServer {
     }
     await this.warm(url, options);
   }
+  // It runs, but doesn't answer any more or only with errors, such as after a
+  // problem with the graphics chip. That doesn't pass by itself, so the next
+  // request starts a new one. A program that hangs can ignore a polite request.
+  restart(url) {
+    if (!url || url !== this.url) return;
+    const { child } = this;
+    this.child = this.url = null;
+    child.kill("SIGKILL");
+  }
   close() {
     this.closed = true;
     this.url = null;
     this.child?.stdin?.end();
-    this.child?.kill();
+    this.child?.kill("SIGKILL");
     this.child = null;
   }
 }
