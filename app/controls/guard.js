@@ -455,9 +455,10 @@ class Guard {
     const hands = this.hands();
     const at =
       (bounds && (await this.access.focus())) ?? (await this.windowAt?.());
-    // Hyprland measures a window on its own display.
-    const screen = at?.bounds ?? bounds;
-    if (!at || !screen) return null;
+    // Hyprland measures a window on its own display. With a scale on X11, the
+    // places of controls mean nothing, but a window is still known in pixels.
+    const screen = at && (at.bounds ?? bounds ?? this.area());
+    if (!screen) return null;
     const { window, source, field } = at;
     return {
       window,
