@@ -100,6 +100,8 @@ function* windowsKeys(held) {
     if (vk >= 0xc3 && vk <= 0xda) continue;
     if (held(vk) < 0) yield vk;
   }
+  // VK_OEM_102 is the extra character key on ISO keyboards.
+  if (held(0xe2) < 0) yield 0xe2;
 }
 function windowsTyping(held) {
   return !windowsKeys(held).next().done;
