@@ -4379,7 +4379,9 @@ else
         open();
       }
     };
-    hotkey = new Hotkey(globalShortcut, toggle);
+    hotkey = new Hotkey(globalShortcut, toggle, {
+      needsShift: driver.needsShift,
+    });
     // GNOME and the Wayland-only mode set their shortcut in the desktop.
     if (!driver.gnome && !waylandOnly)
       hotkey.start(config.shortcut).then((value) => {
