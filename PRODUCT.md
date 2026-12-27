@@ -591,6 +591,8 @@ On X11, Opensky temporarily clears held modifiers when sending clicks, scrolling
 
 To type a character that isn’t on your keyboard on X11, such as “ or 😀, Opensky gives it one of the unused keys of your keyboard layout for as long as the text takes, and takes the key back a second later. The other keys stay as they are.
 
+On X11 and Hyprland, an input method such as Pinyin also gets the letters Opensky types, and turned “hello world” into “合理咯我人类的”. So if one from IBus or Fcitx is on, Opensky switches it off for as long as the text takes, then on again, also if you stop it halfway. Your keyboard layout stays the same. IBus starts its input method afresh then, so a Korean one is back to Latin letters, and Pinyin to Chinese.
+
 On a Mac, a short text arrives one character at a time, but a space comes together with the character before it. macOS turns two quick spaces into a full stop, and sometimes did that with a single one.
 
 A Mac presses a key by its place on the keyboard. Where a US keyboard has A, a French one has Q, so before each shortcut Opensky asks macOS which key has that letter now. “Select all” then never quits an app. On keyboards without a [ key, macOS puts “Back” on another one, such as Ö on a German keyboard, and Opensky follows it.
@@ -1191,7 +1193,7 @@ On X11, GNOME’s newer apps, such as Files, Text Editor and Calculator, only sa
 
 [How to set up each Linux desktop](docs/linux.md)
 
-**Code and tests.** [native.js](app/native.js), [linux.js](app/linux.js) with [its connection to X11](app/x11.js) and [the keys it borrows](app/x11-keys.js), [gnome.js](app/gnome.js) with [its helper](app/gnome-portal.py) and [the screen it reads](app/pipewire.py), and [wayland.js](app/wayland.js) for niri and Sway. Tests: [Linux](test/linux.test.js), [X11 keys](test/x11-keys.test.js), [GNOME](test/gnome.test.js), [Wayland](test/wayland.test.js), [Windows keys](test/windows-extended-keys.test.js).
+**Code and tests.** [native.js](app/native.js), [linux.js](app/linux.js) with [its connection to X11](app/x11.js), [the keys it borrows](app/x11-keys.js) and [the switch for input methods](app/input-method.js), [gnome.js](app/gnome.js) with [its helper](app/gnome-portal.py) and [the screen it reads](app/pipewire.py), and [wayland.js](app/wayland.js) for niri and Sway. Tests: [Linux](test/linux.test.js), [X11 keys](test/x11-keys.test.js), [input methods](test/input-method.test.js), [GNOME](test/gnome.test.js), [Wayland](test/wayland.test.js), [Windows keys](test/windows-extended-keys.test.js).
 
 ## How the app is put together
 
@@ -1240,7 +1242,7 @@ flowchart LR
 | Where everything comes together | [main.js](app/main.js) |
 | Understanding a request | [commands.js](app/commands.js), [shortcuts.js](app/shortcuts.js), [phrases.json](app/phrases.json), [languages.js](app/languages.js), [conversation.js](app/conversation.js), [workflows.js](app/workflows.js) |
 | Checks, questions and numbers | Everything in [app/controls](app/controls) |
-| Mouse, keyboard and screen | [native.js](app/native.js), [pointer.js](app/pointer.js), [input-guard.js](app/input-guard.js), [paste.js](app/paste.js), [share.js](app/share.js), [linux.js](app/linux.js), [gnome.js](app/gnome.js), [wayland.js](app/wayland.js), [windows-apps.js](app/windows-apps.js) |
+| Mouse, keyboard and screen | [native.js](app/native.js), [pointer.js](app/pointer.js), [input-guard.js](app/input-guard.js), [paste.js](app/paste.js), [share.js](app/share.js), [linux.js](app/linux.js), [input-method.js](app/input-method.js), [gnome.js](app/gnome.js), [wayland.js](app/wayland.js), [windows-apps.js](app/windows-apps.js) |
 | Voice | [audio.js](app/audio.js), [speech.js](app/speech.js), [whisper.js](app/whisper.js), [local-services.js](app/local-services.js) |
 | Choosing an AI | [ai.js](app/ai.js), [providers.js](app/providers.js), [connections.js](app/connections.js), [connector.js](app/connector.js), [on-device.js](app/on-device.js), [download.js](app/download.js), [certificates.js](app/certificates.js), [proxy.js](app/proxy.js), [gateway-url.js](app/gateway-url.js) |
 | ChatGPT | [codex.js](app/codex.js) |

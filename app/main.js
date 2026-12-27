@@ -183,6 +183,7 @@ const {
   typeWindowsText,
   macText,
 } = require("./input-guard");
+const { typeLiterally } = require("./input-method");
 const { idleSince } = require("./idle");
 const { x11Idle } = require("./x11-idle");
 const { language, translate } = require("./i18n");
@@ -3127,16 +3128,19 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       // These desktops deliver each key to the current window. Never
       // queue the rest of the text while a focus change could redirect it.
       const gap = 12;
-      await driver.letters?.(s.text);
-      for (const character of s.text) {
-        const start = performance.now();
-        await checkKeys();
-        signal.throwIfAborted();
-        await driver.type(character, signal, target, check);
-        if (!localOnly && token === epoch)
-          live?.typingPause?.(performance.now() - start + gap);
-        await delay(gap);
-      }
+      await checkKeys();
+      await typeLiterally(driver, delay, async () => {
+        await driver.letters?.(s.text);
+        for (const character of s.text) {
+          const start = performance.now();
+          await checkKeys();
+          signal.throwIfAborted();
+          await driver.type(character, signal, target, check);
+          if (!localOnly && token === epoch)
+            live?.typingPause?.(performance.now() - start + gap);
+          await delay(gap);
+        }
+      });
       // A switch during the last key must stop even a single-character step.
       await checkKeys();
       typedIn = target;
