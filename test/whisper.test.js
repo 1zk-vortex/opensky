@@ -7,6 +7,7 @@ const path = require("node:path");
 const { WhisperServer, files, programs } = require("../app/whisper");
 const { ModelServer } = require("../app/on-device");
 const LocalVision = require("../app/local-vision");
+const { wave } = require("../app/speech");
 const {
   ready,
   transcribe,
@@ -697,6 +698,130 @@ test("Automatic takes a short request for the computer’s own language before a
     assert.equal(passes.at(-1).language, expected);
     assert.ok(passes.length <= 2);
   }
+});
+
+test("Chinese comes in the characters of the computer or the chosen language", async (t) => {
+  t.after(() => {
+    usePackagedWhisper(null);
+    expectLanguages([]);
+  });
+  const simplified = /浏览器、标签页/;
+  const traditional = /瀏覽器、分頁/;
+  for (const [languages, choice, expected] of [
+    [["zh-CN"], "auto", simplified],
+    [["zh-Hans-SG", "zh-TW"], "auto", simplified],
+    [["en-US", "zh-Hant-TW"], "auto", traditional],
+    [["zh-HK"], "zh", traditional],
+    // A choice in Settings comes first.
+    [["zh-TW"], "zh-Hans", simplified],
+    [["zh-CN"], "zh-Hant", traditional],
+    [["de-DE"], "zh-Hans", simplified],
+    // Nothing tells which characters this person reads.
+    [["en-US"], "auto", null],
+    [["en-US"], "zh", null],
+  ]) {
+    const { server } = fixture();
+    t.after(() => server.close());
+    usePackagedWhisper(server);
+    expectLanguages(languages);
+    const { passes, request } = spoken({ zh: 0.98 }, { zh: "打开浏览器" });
+    const { signal } = new AbortController();
+    await transcribe(wav, request, signal, choice);
+    const { language, hint } = passes.at(-1);
+    assert.equal(language, "zh");
+    if (expected) assert.match(hint, expected, languages.join());
+    else assert.equal(hint, null);
+  }
+});
+
+test("a sound without a voice counts as words only if it's heard twice", async (t) => {
+  t.after(() => {
+    usePackagedWhisper(null);
+    expectLanguages([]);
+  });
+  const { server } = fixture();
+  t.after(() => server.close());
+  usePackagedWhisper(server);
+  expectLanguages(["ja-JP"]);
+  // One second at 16 kHz. A voice repeats, here 130 times a second.
+  const sound = (sample) => {
+    const data = Buffer.alloc(32000);
+    for (let i = 4000; i < 12000; i++)
+      data.writeInt16LE(Math.round(sample(i)), i * 2);
+    return wave(data, 16000);
+  };
+  let seed = 7;
+  const random = () =>
+    ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+  const cough = sound(() => random() * 9000);
+  const voice = sound((i) => {
+    const turn = (2 * Math.PI * 130 * i) / 16000;
+    return 6000 * (Math.sin(turn) + 0.5 * Math.sin(3 * turn));
+  });
+  const hear = async (clip, hinted, plain, language = "ja") => {
+    const hints = [];
+    const request = async (_, { body }) => {
+      hints.push(body.get("prompt"));
+      return ok({ text: body.get("prompt") ? hinted : plain });
+    };
+    const { signal } = new AbortController();
+    const text = await transcribe(clip, request, signal, language);
+    return [text, hints.length];
+  };
+  // With the hint words, Whisper makes this out of a cough.
+  assert.deepEqual(await hear(cough, "ブラウォン。", "(咳)"), ["", 2]);
+  assert.deepEqual(await hear(cough, "チャンネル登録よろしく", "おはよう"), [
+    "",
+    2,
+  ]);
+  // A whisper has no voice in it either.
+  assert.deepEqual(await hear(cough, "ブラウザを開いて", "ブラウザー開いて"), [
+    "ブラウザを開いて",
+    2,
+  ]);
+  // It's spelled differently each time, and Hindi can come in Urdu's letters.
+  for (const [hinted, plain, language] of [
+    ["계산기, 예라저", "기산기 열었죠", "ko"],
+    ["点击蓝色按钮", "點擊藍色按鈕", "zh-Hans"],
+    ["नीले बटन पर क्लिक करो", "نیلے باتن پر گلیک کرو", "hi"],
+  ])
+    assert.deepEqual(await hear(cough, hinted, plain, language), [hinted, 2]);
+  // Speech is read once, whatever comes out.
+  assert.deepEqual(await hear(voice, "電卓を開いて", ""), ["電卓を開いて", 1]);
+  // Nothing heard stays nothing.
+  assert.deepEqual(await hear(cough, "[BLANK_AUDIO]", "x"), ["", 1]);
+});
+
+test("descriptions of sounds and the hint words are no request", async () => {
+  const hear = (text, language) =>
+    transcribe(
+      wav,
+      async () => ok({ text }),
+      new AbortController().signal,
+      language,
+    );
+  for (const [text, language] of [
+    ["*clap*", "fr"],
+    ["* Musik *", "de"],
+    ["*bruits de la bêche*", "fr"],
+    ["(笑)", "ja"],
+    ["字幕:J Chong", "zh"],
+    ["字幕製作:貝爾", "zh"],
+    // The hint words, with one of them missing or twice.
+    ["デスクトップ、電卓、メール、設定、カレンダー。", "ja"],
+    ["「ブラウザ、ブラウザ、メール、設定」", "ja"],
+    ["navigateur, onglet, fenêtre.", "fr"],
+  ])
+    assert.equal(await hear(text, language), "", text);
+  for (const [text, language] of [
+    ["打开字幕", "zh"],
+    ["5 * 3 * 2", "en"],
+    // One word can be the answer to a question.
+    ["カレンダー", "ja"],
+    ["navigateur, onglet, musique", "fr"],
+    ["Chrome, Gmail and Slack", "en"],
+  ])
+    assert.equal(await hear(text, language), text);
 });
 
 test("Stop between the two readings ends the request", async (t) => {
