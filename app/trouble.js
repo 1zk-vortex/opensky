@@ -21,7 +21,7 @@ function googleLocationError(reason) {
 // Technical reasons for the AI, or for a log. People get normal words instead.
 // The AI sent something that isn’t a plan, or nothing at all.
 const unusable =
-  /^(?:Invalid (?:region|position|text|response from|tool arguments|(?:local )?model response|OpenAI Realtime response|(?:Gemini Live|Realtime) tool call)|Unsupported tool request|Unknown tool|Expected 1–\d+ actions|A pointing request can only|The model (?:sent an invalid response|stream failed|response (?:ended early|was too large))|No (?:answer|response) from|Missing local model response|The local model (?:didn’t return valid JSON|stopped before finishing))/;
+  /^(?:Invalid (?:region|position|text|response from|tool arguments|(?:local )?model response|OpenAI Realtime response|(?:Gemini Live|Realtime) tool call)|Unsupported tool request|Unknown tool|Duplicate (?:tool request|or missing tool ID)|The completed call changed|Expected 1–\d+ actions|A pointing request can only|The model (?:sent an invalid response|stream failed|response (?:ended early|was too large))|No (?:answer|response) from|Missing local model response|The local model (?:didn’t return valid JSON|stopped before finishing))/;
 // Somebody can ask for these as well, such as an unknown shortcut.
 const impossible =
   /^(?:Unsupported (?:action|app|shortcut)|Invalid scroll amount|Record 1–15 seconds)/;
@@ -34,6 +34,9 @@ const silent =
   /^(?:Gemini Live (?:stopped|timed out|refused|is temporarily)|OpenAI Realtime (?:refused|is temporarily)|Codex (?:disconnected|timed out)|.+ returned 5\d\d\.$)/;
 
 function kind(message, connection) {
+  // Whoever runs the server can put this right. Trying again can’t.
+  if (connection === "custom" && message.startsWith("Duplicate tool request"))
+    return "sameId";
   if (unusable.test(message)) return "unusable";
   if (impossible.test(message)) return "impossible";
   if (unseen.test(message)) return "unseen";
@@ -205,6 +208,12 @@ function trouble(message, { connection, platform, tr, original = message }) {
     unusable: {
       title: "That didn’t work",
       text: "The AI sent something Opensky can’t use. Try again, or use another AI.",
+      left: another,
+      right: retry,
+    },
+    sameId: {
+      title: "That didn’t work",
+      text: "The AI used the same ID for two tool calls. Opensky stopped so nothing happens twice. Check your server, or use another AI.",
       left: another,
       right: retry,
     },
