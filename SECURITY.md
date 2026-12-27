@@ -161,6 +161,8 @@ On Mac, Windows and X11, Opensky checks which window has keyboard focus before a
 
 To type characters that aren’t on your keyboard on X11, Opensky connects to the X server on this computer and gives them unused keys of the current layout. It takes back only the keys that still hold its own characters. If it closes in that second, those unused keys keep their characters until you sign out. Without that connection, `xdotool` types them alone.
 
+Before it types on X11 or Hyprland, Opensky asks IBus or Fcitx on this computer whether an input method is on. It uses their own programs (`ibus` and `gdbus`, or `fcitx5-remote`) and passes on no part of the text. If Opensky closes while it types, the input method stays off until you switch it on again.
+
 On X11, Opensky checks keyboard focus before each character and after the last. A key already sent can still reach a newly focused window. The local AT-SPI check counts each control once and ignores inactive, stale or minimized controls. Conflicting focus reports or an incomplete search cause Opensky to compare the whole window or screen. No field contents are read.
 
 Text and most shortcuts are also compared with the picture the decision was based on:
