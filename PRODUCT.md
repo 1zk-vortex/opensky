@@ -693,7 +693,7 @@ This is how Opensky earns trust. It doesn’t ask about every click, because peo
 | **Run a command** | Yes | No, use a click or the keys |
 | **Click something it can’t read** | Yes, unless the AI says it’s harmless | Yes, unless it pays, deletes or runs something |
 
-**How it decides.** Opensky looks at the name of the button, in 16 languages, at the app in front and at the key. It knows what buttons such as “Delete”, “Don’t Save”, “Send”, “Replace”, “Install” and “Place your order” are called in all of them, with the words that macOS, Windows and large shops use. Return runs a command in a terminal and sends a message in a chat, for example. The AI also has to say what each step causes. If Opensky can’t tell, it asks. Answering a cookie notice isn’t accepting terms, so it doesn’t ask about that.
+**How it decides.** Opensky looks at the name of the button, in 16 languages, at the app in front and at the key. It knows what buttons such as “Delete”, “Don’t Save”, “Send”, “Replace”, “Install” and “Place your order” are called in all of them, with the words that macOS, Windows and large shops use. Return runs a command in a terminal and sends a message in a chat, for example. The AI also has to say what each step causes. If Opensky can’t tell, it asks. Answering a cookie notice isn’t accepting terms, so it doesn’t ask about that. A headline or a search result that mentions deleting or paying isn’t a button, and an order history doesn’t order anything. If the AI calls opening them harmless, there’s no question.
 
 **You can change it** under **Settings → Ask before**:
 
