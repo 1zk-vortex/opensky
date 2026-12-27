@@ -52,6 +52,7 @@ function fixture(options = {}) {
     platform: "win32",
     arch: "x64",
     request: healthy,
+    prioritize() {},
     ...options,
     spawn,
   });
@@ -77,6 +78,42 @@ test("the packaged server is private to Opensky and starts once", async () => {
     new URL(await other.server.start()).pathname,
     new URL(a).pathname,
   );
+});
+
+// A program that keeps one processor busy makes the others wait for it.
+test("the packaged Whisper leaves one processor to everything else", async (t) => {
+  for (const [processors, threads] of [
+    [1, "1"],
+    [2, "1"],
+    [4, "3"],
+    [5, "4"],
+    [16, "4"],
+  ]) {
+    t.mock.method(os, "availableParallelism", () => processors);
+    const { server, launched } = fixture();
+    await server.start();
+    const { args } = launched[0];
+    assert.equal(args[args.indexOf("--threads") + 1], threads);
+  }
+});
+
+test("on Windows, speech goes before programs that use the whole processor", async () => {
+  const raised = [];
+  const prioritize = (...change) => raised.push(change);
+  const windows = fixture({ prioritize });
+  await windows.server.start();
+  assert.deepEqual(raised, [[1, os.constants.priority.PRIORITY_ABOVE_NORMAL]]);
+  // Other systems only let an administrator do that.
+  await fixture({ prioritize, platform: "darwin" }).server.start();
+  assert.equal(raised.length, 1);
+  // Speech still works on a PC that doesn't allow it.
+  const refused = fixture({
+    prioritize() {
+      throw Error("EACCES");
+    },
+  });
+  assert.match(await refused.server.start(), /^http:/);
+  assert.equal(refused.launched.length, 1);
 });
 
 test("a slow packaged Whisper skips previews and still runs the final command", async (t) => {
