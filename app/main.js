@@ -182,6 +182,7 @@ const {
   foreground,
   typeWindowsText,
   macText,
+  macRest,
 } = require("./input-guard");
 const { typeLiterally } = require("./input-method");
 const { idleSince } = require("./idle");
@@ -3161,7 +3162,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
             : [s.text]) {
         await checkKeys();
         await driver.type(chunk, signal);
-        await delay(12);
+        await delay(mac ? macRest(chunk) : 12);
       }
     }
     // A click or key can change focus. A wait, a move or a mark can't
