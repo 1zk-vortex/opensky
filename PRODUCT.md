@@ -177,7 +177,7 @@ The order matters. Voice comes before the AI, because hearing it work is the mom
 
 | Rule | What must stay true |
 | --- | --- |
-| **SETUP-1** | Setup can always be finished. Every “no”, “not now” and failure has a way on. |
+| **SETUP-1** | Setup can always be finished. Every “no”, “not now” and failure has a way on. The whole window fits on the screen, also with very large text. |
 | **SETUP-2** | Nothing is downloaded, installed or sent until someone presses the button for it. |
 | **SETUP-3** | Closing the window keeps what’s done. Opening Opensky again, also with a click on its icon, returns to the same step. |
 | **SETUP-4** | While you try your voice, nothing reaches an AI, and nothing you say is acted on outside the setup window. Closing setup, leaving this step or pressing Stop cancels the trial even while Whisper starts or transcribes a clip. |
