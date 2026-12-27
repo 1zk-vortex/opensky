@@ -1037,6 +1037,7 @@ Things go wrong: the internet drops, a key expires, a plan runs out. Opensky say
 | The speech server you run yourself drops the connection before it answers | Restart it, then try again |
 | The model on your computer stopped | Try again, or use another AI |
 | The AI sent something Opensky can’t use | Try again, or use another AI |
+| Your own server gives two steps the same ID | Check the server, or use another AI. Opensky stops so that nothing happens twice |
 | A step isn’t possible, such as opening an app Opensky doesn’t know | Say it another way, or use another AI |
 | Opensky couldn’t see your screen | Try again. It isn’t shown as a problem with your AI or the internet |
 | A click changed nothing | Look again |

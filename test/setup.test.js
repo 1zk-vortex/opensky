@@ -820,6 +820,12 @@ test("every problem names a way forward", () => {
     ["The model sent an invalid response.", "openai", "unusable", "retry"],
     ["No answer from this model.", "openrouter", "unusable", "retry"],
     ["Invalid Gemini Live tool call.", "gemini", "unusable", "retry"],
+    ["Duplicate tool request.", "openrouter", "unusable", "retry"],
+    ["Duplicate tool request.", "chatgpt", "unusable", "retry"],
+    ["Duplicate or missing tool ID.", "api", "unusable", "retry"],
+    ["The completed call changed.", "api", "unusable", "retry"],
+    // Only somebody who runs the server can do something about it.
+    ["Duplicate tool request.", "custom", "sameId", "retry"],
     ["Missing screen image.", "chatgpt", "unseen", "retry"],
     ["No screen image from the desktop.", "here", "unseen", "retry"],
     ["Something else", "openai", "other", "retry"],
