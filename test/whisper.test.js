@@ -636,6 +636,7 @@ test("Automatic starts with the likely language and listens again only if it was
     en: "Oven Chrome",
     es: "Abre Chrome",
     ja: "クロームを開いて",
+    fr: "Ouvre Chrome",
   };
   const spanish = await hear({ es: 0.97, en: 0.002 }, texts);
   assert.equal(spanish.text, "Abre Chrome");
@@ -650,6 +651,9 @@ test("Automatic starts with the likely language and listens again only if it was
   // A noise isn't a language.
   await hear({ nn: 0.4, en: 0.1 }, { nn: "[BLANK_AUDIO]" });
   assert.deepEqual((await hear({ ja: 0.9 }, texts)).languages, ["ja"]);
+  // French has its own words too.
+  const french = await hear({ fr: 0.97 }, texts);
+  assert.match(french.passes[1].hint, /navigateur, onglet/);
   // A language chosen in Settings is never questioned.
   const chosen = await hear({ es: 0.97 }, texts, "en");
   assert.deepEqual(chosen.languages, ["en"]);
@@ -661,12 +665,20 @@ test("Automatic takes a short request for the computer’s own language before a
     usePackagedWhisper(null);
     expectLanguages([]);
   });
-  const texts = { es: "Abre Chrome", pl: "A w rekrym", en: "Scroll down" };
+  const texts = {
+    es: "Abre Chrome",
+    pl: "A w rekrym",
+    en: "Scroll down",
+    hi: "नीचे स्क्रॉल करो",
+  };
   for (const [languages, odds, expected] of [
     // “Abre Chrome” sounds Polish to the small speech model.
     [["es-ES", "en-GB"], { pl: 0.41, es: 0.2, en: 0.05 }, "es"],
     // Without Spanish on this computer, nothing speaks for it.
     [["en-US"], { pl: 0.41, es: 0.2, en: 0.05 }, "pl"],
+    // “Click the blue button” with an Indian accent, on an English computer.
+    [["en-IN"], { hi: 0.39, en: 0.37, bn: 0.12 }, "en"],
+    [["en-US"], { hi: 0.7, en: 0.05 }, "hi"],
     // Clear speech in a third language stays what it is.
     [["es-ES"], { pl: 0.95, es: 0.01, en: 0.002 }, "pl"],
     // Clear English stays English on a Spanish computer.

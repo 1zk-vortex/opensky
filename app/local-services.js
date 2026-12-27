@@ -222,6 +222,7 @@ async function discover(provider, request = fetch, checkSpeech = true) {
 const vocabulary = {
   en: "Chrome, Gmail, Google Docs, Excel, Slack, YouTube, Spotify, browser, tab, window, folder, desktop, spreadsheet, document, calendar, settings, button, workflow.",
   ar: "الحاسوب، الآلة الحاسبة، المتصفح، البريد، الإعدادات، التقويم.",
+  fr: "navigateur, onglet, fenêtre, dossier, bureau, paramètres, bouton.",
   hi: "डेस्कटॉप, कैलकुलेटर, ब्राउज़र, ईमेल, सेटिंग्स, कैलेंडर।",
   ja: "デスクトップ、電卓、ブラウザ、メール、設定、カレンダー。",
   ko: "데스크톱, 계산기, 브라우저, 메일, 설정, 달력.",
@@ -270,13 +271,12 @@ function expectLanguages(tags) {
   own = [...new Set(known)].filter((token) => token && token !== "auto");
 }
 // The small model easily takes a short request for another language: it hears
-// Polish in "Abre Chrome". So this computer's own languages count for ten times
-// as much, and English for three times, since most apps have English names. On
-// an English computer that would drown out every other language.
+// Polish in "Abre Chrome", and Hindi in English with an Indian accent. So this
+// computer's own languages count for ten times as much, and English for three
+// times, since most apps have English names. On an English computer it doesn't
+// get more than that, or it would drown out short requests in other languages.
 function likeliest(odds) {
-  const weighed = own.some((token) => token !== "en");
-  const weight = (token) =>
-    !weighed ? 1 : token === "en" ? 3 : own.includes(token) ? 10 : 1;
+  const weight = (token) => (token === "en" ? 3 : own.includes(token) ? 10 : 1);
   let best = null,
     most = 0;
   for (const [token, odd] of Object.entries(odds ?? {}))
