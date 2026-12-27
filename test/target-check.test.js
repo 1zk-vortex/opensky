@@ -115,8 +115,9 @@ function desktop({ focus, approve = () => true, time = {} } = {}) {
     },
   };
   const guard = new Guard({
-    // Positions of controls mean nothing on Hyprland.
-    bounds: () => (desk.window?.bounds ? null : bounds),
+    // Positions of controls mean nothing on Hyprland, or on X11 with a scale.
+    bounds: () => (desk.window?.bounds || desk.area ? null : bounds),
+    area: () => desk.area ?? bounds,
     access: {
       close() {},
       run: async (op, target) => desk.run?.(op, target) ?? null,
@@ -793,19 +794,20 @@ test("when an app doesn't answer on Linux, its window still has to look the same
     if (stops) await assert.rejects(keys, changed, place);
     else await keys;
   }
-  // Hyprland measures the window on its own display, in other units.
+  // Hyprland measures the window on its own display, in other units. X11 does so
+  // in the pixels of the shared one, whatever its scale is.
   const twice = ({ x, y, width, height }) =>
     box(2 * x, 2 * y, 2 * width, 2 * height);
-  for (const [place, stops] of [
+  for (const [place, stops, x11] of [
     ["terminal", false],
     ["video", true],
+    ["terminal", false, true],
+    ["video", true, true],
   ]) {
     const desk = desktop({ focus: null });
-    desk.window = {
-      ...window,
-      frame: twice(window.frame),
-      bounds: twice(bounds),
-    };
+    desk.window = { ...window, frame: twice(window.frame) };
+    if (x11) desk.area = twice(bounds);
+    else desk.window.bounds = twice(bounds);
     await desk.look();
     desk.draw(place, 20);
     const keys = desk.guard.before(type, fine);
