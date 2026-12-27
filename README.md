@@ -328,6 +328,10 @@ Open **Settings → Voice** before you speak. It shows where your voice goes wit
 
 If speech recognition on your computer fails, voice stops. Opensky never sends the sound somewhere else instead.
 
+### Why can’t I hear Opensky?
+
+It has no voice yet. Answers appear as text in the bar, also in a live conversation such as Gemini Live. So it isn’t your speakers or your sound settings.
+
 ### Does my own server hear my voice?
 
 No. Opensky turns speech into text on your computer, even when your model accepts audio. On Linux, [start Whisper](docs/local.md#add-voice-with-whisper) first.
