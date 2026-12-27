@@ -3312,7 +3312,6 @@ function connect() {
         stop();
         return tr("Stopped");
       }
-      if (request?.readOnly) return undefined;
       if (learningCommand(text)) {
         request = null;
         return tr("Type workflow learning commands in the bar.");
@@ -3413,6 +3412,10 @@ function connect() {
       if (live === client) live = null;
     },
     status: (text) => {
+      // Somebody says something new in a live conversation. There are no words
+      // to keep, and what was typed before must not stand in for them.
+      if (request && hearsDirectly() && (text === "Listening…" || !busy))
+        request = undefined;
       if (text === "Listening…") {
         // New speech interrupts the previous task before it can finish and
         // return the bar. Restore it without taking the keyboard back.
@@ -3605,9 +3608,10 @@ async function startListening(requested, automatic) {
       });
       return;
     }
+    // A newer request may be running by now.
+    if (requested !== epoch) return;
     busy = false;
   }
-  if (requested !== epoch) return;
   const target = origin();
   holding = automatic && !linux && !hearsDirectly() && bar.isFocused();
   const version = barFocusVersion;
