@@ -96,6 +96,7 @@ test("whoever takes pictures hears about the bar right before it hides", (t) => 
   );
   visibility.park();
   assert.deepEqual(heard, [[true, true]]);
+  assert.equal(visibility.left, 1000);
   // It was back too briefly to be in the latest picture for sure.
   visibility.restore();
   now += 100;
@@ -107,7 +108,9 @@ test("whoever takes pictures hears about the bar right before it hides", (t) => 
   visibility.review(false);
   assert.deepEqual(heard.at(-1), [true, true]);
   // Nothing to say about a bar that is already hidden, or that has the keyboard.
+  now += 50;
   visibility.review(false);
+  assert.equal(visibility.left, 3100);
   visibility.restore(false);
   win.setFocused(true);
   assert.equal(visibility.park(), false);

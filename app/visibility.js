@@ -105,11 +105,13 @@ class Visibility {
     this.win = win;
     if (driver?.hypr) this.hypr = driver;
     this.leaving = leaving;
-    this.shown = -Infinity;
+    this.shown = this.left = -Infinity;
   }
   hide() {
-    if (this.win.isVisible())
-      this.leaving(performance.now() - this.shown > 150);
+    if (this.win.isVisible()) {
+      this.left = performance.now();
+      this.leaving(this.left - this.shown > 150);
+    }
     this.win.hide();
   }
   show() {

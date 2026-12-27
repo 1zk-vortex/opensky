@@ -588,6 +588,10 @@ const guard = new Guard({
   scope: windowOnly,
   scrollChanged: scrollCheck(nativeImage),
   lag: windows ? pictureLag : 0,
+  barWas: () =>
+    performance.now() - visibility.left < 1000
+      ? coverage(bar.getBounds(), shared())
+      : null,
   multiple,
   oneStep: () => provider() === "here",
   area: sharedArea,
