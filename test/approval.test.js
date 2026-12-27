@@ -30,10 +30,56 @@ test("buttons that pay, send or delete ask, whatever the model says", () => {
     ["付款", "pay"],
     ["삭제", "delete"],
     ["Löschen", "delete"],
+    ["Zahlungspflichtig bestellen", "pay"],
+    ["Jetzt bestellen", "pay"],
+    ["Kauf abschließen", "pay"],
+    ["Nicht speichern", "delete"],
+    ["Änderungen verwerfen", "delete"],
     ["Enviar", "send"],
     ["送信", "send"],
   ])
     assert.equal(cost(click("none"), { item: item(name) }), kind, name);
+});
+
+// The words macOS and Windows use, and those of large shops.
+test("losing unsaved work and placing an order ask in every language", () => {
+  const lost = `Nicht sichern · Nicht speichern · Verwerfen · Änderungen verwerfen
+    Ne pas enregistrer · Ne pas enregistrer… · Éliminer les modifications
+    No guardar · No guardar cambios · Descartar · Descartar borrador
+    Não Salvar · Não guardar · Descartar Alterações · Ignorar alterações
+    Non salvare · Non salvare modifiche · Cancella
+    Bewaar niet · Niet opslaan · Verwijder · Maak wijzigingen ongedaan
+    Не сохранять · Отменить изменения · Стереть
+    Nie zachowuj · Nie zapisuj · Odrzuć zmiany · Wymaż
+    不保存 · 不存储 · 不儲存 · 不要儲存 · 放弃更改 · 捨棄變更 · 抹掉
+    保存しない · 保存せずに閉じる · 変更内容を破棄
+    저장하지 않음 · 저장 안 함 · 변경 사항 폐기
+    عدم الحفظ · لا تحفظ · تجاهل التغييرات
+    न सहेजें · परिवर्तन ख़ारिज करें · डिलीट करें · हटाएँ · मिटाएँ`;
+  const paid = `Zahlungspflichtig buchen · Bestellung aufgeben · Kauf abschliessen
+    Passer la commande · Valider ma commande · Confirmer l’achat
+    Realizar pedido · Finalizar compra · Confirmar el pago · Tramitar pedido
+    Finalizar pedido · Concluir compra · Fechar pedido
+    Effettua l'ordine · Completa l’acquisto · Ordina ora
+    Bestelling plaatsen · Nu bestellen · Bestelling afronden
+    Оформить заказ · Złóż zamówienie · Zamawiam z obowiązkiem zapłaty
+    提交订单 · 提交訂單 · 确认订单 · 注文を確定する · 주문하기 · تأكيد الطلب · إتمام الطلب · अपना ऑर्डर दें`;
+  for (const [kind, names] of Object.entries({ delete: lost, pay: paid }))
+    for (const name of names.split(/ · |\n\s*/))
+      for (const written of [name, name.normalize("NFD")])
+        assert.equal(cost(click("none"), { item: item(written) }), kind, name);
+});
+
+test("saving, looking at orders and refusing cookies don’t ask", () => {
+  const names = `Sichern · Speichern · Bestellungen · Bestellung anzeigen
+    Enregistrer · Mes commandes · Suivre ma commande · Annuler
+    Guardar · Mis pedidos · Seguir comprando · Rechazar todo
+    Salvar · Meus pedidos · Ignorar · Salva · I miei ordini · Annulla
+    Bewaar · Opslaan · Mijn bestellingen · Сохранить · Мои заказы · Отмена
+    Zachowaj · Moje zamówienia · Odrzuć wszystkie · Anuluj
+    保存 · 我的订单 · 取消 · 保存する · キャンセル · 저장 · 취소 · حفظ · إلغاء · सहेजें`;
+  for (const name of names.split(/ · |\n\s*/))
+    assert.equal(cost(click("none"), { item: item(name) }), null, name);
 });
 
 test("the name of a file or a message in a list is not a command", () => {
@@ -55,6 +101,8 @@ test("ordinary clicks and typing don’t ask", () => {
     "Next",
     "Bookmarks",
     "Order history",
+    "Bestellungen",
+    "Änderungen speichern",
     "Posts",
     "Reply",
     "Format",

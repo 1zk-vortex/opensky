@@ -31,6 +31,20 @@ const latin = {
     "bezahlen",
     "kaufen",
     "kostenpflichtig",
+    "zahlungspflichtig",
+    "jetzt bestellen",
+    "bestellung (?:aufgeben|abschlie(?:ß|ss)en)",
+    "kauf abschlie(?:ß|ss)en",
+    "(?:passer|valider|confirmer|finaliser) (?:la |ma |mon |votre |le |l[’'])?(?:commande|paiement|achat)",
+    "(?:realizar|hacer|finalizar|confirmar|tramitar) (?:el |la |mi |tu )?(?:pedido|compra|pago)",
+    "(?:finalizar|concluir|confirmar|fazer|fechar) (?:o |a |meu )?(?:pedido|compra|pagamento)",
+    "(?:effettua|completa|conferma) (?:il |l[’'])?(?:ordine|acquisto|pagamento)",
+    "ordina ora",
+    "bestelling (?:plaatsen|afronden)",
+    "nu bestellen",
+    "оформить заказ",
+    "złóż zamówienie",
+    "zamawiam",
     "paga",
     "acquista",
     "betalen",
@@ -60,6 +74,26 @@ const latin = {
     "supprimer",
     "effacer",
     "löschen",
+    "nicht (?:speichern|sichern)",
+    "verwerfen",
+    "ne pas enregistrer",
+    "éliminer les modifications",
+    "no guardar",
+    "descartar",
+    "não (?:salvar|guardar)",
+    "ignorar alterações",
+    "non salvare",
+    "cancella",
+    "bewaar niet",
+    "niet (?:opslaan|bewaren)",
+    "verwijder",
+    "maak wijzigingen ongedaan",
+    "не сохранять",
+    "отменить изменения",
+    "стереть",
+    "nie (?:zachowuj|zapisuj)",
+    "odrzuć zmiany",
+    "wymaż",
     "entfernen",
     "excluir",
     "apagar",
@@ -109,9 +143,9 @@ const latin = {
   ],
 };
 const unspaced = {
-  pay: /支付|付款|购买|購買|下单|下單|订购|訂購|結帳|结账|結賬|購入|注文|支払|予約する|결제|구매|주문|지불|ادفع|شراء|دفع|भुगतान|खरीद/u,
+  pay: /支付|付款|购买|購買|下单|下單|订购|訂購|(?:提交|确认|確認)(?:订单|訂單)|結帳|结账|結賬|購入|注文|支払|予約する|결제|구매|주문|지불|ادفع|شراء|دفع|(?:تأكيد|إتمام) الطلب|भुगतान|खरीद|ऑर्डर (?:करें|दें)/u,
   delete:
-    /删除|刪除|移除|清空|卸载|解除安裝|削除|消去|ゴミ箱|삭제|제거|비우기|حذف|हटाएं|मिटाएं/u,
+    /删除|刪除|移除|清空|卸载|解除安裝|抹掉|不(?:要)?(?:保存|存储|储存|儲存)|放弃|放棄|捨棄|削除|消去|ゴミ箱|保存しない|保存せず|破棄|삭제|제거|비우기|저장 ?안 ?함|저장하지 않|폐기|حذف|عدم الحفظ|لا تحفظ|تجاهل التغييرات|हटाए[ंँ]|मिटाए[ंँ]|डिलीट|न सहेजें|परिवर्तन ख़ारिज/u,
   send: /发送|發送|傳送|发布|發佈|發布|分享|提交|送信|投稿|共有|公開|보내기|전송|게시|공유|제출|إرسال|نشر|مشاركة|भेजें|साझा/u,
   move: /移动|移動|重命名|重新命名|名前を変更|이동|이름 변경/u,
   agree:
@@ -130,7 +164,9 @@ const harmless =
 // “Allow all cookies” gives a website nothing that another click can't take back.
 const cookies =
   /\ballow\b.*\bcookies\b|(?:允许|允許).*cookie|쿠키.*허용|(?:クッキー|cookie).*許可/i;
-function named(name) {
+function named(written) {
+  // An app can send “ö” as two characters.
+  const name = written?.normalize("NFC");
   if (!name || harmless.test(name)) return null;
   for (const [kind, pattern] of patterns)
     if (pattern.test(name) || unspaced[kind]?.test(name))
