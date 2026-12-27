@@ -8,6 +8,9 @@ hl.window_rule({
     match = { title = "^Opensky$" },
     float = true,
     pin = true,
+    -- The bar has a round edge of its own.
+    border_size = 0,
+    no_shadow = true,
     move = { "monitor_w * 0.5 - window_w * 0.5", 40 },
 })
 hl.window_rule({

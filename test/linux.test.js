@@ -183,6 +183,9 @@ test("Hyprland returns the keyboard to one window and leaves the mouse where it 
     assert.match(script, /title = "\^Opensky\$", xwayland = true/);
     assert.equal(script.match(/match =/g).length, 1);
   }
+  // They draw their own round edge. The desktop's would be a box around it.
+  assert.match(steady[1], /border_size = 0/);
+  assert.match(steady[1], /no_shadow = true/);
   assert.match(quiet[1], /set_enabled\(true\)[^]+set_enabled\(false\)/);
   assert.doesNotMatch(steady[1], /set_enabled/);
 

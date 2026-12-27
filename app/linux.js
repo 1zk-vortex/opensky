@@ -215,7 +215,8 @@ async function launch(name, list = apps) {
 // Hyprland gives every new window the keyboard, fades windows out and lets the
 // mouse pick the one that gets the keys. The bar comes back during a request,
 // so it would take the keys, end up in the next picture and pause the request
-// when the mouse passes over it. These rules cover Opensky's own windows only.
+// when the mouse passes over it. It also draws a box around every window, and
+// these have a round edge of their own. The rules cover only Opensky's windows.
 // They live in the running compositor, never in a file, and a reload drops them.
 const barRules = `
 if not opensky_quiet then
@@ -226,6 +227,8 @@ if not opensky_quiet then
   end
   rule("opensky-steady", {
     no_anim = true,
+    border_size = 0,
+    no_shadow = true,
     no_follow_mouse = true,
     focus_on_activate = true,
     no_initial_focus = false,
