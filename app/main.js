@@ -201,13 +201,19 @@ const provider = () =>
 // The choice may have been saved before this AI stopped getting names.
 const namesShared = () =>
   config.shareControls === true && sharesNames(provider());
+// Whether each of ChatGPT's models takes sound, as its own list last said.
+let chatEars = new Map();
+function heardBy(models) {
+  chatEars = new Map(models.map((m) => [m.id, m.audio]));
+  return models;
+}
 let auth;
 async function account(login) {
   auth?.close("Sign-in cancelled.");
   const client = (auth = new Server());
   try {
     const list = async () =>
-      codexModels((await client.request("model/list")).data);
+      heardBy(codexModels((await client.request("model/list")).data));
     if (await client.account()) return await list();
     if (!login) return [];
     const { authUrl, loginId } = await client.request("account/login/start", {
@@ -933,6 +939,7 @@ function settings() {
     customBaseUrl: config.customBaseUrl || "",
     // Who turns speech into text: this computer or the AI itself.
     hears: hearsDirectly() ? "ai" : "here",
+    ...chatHearing(),
     language: languageCode(config.language),
     languages: languageCatalog(),
     preferences: config.preferences || "",
@@ -975,6 +982,17 @@ function hearsDirectly() {
     (id === "openrouter" && !!config.routerAudio) ||
     (id === "chatgpt" && !config.localVoice)
   );
+}
+// Not every ChatGPT model takes sound. `deaf` says that the chosen one can't,
+// or null until ChatGPT was asked. Text from this computer works with all.
+function chatHearing() {
+  const model = modelSettings(config, providerEnv).chatgpt || chosen;
+  const matters =
+    provider() === "chatgpt" && !config.localVoice && configured();
+  return {
+    deaf: matters && (chatEars.has(model) ? !chatEars.get(model) : null),
+    hearers: [...chatEars.keys()].filter((id) => chatEars.get(id)),
+  };
 }
 function refreshSettings() {
   if (waylandOnly) return;
@@ -3311,8 +3329,9 @@ function connect() {
         }
       : {}),
     speed: config.speed,
-    selected: (model) => {
+    selected: (model, models) => {
       chosen = model;
+      heardBy(models);
       refreshSettings();
     },
     audioEnabled: !!config.routerAudio,

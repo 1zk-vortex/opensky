@@ -442,7 +442,7 @@ When detecting the start of a local request, Opensky limits how much a short noi
 
 | Rule | What must stay true |
 | --- | --- |
-| **VOICE-1** | **Settings → Voice** always says who hears you. If it isn’t only your computer, Opensky names the company. |
+| **VOICE-1** | **Settings → Voice** always says who hears you. If it isn’t only your computer, Opensky names the company. If nobody can, because the ChatGPT model you chose doesn’t take sound, it says that and names a model that does. |
 | **VOICE-2** | If speech is turned into text here and that fails, voice stops. Your sound is never sent to an AI instead. An expired local transcript or model reply can’t start an action, even if it arrives after the deadline. |
 | **VOICE-3** | Opening the bar starts listening. Hiding it, opening Settings or opening setup stops listening and sharing the screen. You can turn the first part off. |
 | **VOICE-4** | When an AI hears you directly, opening the bar doesn’t start listening, unless you turned that on yourself. |
@@ -465,9 +465,10 @@ When detecting the start of a local request, Opensky limits how much a short noi
 <tr>
 <td align="center" width="33%"><img src="design/screens/settings-voice.jpg" width="280" alt="Voice"><br>Voice<br><code>settings-voice</code></td>
 <td align="center" width="33%"><img src="design/screens/settings-voice-chatgpt.jpg" width="280" alt="Voice heard by ChatGPT"><br>Voice heard by ChatGPT<br><code>settings-voice-chatgpt</code></td>
-<td align="center" width="33%"><img src="design/screens/settings-voice-google.jpg" width="280" alt="Voice with a live conversation"><br>Voice with a live conversation<br><code>settings-voice-google</code></td>
+<td align="center" width="33%"><img src="design/screens/settings-voice-deaf.jpg" width="280" alt="Voice with a ChatGPT model that can’t hear"><br>Voice with a ChatGPT model that can’t hear<br><code>settings-voice-deaf</code></td>
 </tr>
 <tr>
+<td align="center" width="33%"><img src="design/screens/settings-voice-google.jpg" width="280" alt="Voice with a live conversation"><br>Voice with a live conversation<br><code>settings-voice-google</code></td>
 <td align="center" width="33%"><img src="design/screens/settings-language.jpg" width="280" alt="Language"><br>Language<br><code>settings-language</code></td>
 <td align="center" width="33%"><img src="design/screens/off-mic-later.jpg" width="280" alt="Microphone turned off later"><br>Microphone turned off later<br><code>off-mic-later</code></td>
 </tr>
@@ -1027,7 +1028,7 @@ Things go wrong: the internet drops, a key expires, a plan runs out. Opensky say
 | What happened | What Opensky offers |
 | --- | --- |
 | The microphone is off | Turn it on. Typing still works |
-| The selected ChatGPT model can’t hear speech | Open Voice settings to turn on local transcription, or type instead |
+| The selected ChatGPT model can’t hear speech | Open Voice settings to choose another model or turn on local transcription, or type instead |
 | There’s no internet | Try again. Built-in commands still work |
 | The company didn’t accept your key | Paste a new one |
 | You reached your plan’s limit | Use another AI |
