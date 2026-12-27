@@ -387,6 +387,7 @@ Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a M
 | **BAR-6** | If something goes wrong, your request is kept, so you don’t have to say it again. |
 | **BAR-7** | Everything in it works with the keyboard and has a name for screen readers. They get a reply without its formatting marks. Holding Enter to send a typed request submits it once. Only a fresh press can start or stop listening. |
 | **BAR-8** | The bar, the pointer and questions stay above other windows, also above a full-screen one and the taskbar. |
+| **BAR-9** | You can type while Opensky listens or after a pause, and the first key counts. That also holds for an input method, such as those for Korean, Japanese and Chinese, and for pasting. |
 
 ### Screens
 
