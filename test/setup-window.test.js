@@ -222,6 +222,99 @@ test("a rejected ChatGPT choice stays in setup and does not advance", async () =
   ]);
 });
 
+// Every step that Back leads to, starting from the given one. The step itself
+// decides whether there is a Back at all.
+function backFrom(platform, onboarded, first, { fail } = {}) {
+  const page = renderSetup(
+    { platform, onboarded, permissions: {}, languages: [], shortcutKeys: [] },
+    async (name) => {
+      if (fail && name === "connector") throw Error("Sign-in was cancelled.");
+      return new Promise(() => {});
+    },
+  );
+  let press;
+  Object.assign(page, require("../app/ai"), {
+    examples: [],
+    // The welcome page plays its sample requests. Hold it at the first one.
+    setTimeout() {},
+    matchMedia: () => ({ matches: true }),
+    Wave: class {
+      start() {}
+      stop() {}
+      set() {}
+    },
+    safe() {},
+    choices() {},
+    round: (kind, label, icon, onclick) => ((press = onclick), {}),
+  });
+  const element = page.h;
+  page.h = (...args) =>
+    Object.assign(element(...args), { value: "", replaceChildren() {} });
+  page.emit("go", first);
+  return {
+    page,
+    settle: () => new Promise(setImmediate),
+    // The next page draws its own Back, or none.
+    back() {
+      const last = press;
+      press = null;
+      if (!last) return null;
+      last();
+      return page.sent.at(-1)[1];
+    },
+    go(step) {
+      press = null;
+      page.go(step);
+    },
+  };
+}
+
+test("Back from an AI opened in Settings shows the others, never first-run setup", async () => {
+  for (const platform of ["win32", "darwin", "linux"]) {
+    for (const way of ["chatgpt", "local", "key", "server"]) {
+      const setup = backFrom(platform, true, way);
+      assert.equal(setup.back(), "ai", `${platform}, ${way}`);
+      assert.equal(setup.back(), null, `${platform}, the list after ${way}`);
+    }
+    // Neither the list nor the permissions have an earlier page there.
+    for (const step of ["ai", "access"])
+      assert.equal(backFrom(platform, true, step).back(), null, step);
+
+    // The way back that a failed sign-in offers.
+    const setup = backFrom(platform, true, "chatgpt", { fail: true });
+    await setup.settle();
+    assert.equal(setup.page.heading, "ChatGPT isn’t connected yet");
+    setup.go("ai");
+    assert.equal(setup.back(), null, platform);
+  }
+});
+
+test("Back after a failed sign-in shows the ways in instead of signing in again", async () => {
+  for (const onboarded of [false, true]) {
+    const setup = backFrom("win32", onboarded, "chatgpt", { fail: true });
+    await setup.settle();
+    assert.equal(setup.page.heading, "ChatGPT isn’t connected yet");
+    assert.equal(setup.back(), "ai");
+    assert.equal(setup.page.heading, "Choose your AI");
+  }
+});
+
+test("Back walks through first-run setup to the welcome page", () => {
+  for (const platform of ["win32", "darwin", "linux"]) {
+    const setup = backFrom(platform, false, "practice");
+    const steps = [];
+    for (let step; (step = setup.back());) steps.push(step);
+    assert.deepEqual(steps, [
+      "shortcut",
+      ...(platform === "win32" ? [] : ["access"]),
+      "ai",
+      "mic",
+      "welcome",
+    ]);
+    assert.equal(backFrom(platform, false, "voice").back(), "mic");
+  }
+});
+
 test("an older key check cannot clear the new key or advance setup", async () => {
   const checks = [];
   const prefs = { platform: "win32", onboarded: true };

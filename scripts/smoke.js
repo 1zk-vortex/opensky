@@ -669,11 +669,21 @@ app
       setupWindow().webContents.executeJavaScript(code, true);
     await until(() => setup('step === "key" && single'), "the key screen");
     assert.equal((await prefs()).provider, "openrouter");
+    // Back shows the other ways in. First-run setup is over, so that's as far
+    // as it goes.
+    await setup('view.querySelector(".foot .rnd").click()');
+    await until(() => setup('step === "ai" && single'), "the list of AIs");
     assert.equal(
       await setup('view.querySelector(".foot .rnd")'),
       null,
-      "Opened for one thing, so there's nothing to go back to",
+      "Nothing comes before the list",
     );
+    assert.equal(
+      await setup('$("next").textContent'),
+      "Keep OpenRouter",
+      "The AI that works can stay",
+    );
+    await setup('go("key")');
     await setup(
       `{const f=view.querySelector(".field");f.value="AIza"+"x".repeat(35);f.oninput();$("next").click()}`,
     );
