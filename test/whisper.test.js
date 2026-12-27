@@ -12,6 +12,7 @@ const {
   transcribe,
   usePackagedWhisper,
   expectLanguages,
+  canPreviewSpeech,
   WhisperUnavailable,
 } = require("../app/local-services");
 
@@ -407,6 +408,39 @@ test("a slow warm-up helps the first short command without trimming a word", asy
   usePackagedWhisper(null);
   await speak(2, 90);
   assert.deepEqual(sizes, ["1024", "1112", null, null, null]);
+});
+
+test("a barely fast enough short window does not put a full preview ahead of the next command", async (t) => {
+  const { wave } = require("../app/speech");
+  const { server } = fixture();
+  t.after(() => {
+    server.close();
+    usePackagedWhisper(null);
+  });
+  usePackagedWhisper(server);
+  await server.start();
+  let now = 0;
+  t.mock.method(performance, "now", () => now);
+  const wav = wave(Buffer.alloc(32000), 16000);
+  const { signal } = new AbortController();
+  server.inferenceMs = 420;
+  for (const [ms, size, preview] of [
+    [290, "1024", false],
+    [190, "1024", true],
+    [310, null, false],
+  ]) {
+    await transcribe(
+      wav,
+      async (_, { body }) => {
+        assert.equal(body.get("audio_ctx"), size);
+        now += ms;
+        return ok({ text: "Scroll down." });
+      },
+      signal,
+      "en",
+    );
+    assert.equal(canPreviewSpeech(300), preview);
+  }
 });
 
 test("a timeout changes only the next request on the same server and never resends audio", async (t) => {
