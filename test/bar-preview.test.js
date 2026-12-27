@@ -1412,15 +1412,13 @@ test("the field doesn't take the keyboard from a button or submit while it can't
   get("carry").focus();
   await ui("busy", false);
   assert.equal(active(), get("carry"));
+  // Someone who just spoke and presses Enter doesn't lose their words.
+  await ui("reset");
+  await submit();
   sent.length = 0;
   const preventDefault = t.mock.fn();
   key({ target: get("prompt"), key: "Enter", preventDefault });
   assert.equal(preventDefault.mock.callCount(), 1);
-  // Someone who just spoke and presses Enter doesn't lose their words.
-  await ui("reset");
-  await submit();
-  key({ target: get("prompt"), key: "Enter", preventDefault });
-  assert.equal(preventDefault.mock.callCount(), 2);
   // Settings can open from the menu meanwhile. What someone writes there, such
   // as a key, stays there.
   get("settings").hidden = false;
@@ -1434,6 +1432,65 @@ test("the field doesn't take the keyboard from a button or submit while it can't
   key({ target: get("prompt"), key: "h", preventDefault: assert.fail });
   assert.equal(get("prompt").value, "");
   assert.deepEqual(sent, []);
+});
+
+// With Ctrl+Space, that's two keys to go on after any pause.
+test("Enter in the empty bar carries on after a pause", async (t) => {
+  const bar = loadBar();
+  const { get, ui, sent, submit } = bar;
+  t.after(() => ui("reset"));
+  const enter = async (repeat = false) => {
+    let prevented = false;
+    bar.key({
+      target: get("prompt"),
+      key: "Enter",
+      repeat,
+      preventDefault: () => (prevented = true),
+    });
+    if (!prevented) await submit();
+  };
+  const card = (act) => ({
+    kind: "notice",
+    notice: {
+      title: "Paused",
+      text: "A key is still held down.",
+      left: { label: "Stop", act: "dismiss" },
+      right: { label: "Carry on", act },
+    },
+  });
+  for (const pause of [
+    { kind: "paused", text: "Paused. You took over." },
+    card("carry"),
+  ]) {
+    await ui("end", pause);
+    // The Enter that sent the request can still be down.
+    await enter(true);
+    assert.deepEqual(sent, []);
+    await enter();
+    assert.deepEqual(sent.splice(0), [["next", "carry"]]);
+    // One press goes on once.
+    assert.equal(get("sheet").hidden, true);
+    await ui("status", "Working…");
+    await enter();
+    assert.deepEqual(sent, []);
+
+    // What someone wrote is a new request.
+    await ui("end", pause);
+    bar.type("open notes");
+    sent.length = 0;
+    await enter();
+    assert.deepEqual(sent.splice(0), [["command", "open notes"]]);
+  }
+  // It chooses nothing else, and nothing after the card was closed.
+  await ui("end", card("retry"));
+  await enter();
+  await ui("reset");
+  await ui("end", card("carry"));
+  get("prompt").focus();
+  bar.key({ target: get("prompt"), key: "Escape", preventDefault() {} });
+  sent.length = 0;
+  await enter();
+  assert.ok(!sent.some(([name]) => name === "next"));
 });
 
 test("one-window requests discard a screen track or an unidentifiable stream before drawing", async () => {

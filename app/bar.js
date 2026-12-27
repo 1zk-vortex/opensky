@@ -158,7 +158,9 @@ function show(next, text = "") {
   announce(next === "listening" ? tr("Listening") : text);
   refresh();
 }
-let updateRequest;
+let updateRequest,
+  // The button of a pause that Enter in the empty bar presses.
+  carryOn;
 function answerUpdate(action = "dismiss") {
   if (updateRequest === undefined) return;
   sky.send("next", action, updateRequest);
@@ -166,6 +168,7 @@ function answerUpdate(action = "dismiss") {
 }
 function closeSheet() {
   answerUpdate();
+  carryOn = undefined;
   $("sheet").hidden = true;
   $("sheet").dataset.kind = "";
   $("sheet").replaceChildren();
@@ -173,6 +176,7 @@ function closeSheet() {
 function openSheet(kind, ...nodes) {
   // A replacement can arrive without first closing the old sheet.
   answerUpdate();
+  carryOn = undefined;
   if (!$("settings").hidden) closeSettings();
   $("sheet").replaceChildren(...nodes.filter(Boolean));
   $("sheet").dataset.kind = kind;
@@ -292,6 +296,7 @@ function notice({
     (left || right) && two(...buttons.filter(Boolean)),
   );
   updateRequest = request;
+  if (right?.act === "carry") carryOn = buttons[1];
   announce(title + ". " + text);
 }
 // Something to say when the bar has nothing else to show. It never covers a
@@ -489,7 +494,8 @@ $("command").onsubmit = async (e) => {
       input.value = "";
     }
     refresh();
-  } else if (lesson || prefs?.wayland || prefs?.voice === false) return;
+  } else if (carryOn) carryOn.onclick();
+  else if (lesson || prefs?.wayland || prefs?.voice === false) return;
   else if (voice) sky.send("stop");
   else await beginVoice();
 };
@@ -593,8 +599,11 @@ document.onkeydown = (e) => {
   )
     return e.preventDefault();
   // There is nothing to send while the field can't be seen.
-  if (e.key === "Enter" && e.target === input && mode !== "idle")
-    return e.preventDefault();
+  if (e.key === "Enter" && e.target === input && mode !== "idle") {
+    e.preventDefault();
+    if (mode === "paused") $("carry").onclick();
+    return;
+  }
   // The practice buttons are in a separate window. Cross over only at
   // the ends of the idle bar, leaving the usual Tab order intact inside it.
   if (
