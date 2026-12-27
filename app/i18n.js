@@ -100,6 +100,8 @@ const korean = {
   "{done} of {total} GB": "{done} / {total}GB",
   Added: "추가됨",
   "ChatGPT is ready": "ChatGPT가 준비되었습니다",
+  "Opensky keeps {model}. You can change it in Settings.":
+    "Opensky가 {model}을(를) 계속 사용합니다. 설정에서 바꿀 수 있습니다.",
   "Opensky picked {model}. You can change it in Settings.":
     "Opensky가 {model}을(를) 선택했습니다. 설정에서 바꿀 수 있습니다.",
   "Enough memory": "메모리 충분",
@@ -1172,6 +1174,8 @@ const simplifiedChinese = {
   "{done} of {total} GB": "{done} / {total} GB",
   Added: "已添加",
   "ChatGPT is ready": "ChatGPT 已就绪",
+  "Opensky keeps {model}. You can change it in Settings.":
+    "Opensky 继续使用 {model}。你可以在设置中更改。",
   "Opensky picked {model}. You can change it in Settings.":
     "Opensky 选择了 {model}。你可以在设置中更改。",
   "Enough memory": "内存充足",
@@ -2220,6 +2224,8 @@ const traditionalChinese = {
   "{done} of {total} GB": "{done} / {total} GB",
   Added: "已加入",
   "ChatGPT is ready": "ChatGPT 已就緒",
+  "Opensky keeps {model}. You can change it in Settings.":
+    "Opensky 繼續使用 {model}。你可以在設定中更改。",
   "Opensky picked {model}. You can change it in Settings.":
     "Opensky 選擇了 {model}。你可以在設定中更改。",
   "Enough memory": "記憶體充足",
