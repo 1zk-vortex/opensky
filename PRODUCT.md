@@ -615,7 +615,7 @@ On Windows, that list also has the entries of lists, such as the pages in Settin
 
 When checking whether a window fits on the shared screen, or when it uses one window only, Opensky can leave out an invisible resize border that Windows identifies. More than half of the visible window and the whole box receiving the keys must be on that screen.
 
-If the app can say whether a checkbox is ticked, Opensky checks that too. A ring around the box can mean it has the keyboard even if the tick didn’t change. In that case Opensky stops and offers **Look again**. On Windows, Opensky can use the helper that’s already running to check the control again without waiting for another copy to start.
+If the app can say whether a checkbox is ticked, Opensky checks that too. A ring around the box can mean it has the keyboard even if the tick didn’t change. In that case Opensky stops and offers **Look again**. That only looks and takes no steps. What you say next is a new request. On Windows, Opensky can use the helper that’s already running to check the control again without waiting for another copy to start.
 
 The Windows helper that checks where keys go stays ready between requests. **Stop** or quitting Opensky closes it and cancels any pending checks. It also closes after 10 minutes without work. With **One window only** on, opening the bar, choosing a window and sending a request wait for it to start again, up to 4.8 seconds. After three consecutive startup failures across the Windows UI Automation helpers, Opensky stops starting new ones until you reopen the app. Stop and timeouts don’t count as failed starts.
 
@@ -761,7 +761,7 @@ You never have to fight Opensky for your computer.
 | **STOP-2** | Stop also ends the microphone, screen sharing and the connection to the AI. |
 | **STOP-3** | A late answer from an AI can’t start anything again. A request that reaches a closed connection can’t take a new picture or replace the last reply. |
 | **STOP-4** | Stop can’t undo a click that already reached an app, and Opensky doesn’t pretend that it can. |
-| **STOP-5** | **Carry on** looks at the screen before resuming a request, because part of the work may be done already. If no words came through yet and the microphone is still on, the bar returns to **Listening** with the same microphone. |
+| **STOP-5** | **Carry on** looks at the screen before resuming a request, because part of the work may be done already. If no words came through yet and the microphone is still on, the bar returns to **Listening** with the same microphone. A live conversation keeps none of your words, so the bar listens again there. It never repeats something you typed earlier. |
 | **STOP-6** | On Windows, a key that doesn’t type anything and is already stuck down when you send a request or start listening doesn’t count as typing. That covers input method keys such as Hangul or Kanji, Caps Lock, F13 to F24, and media and volume keys. Pressing it again counts as keyboard use. Another key that stays down, such as Ctrl, still pauses, because it would change what Opensky types. The pause says so. |
 | **STOP-7** | Opening the bar during work pauses it. A pending local search can’t go on to ask the AI, and a delayed app launch is cancelled. The next spoken request can give the keyboard back unless you typed in the bar. |
 
