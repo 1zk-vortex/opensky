@@ -196,7 +196,11 @@ function createRunner({
       if (a === "type" && windows)
         await typeWindowsText(
           s.text,
-          { active: () => driver.active(), type: (c) => send("type", c) },
+          {
+            active: () => driver.active(),
+            literal: () => driver.literal?.(),
+            type: (c) => send("type", c),
+          },
           check,
           pause,
           keyTarget,

@@ -129,6 +129,50 @@ test("Windows never sends the rest of a string to another window", async () => {
   }
 });
 
+test("an input method is off for the text on Windows and always comes back", async () => {
+  const run = async ({ stopAt, active = () => 1n, off = true } = {}) => {
+    const events = [];
+    const driver = {
+      active,
+      literal() {
+        events.push("off");
+        if (off) return () => events.push("on");
+      },
+      type: (value) => events.push(value),
+    };
+    let checks = 0;
+    const check = () => {
+      if (++checks === stopAt) throw Error("Cancelled");
+    };
+    const problem = await typeWindowsText(
+      "はい",
+      driver,
+      check,
+      (ms) => events.push(ms),
+      1n,
+    ).catch((e) => e.message);
+    return [events, problem];
+  };
+  // The app needs a moment for the last character before it's on again.
+  assert.deepEqual(await run(), [
+    ["off", "は", 15, "い", 15, 100, "on"],
+    undefined,
+  ]);
+  assert.deepEqual(await run({ off: false }), [
+    ["off", "は", 15, "い", 15],
+    undefined,
+  ]);
+  assert.deepEqual(await run({ stopAt: 2 }), [
+    ["off", "は", 15, "on"],
+    "Cancelled",
+  ]);
+  // Nothing changes in a window that doesn't get the text.
+  assert.deepEqual(await run({ stopAt: 1 }), [[], "Cancelled"]);
+  const [events, problem] = await run({ active: () => 2n });
+  assert(!events.includes("off"));
+  assert.match(problem, /target changed/);
+});
+
 function keySamples(waitForRelease, samples, { interruptAt, stopAt } = {}) {
   const controller = new AbortController();
   let index = 0,

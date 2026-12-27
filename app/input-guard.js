@@ -200,16 +200,25 @@ async function foreground(
 // receiving window time to process each code point, including surrogate pairs.
 // The caller must supply the window selected before any approval wait.
 async function typeWindowsText(text, driver, check, delay, target) {
-  for (const character of text.replace(/\r\n?/g, "\n")) {
-    await check();
-    const { active, passing } = driver;
-    const now =
-      target &&
-      (await foreground(active, check, delay, { expected: target, passing }));
-    if (!target || now !== target)
-      throw Error("Paused · The target changed. Ask again.");
-    await driver.type(character);
-    await delay(15);
+  const characters = [...text.replace(/\r\n?/g, "\n")];
+  let restore;
+  try {
+    for (const [i, character] of characters.entries()) {
+      await check();
+      const { active, passing } = driver;
+      const now =
+        target &&
+        (await foreground(active, check, delay, { expected: target, passing }));
+      if (!target || now !== target)
+        throw Error("Paused · The target changed. Ask again.");
+      if (!i) restore = driver.literal?.();
+      await driver.type(character);
+      await delay(15);
+    }
+    // The app can still be busy with the last characters.
+    if (restore) await delay(100);
+  } finally {
+    restore?.();
   }
 }
 
