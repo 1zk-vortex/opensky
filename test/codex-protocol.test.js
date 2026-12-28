@@ -248,6 +248,11 @@ test("a sign-in that is lost before the first request can be replaced too", asyn
       code: -32603,
       message: "workspace routing discovery unauthorized (401)",
     },
+    // They no longer belong to the company they signed in with.
+    {
+      code: -32603,
+      message: "selected workspace missing from routing discovery",
+    },
     {
       code: -32600,
       message: "failed to load configuration: private",

@@ -26,6 +26,7 @@ const {
 } = require("./commands");
 const { View, desktopTool } = require("./zoom");
 const { complete } = require("./complete");
+const { serviceError } = require("./chat-stream");
 const { ready, transcribe } = require("./local-services");
 const { quickInstructions: instructions } = require("./realtime");
 const { Speech, noTranscript } = require("./speech");
@@ -121,23 +122,62 @@ const refusedModel =
   /model_not_found|not supported when using Codex|newer version of Codex/i;
 
 const signInNeeded = "Sign in with ChatGPT in Opensky Settings.";
-// ChatGPT no longer takes the sign-in, or Codex couldn't renew it. Codex says so
-// with a code when a turn fails, and in its data or its text before that.
-function signInLost({ message, codexErrorInfo, data }) {
+// Why ChatGPT couldn't answer. When a turn fails, Codex names a code or the
+// status of ChatGPT's answer. Before that they're in its data or in its text.
+function reasonFor({ message, codexErrorInfo, data }) {
   const info = codexErrorInfo ?? {};
-  const { httpStatusCode: status = data?.statusCode } =
-    Object.values(info)[0] ?? {};
-  return (
-    info === "unauthorized" ||
-    data?.action === "relogin" ||
-    status === 401 ||
-    /sign in again|unauthorized \(401\)|\(HTTP 401\)/i.test(message)
-  );
+  const [[code, detail] = []] =
+    typeof info === "string" ? [[info]] : Object.entries(info);
+  const [, status] = /\(HTTP (\d{3})\)/.exec(message) ?? [];
+  return {
+    code,
+    status:
+      detail?.httpStatusCode ?? data?.statusCode ?? (status && Number(status)),
+  };
 }
+// Codex's own words can hold addresses, folders and request numbers. People get
+// Opensky's instead, unless Codex says something it has no code for.
 function failure(error, otherwise) {
-  if (!signInLost(error ?? {})) return Error(error?.message || otherwise);
-  Server.signInLost = true;
-  return Error(signInNeeded);
+  const { message = "" } = error ?? {};
+  const { code, status } = reasonFor(error ?? {});
+  // ChatGPT no longer takes the sign-in, or Codex couldn't renew it.
+  if (
+    code === "unauthorized" ||
+    status === 401 ||
+    error?.data?.action === "relogin" ||
+    /sign in again|unauthorized \(401\)|^selected workspace missing/i.test(
+      message,
+    )
+  ) {
+    Server.signInLost = true;
+    return Error(signInNeeded);
+  }
+  if (code === "rateLimitExceeded" || status === 429)
+    return serviceError("ChatGPT", 429);
+  // The plan's own limit comes back. Credits and a spending limit don't.
+  if (/(?:Limit|Budget)Exceeded$/.test(code))
+    return serviceError("ChatGPT", /usage limit/i.test(message) ? 429 : 402);
+  if (/^(?:internalServerError|.+Overloaded|.+Unavailable)$/.test(code))
+    return serviceError("ChatGPT", 503);
+  if (status === 403)
+    return Error(
+      "ChatGPT refused the request. It may not be available in your location or on your account.",
+    );
+  if (status) return serviceError("ChatGPT", status);
+  if (
+    /^(?:http|responseStream)/.test(code) ||
+    /^workspace routing discovery (?:failed|timed out)|cloud config\b/i.test(
+      message,
+    )
+  )
+    return Error(
+      "Could not reach ChatGPT. Check your network or proxy settings.",
+    );
+  if (/: invalid (?:configuration at |data$)/.test(message))
+    return Error(
+      "Codex can’t read its own settings. Correct config.toml in your .codex folder, or use another AI.",
+    );
+  return Error(message || otherwise);
 }
 
 class Server {
@@ -645,10 +685,10 @@ class Subscription {
         throw Error("ChatGPT ended the turn during an action.");
       this.current = null;
       if (p.turn?.status !== "completed") {
-        const error = failure(p.turn?.error, "ChatGPT request interrupted.");
-        throw this.server.outdated && refusedModel.test(error.message)
+        const { error } = p.turn ?? {};
+        throw this.server.outdated && refusedModel.test(error?.message)
           ? Error(needsNewer)
-          : error;
+          : failure(error, "ChatGPT request interrupted.");
       }
       Server.signInLost = false;
       if (active.replanned?.round === active.rounds && !active.reply.trim())
