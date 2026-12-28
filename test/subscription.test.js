@@ -1194,6 +1194,43 @@ test("a request that ChatGPT refuses explains itself in normal words", async () 
       "offline",
       /internet connection/,
     ],
+    // Before a turn, Codex answers a question of Opensky's with these.
+    [
+      undefined,
+      "workspace routing discovery failed",
+      "offline",
+      /internet connection/,
+    ],
+    [
+      undefined,
+      "failed to load workspace requirements: cloud config: request failed",
+      "offline",
+      /internet connection/,
+    ],
+    [
+      undefined,
+      "failed to load workspace requirements: cloud config: request failed (HTTP 503)",
+      "failed",
+      silent,
+    ],
+    [
+      undefined,
+      "failed to load workspace requirements: cloud config: request failed (HTTP 403)",
+      "refused",
+      refused,
+    ],
+    [
+      undefined,
+      "failed to load workspace requirements: invalid configuration at /home/sample/.codex/config.toml:4:23",
+      "refused",
+      /^Codex can’t read its own settings\. Correct config\.toml/,
+    ],
+    [
+      undefined,
+      "failed to load workspace requirements: invalid data",
+      "refused",
+      /^Codex can’t read its own settings/,
+    ],
     // These say themselves what to do.
     [
       "badRequest",

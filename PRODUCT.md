@@ -1035,6 +1035,7 @@ Things go wrong: the internet drops, a key expires, a plan runs out. Opensky say
 | Vercel wants a payment card before it answers | Add one there, then try again |
 | ChatGPT signed you out | Sign in |
 | ChatGPT refuses a request, for example because of your location | Try again, or use another AI |
+| Your own Codex settings have something Codex can’t read | Correct the file it names, or use another AI |
 | Your Codex is too old for the ChatGPT model | Let Opensky add its own copy |
 | The AI’s service fails or never answers, or ChatGPT’s connector stops during a request | Try again, or use another AI. It isn’t shown as a problem with your internet, key or sign-in |
 | Your server doesn’t answer, or answers with an error of its own | Try again, or use another AI |

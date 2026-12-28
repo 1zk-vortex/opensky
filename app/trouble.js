@@ -51,7 +51,8 @@ function kind(message, connection) {
     if (message.startsWith("This ChatGPT model can’t hear you."))
       return "voiceModel";
     if (message.startsWith("This model needs a newer Codex")) return "outdated";
-    if (message.startsWith("ChatGPT refused the request.")) return "refused";
+    if (/^(?:ChatGPT refused the request|Codex can’t read)/.test(message))
+      return "refused";
     if (/Sign in with ChatGPT|Codex CLI|launch Codex/.test(message))
       return "signedOut";
     if (/usage limit|rate limit|quota|limit reached/i.test(message))

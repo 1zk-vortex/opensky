@@ -988,6 +988,10 @@ const korean = {
     "OpenAI Realtime 서버 주소를 찾을 수 없습니다. 네트워크와 DNS를 확인하세요.",
   "Could not reach OpenAI Realtime. Check your network or proxy settings.":
     "OpenAI Realtime에 연결할 수 없습니다. 네트워크 또는 프록시 설정을 확인하세요.",
+  "Could not reach ChatGPT. Check your network or proxy settings.":
+    "ChatGPT에 연결할 수 없습니다. 네트워크 또는 프록시 설정을 확인하세요.",
+  "Codex can’t read its own settings. Correct config.toml in your .codex folder, or use another AI.":
+    "Codex가 자체 설정을 읽을 수 없습니다. .codex 폴더의 config.toml을 수정하거나 다른 AI를 사용하세요.",
   "Could not verify the OpenAI Realtime server certificate. Check your device clock or contact your network administrator.":
     "OpenAI Realtime 서버 인증서를 확인할 수 없습니다. 기기의 날짜와 시간을 확인하거나 네트워크 관리자에게 문의하세요.",
   "OpenAI Realtime connection failed. Try again.":
@@ -1980,6 +1984,10 @@ const simplifiedChinese = {
     "无法解析 OpenAI Realtime 的服务器地址。请检查网络和 DNS。",
   "Could not reach OpenAI Realtime. Check your network or proxy settings.":
     "无法连接到 OpenAI Realtime。请检查网络或代理设置。",
+  "Could not reach ChatGPT. Check your network or proxy settings.":
+    "无法连接到 ChatGPT。请检查网络或代理设置。",
+  "Codex can’t read its own settings. Correct config.toml in your .codex folder, or use another AI.":
+    "Codex 无法读取自己的设置。请修正 .codex 文件夹中的 config.toml，或使用其他 AI。",
   "Could not verify the OpenAI Realtime server certificate. Check your device clock or contact your network administrator.":
     "无法验证 OpenAI Realtime 服务器证书。请检查设备的日期和时间，或联系网络管理员。",
   "OpenAI Realtime connection failed. Try again.":
@@ -3037,6 +3045,10 @@ const traditionalChinese = {
     "無法解析 OpenAI Realtime 的伺服器位址。請檢查網路和 DNS。",
   "Could not reach OpenAI Realtime. Check your network or proxy settings.":
     "無法連線至 OpenAI Realtime。請檢查網路或 Proxy 設定。",
+  "Could not reach ChatGPT. Check your network or proxy settings.":
+    "無法連線至 ChatGPT。請檢查網路或 Proxy 設定。",
+  "Codex can’t read its own settings. Correct config.toml in your .codex folder, or use another AI.":
+    "Codex 無法讀取自己的設定。請修正 .codex 資料夾中的 config.toml，或使用其他 AI。",
   "Could not verify the OpenAI Realtime server certificate. Check your device clock or contact your network administrator.":
     "無法驗證 OpenAI Realtime 伺服器憑證。請檢查裝置的日期和時間，或聯絡網路管理員。",
   "OpenAI Realtime connection failed. Try again.":
