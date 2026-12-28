@@ -131,6 +131,7 @@ async function attempt(item, file, { signal, progress, request = fetch } = {}) {
   await flush(part).catch((error) => {
     throw new DownloadError(error.code === "ENOSPC" ? "space" : "failed");
   });
+  if (signal?.aborted) throw new DownloadError("cancelled");
   fs.renameSync(part, file);
   return file;
 }

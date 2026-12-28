@@ -8,7 +8,7 @@ const path = require("node:path");
 const { runInNewContext } = require("node:vm");
 const { gzipSync } = require("node:zlib");
 const { Hotkey, parse, labels, conflict } = require("../app/hotkey");
-const { download } = require("../app/download");
+const { download, DownloadError } = require("../app/download");
 const { extract } = require("../app/connector");
 const { OnDevice, ModelServer, model, total } = require("../app/on-device");
 const { trouble, unanswered } = require("../app/trouble");
@@ -606,7 +606,7 @@ for (const [platform, arch, target, ext] of [
         (name) =>
           name === "./download"
             ? {
-                DownloadError: require("../app/download").DownloadError,
+                DownloadError,
                 async download(info, archive) {
                   downloads++;
                   assert.equal(info.algorithm, "sha512");
@@ -792,6 +792,34 @@ test("cancelling verification preserves unverified bytes only as a part file", a
   assert.equal(fs.existsSync(file), false);
   assert.equal(fs.statSync(file + ".part").size, body.length);
   await download(item, file, { request: assert.fail });
+  assert.deepEqual(fs.readFileSync(file), body);
+});
+
+test("cancelling during the final flush keeps the model ready to resume", async (t) => {
+  const file = path.join(folder(t), "model");
+  const part = file + ".part";
+  fs.writeFileSync(part, body);
+  const controller = new AbortController();
+  const open = fs.promises.open;
+  t.mock.method(fs.promises, "open", async (...args) => {
+    const handle = await open(...args);
+    const sync = handle.sync.bind(handle);
+    handle.sync = () => {
+      const pending = sync();
+      controller.abort();
+      return pending;
+    };
+    return handle;
+  });
+  await assert.rejects(
+    download(item, file, { signal: controller.signal, request: assert.fail }),
+    (error) => error instanceof DownloadError && error.kind === "cancelled",
+  );
+  assert.equal(fs.existsSync(file), false);
+  assert.deepEqual(fs.readFileSync(part), body);
+  t.mock.restoreAll();
+  await download(item, file, { request: assert.fail });
+  assert.equal(fs.existsSync(part), false);
   assert.deepEqual(fs.readFileSync(file), body);
 });
 
