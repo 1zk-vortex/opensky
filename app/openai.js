@@ -1,5 +1,5 @@
 const { WhisperGateway } = require("./vercel");
-const { events, cutOffReply } = require("./chat-stream");
+const { events, checkFailure, cutOffReply } = require("./chat-stream");
 const { desktopTool } = require("./zoom");
 
 // OpenAI's current models only call tools through the Responses API. The rest
@@ -31,7 +31,7 @@ function input(messages) {
   });
 }
 
-async function readResponse(response, signal, onText) {
+async function readResponse(response, signal, onText, label = "the model") {
   let text = "";
   for await (const event of events(response.body, signal)) {
     if (event?.type === "response.output_text.delta") {
@@ -46,8 +46,10 @@ async function readResponse(response, signal, onText) {
       throw cutOffReply();
     if (
       ["response.failed", "response.incomplete", "error"].includes(event?.type)
-    )
+    ) {
+      checkFailure(label, event.response?.error ?? event.error ?? event);
       throw Error("The model stream failed.");
+    }
     if (event?.type !== "response.completed") continue;
     const output = event.response?.output;
     if (event.response?.status !== "completed" || !Array.isArray(output)) break;
@@ -99,8 +101,8 @@ class OpenAI extends WhisperGateway {
         : [{ type: "function", name, description, parameters, strict: false }],
     };
   }
-  read(response, signal, onText) {
-    return readResponse(response, signal, onText);
+  read(...args) {
+    return readResponse(...args);
   }
 }
 

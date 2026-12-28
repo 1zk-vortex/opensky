@@ -123,6 +123,36 @@ test("OpenAI replies that stop early, fail or ask for two actions never act", as
   }
 });
 
+test("a limit in the middle of an OpenAI reply is called a limit", async () => {
+  const act = call([{ action: "scroll", effect: "none", dy: 600 }]);
+  const limit = "OpenAI rate limit reached. Try again shortly.";
+  const failed = (code) => ({
+    type: "response.failed",
+    response: { status: "failed", error: { code, message: "secret" } },
+  });
+  for (const [event, message] of [
+    [failed("rate_limit_exceeded"), limit],
+    [{ type: "error", code: "insufficient_quota", message: "secret" }, limit],
+    [failed("server_error"), "OpenAI returned 500."],
+    [failed("invalid_prompt"), "The model stream failed."],
+  ]) {
+    let requests = 0;
+    const { bot, log } = client(
+      async () => {
+        requests++;
+        return stream(
+          { type: "response.output_item.done", item: act },
+          event,
+          completed(act),
+        );
+      },
+      { act: assert.fail },
+    );
+    await bot.ask("Go down");
+    assert.deepEqual([requests, log.errors, log.done], [1, [message], []]);
+  }
+});
+
 test("OpenAI can send a reply again that ran out of room, but not one that was filtered", async () => {
   const act = call([{ action: "scroll", effect: "none", dy: 600 }]);
   const cut = (reason) => ({

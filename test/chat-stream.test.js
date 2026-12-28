@@ -322,6 +322,75 @@ test("refuses partial, conflicting and failed tool streams", async () => {
   }
 });
 
+test("a limit or failure in the middle of a reply says what it is", async () => {
+  // The format is OpenRouter's: https://openrouter.ai/docs/api-reference/errors
+  const failure = (code) => ({
+    id: "gen-1",
+    error: { code, message: "private", metadata: { error_type: "private" } },
+    choices: [{ index: 0, delta: { content: "" }, finish_reason: "error" }],
+  });
+  const limit = "OpenRouter rate limit reached. Try again shortly.";
+  const failed = "The model stream failed.";
+  for (const [code, message] of [
+    [429, limit],
+    ["429", limit],
+    ["rate_limit_exceeded", limit],
+    ["insufficient_quota", limit],
+    ["credit_balance_exhausted", limit],
+    ["project_spend_limit_exceeded", limit],
+    [402, "OpenRouter needs more credits."],
+    [502, "OpenRouter returned 502."],
+    ["server_error", "OpenRouter returned 500."],
+    // The key was already accepted, and anything else could be private.
+    [401, failed],
+    [400, failed],
+    [200, failed],
+    [5e10, failed],
+    ["token_limit_exceeded", failed],
+    ["private", failed],
+    [{ private: 429 }, failed],
+    [null, failed],
+    [undefined, failed],
+  ]) {
+    const pending = delta(calls(tool(args)));
+    for (const data of [
+      ": OPENROUTER PROCESSING\n\n" + event(failure(code)),
+      pending + event(failure(code)) + finish,
+      pending + "event: error\n" + event(failure(code)) + finish,
+      pending + "event: error\n" + event({ code, message: "private" }) + finish,
+    ])
+      await assert.rejects(
+        readMessage(response(data), undefined, undefined, "OpenRouter"),
+        { message },
+      );
+  }
+  // An error without details, or with some that can't be read, is still one.
+  const pending = delta(calls(tool(args)));
+  for (const data of ["", "data: null\n", "data: private\n"])
+    await assert.rejects(
+      readMessage(response(pending + "event: error\n" + data + "\n" + finish)),
+      (error) => !/private/.test(error.message),
+    );
+  // Some close the connection without the empty line that ends an event.
+  for (const data of ["", "data: {", 'data: {"message":"private"}\n'])
+    await assert.rejects(
+      readMessage(response(pending + "event: error\n" + data)),
+      { message: failed },
+    );
+});
+
+test("a limit in a reply that arrives in one piece says what it is", async () => {
+  const error = { code: 429, message: "private" };
+  for (const payload of [
+    { error },
+    { choices: [{ index: 0, error, finish_reason: "error" }] },
+  ])
+    await assert.rejects(
+      readMessage(Response.json(payload), undefined, undefined, "OpenRouter"),
+      { message: "OpenRouter rate limit reached. Try again shortly." },
+    );
+});
+
 test("Stop cancels an idle reader and prevents a buffered finish from escaping", async () => {
   for (const waiting of [true, false]) {
     const controller = new AbortController();

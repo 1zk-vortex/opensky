@@ -4,6 +4,7 @@ const { Speech, noTranscript } = require("./speech");
 const {
   readMessage,
   readArguments,
+  serviceError,
   wrongCall,
   IncompleteResponseError,
 } = require("./chat-stream");
@@ -232,19 +233,7 @@ class ChatCompletions {
         }).catch((e) => {
           throw Error(this.failure(e));
         });
-        if (!res.ok)
-          throw Error(
-            {
-              401: "Check your " + label + " API key.",
-              402: label + " needs more credits.",
-              429: label + " rate limit reached. Try again shortly.",
-            }[res.status] ||
-              label +
-                " returned " +
-                res.status +
-                // From 500 on it's the server that failed, not the request.
-                (res.status < 500 ? ". Check model availability." : "."),
-          );
+        if (!res.ok) throw serviceError(label, res.status);
         let message, calls, answer, next;
         try {
           message = await this.read(
