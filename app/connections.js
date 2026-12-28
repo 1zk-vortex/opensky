@@ -1,7 +1,7 @@
 const { serviceName } = require("./ai");
 const { untrusted } = require("./certificates");
 const { googleLocationError } = require("./trouble");
-const { wholeMessage, googleReason } = require("./chat-stream");
+const { wholeMessage, refusal } = require("./chat-stream");
 const {
   normalizeBaseUrl,
   chatCompletionsPath,
@@ -80,7 +80,7 @@ async function checkKey(id, model, key, request = fetch) {
   const location =
     header === "x-goog-api-key" &&
     status === 400 &&
-    googleLocationError(await googleReason(response.body, signal));
+    googleLocationError((await refusal(response, signal)).reason);
   response.body?.cancel().catch(() => {});
   if (location) throw new Refused(location);
   if (status === 401 || status === 403 || (header && status === 400))

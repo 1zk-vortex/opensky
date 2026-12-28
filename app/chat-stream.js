@@ -315,11 +315,11 @@ async function readMessage(response, signal, onText, label = "the model") {
   throw new IncompleteResponseError("The model response ended early.");
 }
 
-// Google can refuse a key or a location with a 400 that only says so in its
-// text. The reason is for a decision. Never show it. Read only a small error,
-// within the request's own deadline.
-async function googleReason(body, signal) {
-  if (!body?.getReader) return;
+// Why a service refused a request, if the status alone doesn't say. It's for a
+// decision. Never show its words. Read only a small error, within the request's
+// own deadline.
+async function refusal({ body }, signal) {
+  if (!body?.getReader) return {};
   const reader = body.getReader();
   const cancel = () => reader.cancel().catch(() => {});
   signal.addEventListener("abort", cancel, { once: true });
@@ -328,14 +328,17 @@ async function googleReason(body, signal) {
     let size = 0;
     while (!signal.aborted) {
       const { done, value } = await reader.read();
-      if (signal.aborted) return;
+      if (signal.aborted) break;
       if (done) {
         const result = JSON.parse(bytes.toString("utf8", 0, size));
-        // One of its addresses puts the error in a list.
-        const { message } = [result].flat()[0]?.error ?? {};
-        return typeof message === "string" ? message : undefined;
+        // Google can put the error in a list.
+        const { message, metadata } = [result].flat()[0]?.error ?? {};
+        return {
+          reason: typeof message === "string" ? message : "",
+          limited: !!metadata?.limit_source,
+        };
       }
-      if (size + value.byteLength > bytes.length) return;
+      if (size + value.byteLength > bytes.length) break;
       bytes.set(value, size);
       size += value.byteLength;
     }
@@ -346,6 +349,7 @@ async function googleReason(body, signal) {
     cancel();
     reader.releaseLock();
   }
+  return {};
 }
 
 module.exports = {
@@ -357,6 +361,6 @@ module.exports = {
   readArguments,
   readMessage,
   wholeMessage,
-  googleReason,
+  refusal,
   IncompleteResponseError,
 };

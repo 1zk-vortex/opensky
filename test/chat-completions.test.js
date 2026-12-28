@@ -1,11 +1,13 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { CustomGateway } = require("../app/vercel");
+const { OpenRouter, OpenRouterText } = require("../app/openrouter");
+const { kind } = require("../app/trouble");
 const { translate } = require("../app/i18n");
 const { longPause } = require("../app/commands");
 
-function makeClient(request, errors) {
-  return new CustomGateway(
+function makeClient(request, errors, Client = CustomGateway) {
+  return new Client(
     "sample",
     {
       baseUrl: "http://127.0.0.1:8081/v1",
@@ -255,7 +257,6 @@ test("only a standalone desktop plan on a tool-enabled turn gets the hint", asyn
 });
 
 test("request failures use fixed messages without the key or upstream text", async () => {
-  const { OpenRouter } = require("../app/openrouter");
   const { Vercel } = require("../app/vercel");
   const { DeepSeek } = require("../app/deepseek");
   const options = (errors, tr) => ({
@@ -413,6 +414,52 @@ test("a server's own error never blames the model", async () => {
     await client.ask("What is on screen?");
     assert.deepEqual([calls, errors], [1, [message]]);
   }
+});
+
+// OpenRouter answers 403 for a used-up budget and for a request it blocked.
+// https://openrouter.ai/docs/api-reference/errors
+test("a used-up OpenRouter budget is called a limit, not a missing model", async () => {
+  const error = (message, metadata) => ({
+    error: { code: 403, message, metadata },
+  });
+  const limit = "OpenRouter needs more credits.";
+  const other = "OpenRouter returned 403. Check model availability.";
+  for (const [body, message, id] of [
+    [
+      error("Budget private", { limit_source: "openrouter_guardrail_budget" }),
+      limit,
+      "limit",
+    ],
+    [
+      error("Private", { limit_source: "openrouter_key_limit" }),
+      limit,
+      "limit",
+    ],
+    [error("Key limit exceeded (total limit). Private"), limit, "limit"],
+    [error("This model is not available in your region."), other, "other"],
+    [
+      error("Request blocked: private", { patterns: ["limit exceeded"] }),
+      other,
+      "other",
+    ],
+    [{ error: "private" }, other, "other"],
+    [null, other, "other"],
+  ])
+    for (const Client of [OpenRouter, OpenRouterText]) {
+      const errors = [];
+      let requests = 0;
+      const client = makeClient(
+        async () => {
+          requests++;
+          return Response.json(body, { status: 403 });
+        },
+        errors,
+        Client,
+      );
+      await client.ask("What is on screen?");
+      assert.deepEqual([requests, errors], [1, [message]]);
+      assert.equal(kind(message, "openrouter"), id);
+    }
 });
 
 test("only the first of several calls runs, and the others wait for a new screen", async () => {

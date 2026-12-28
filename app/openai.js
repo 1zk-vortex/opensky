@@ -4,7 +4,7 @@ const {
   serviceError,
   checkFailure,
   cutOffReply,
-  googleReason,
+  refusal,
 } = require("./chat-stream");
 const { googleLocationError } = require("./trouble");
 const { desktopTool } = require("./zoom");
@@ -126,7 +126,7 @@ class Google extends WhisperGateway {
   async refused(res, signal, label) {
     if (res.status === 403) return serviceError(label, 401);
     if (res.status !== 400) return super.refused(res, signal, label);
-    const reason = await googleReason(res.body, signal);
+    const { reason } = await refusal(res, signal);
     const elsewhere = googleLocationError(reason);
     if (elsewhere) return Error(elsewhere);
     return serviceError(label, /\bAPI key\b/i.test(reason) ? 401 : 400);
