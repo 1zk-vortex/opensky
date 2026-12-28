@@ -186,6 +186,7 @@ function createRunner({
           last,
           a === "right_click" ? "right" : "left",
           a === "double_click" ? 2 : 1,
+          signal,
         );
       }
       if (a === "scroll") {

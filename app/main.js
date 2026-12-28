@@ -2902,7 +2902,12 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       const double = a === "double_click" ? 2 : 1;
       // Windows tells that a button went down, not how often.
       starts({ clicks: mac ? double : 1 });
-      await driver.click(place, a === "right_click" ? "right" : "left", double);
+      await driver.click(
+        place,
+        a === "right_click" ? "right" : "left",
+        double,
+        signal,
+      );
       hand.at = performance.now();
       // Look once, so the next press counts by itself.
       driver.clicks?.();

@@ -786,7 +786,7 @@ You never have to fight Opensky for your computer.
 
 | Rule | What must stay true |
 | --- | --- |
-| **STOP-1** | After Stop, nothing more is clicked or typed. Work that was still waiting is thrown away. |
+| **STOP-1** | After Stop, nothing more is clicked or typed. Work that was still waiting is thrown away. On Hyprland, pressing Stop during the first click of a double-click cancels the second. |
 | **STOP-2** | Stop also ends the microphone, screen sharing and the connection to the AI. |
 | **STOP-3** | A late answer from an AI can’t start anything again. A request that reaches a closed connection can’t take a new picture or replace the last reply. |
 | **STOP-4** | Stop can’t undo a click that already reached an app, and Opensky doesn’t pretend that it can. |
