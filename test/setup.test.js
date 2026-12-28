@@ -90,6 +90,55 @@ test("keys that macOS keeps for itself are never offered", async () => {
   assert.equal(await hotkey.start(), "Alt+Space");
 });
 
+// The bar is usable while macOS is still listing its own shortcuts.
+function startingShortcut() {
+  const keys = keyboard();
+  const pending = Promise.withResolvers();
+  const hotkey = new Hotkey(keys, () => {}, {
+    platform: "darwin",
+    run: () => pending.promise,
+  });
+  const started = hotkey.start();
+  hotkey.pause();
+  const finish = (taken) => {
+    const input = { enabled: true, value: { parameters: [32, 49, 1 << 18] } };
+    pending.resolve(apple(taken ? { 60: input } : {})());
+    return started;
+  };
+  return { keys, hotkey, finish };
+}
+
+test("a late startup check never replaces a newly saved shortcut", async () => {
+  for (const taken of [false, true]) {
+    const { keys, hotkey, finish } = startingShortcut();
+    let saved;
+    await hotkey.change("Control+K", (value) => (saved = value));
+    assert.equal(saved, "Control+K");
+    assert.equal(await finish(taken), saved);
+    assert.equal(hotkey.current, saved);
+    assert.deepEqual([...keys.held.keys()], [saved]);
+  }
+});
+
+test("a failed shortcut save still allows startup to find a fallback", async () => {
+  const { keys, hotkey, finish } = startingShortcut();
+  const result = await hotkey.change("Control+K", () => {
+    throw Error("Cannot write sample settings");
+  });
+  assert.equal(result.error, "unsaved");
+  assert.equal(keys.held.size, 0);
+  assert.equal(await finish(true), "Alt+Space");
+  assert.deepEqual([...keys.held.keys()], ["Alt+Space"]);
+});
+
+test("a shortcut found during recording stays paused until Cancel", async () => {
+  const { keys, hotkey, finish } = startingShortcut();
+  assert.equal(await finish(false), "Control+Space");
+  assert.equal(keys.held.size, 0);
+  hotkey.resume();
+  assert.deepEqual([...keys.held.keys()], ["Control+Space"]);
+});
+
 test("a digit that needs Shift is never saved as a shortcut on a Mac", async () => {
   const keys = keyboard();
   const hotkey = new Hotkey(keys, () => {}, {
