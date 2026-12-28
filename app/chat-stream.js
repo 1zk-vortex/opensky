@@ -332,10 +332,11 @@ async function refusal({ body }, signal) {
       if (done) {
         const result = JSON.parse(bytes.toString("utf8", 0, size));
         // Google can put the error in a list.
-        const { message, metadata } = [result].flat()[0]?.error ?? {};
+        const { message, metadata, param } = [result].flat()[0]?.error ?? {};
         return {
           reason: typeof message === "string" ? message : "",
           limited: !!metadata?.limit_source,
+          param,
         };
       }
       if (size + value.byteLength > bytes.length) break;

@@ -220,7 +220,7 @@ class ChatCompletions {
           turn.signal,
           AbortSignal.timeout(90000),
         ]);
-        const res = await this.request(endpoint, {
+        const res = await this.send(endpoint, {
           method: "POST",
           redirect: "error",
           signal: requestSignal,
@@ -340,6 +340,9 @@ class ChatCompletions {
   }
   async refused(res, signal, label) {
     return serviceError(label, res.status);
+  }
+  send(url, init) {
+    return this.request(url, init);
   }
   // Services with another request format replace these two.
   payload(messages, dialogue) {
