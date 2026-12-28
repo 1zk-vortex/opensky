@@ -1030,6 +1030,7 @@ Things go wrong: the internet drops, a key expires, a plan runs out. Opensky say
 | The microphone is off | Turn it on. Typing still works |
 | The selected ChatGPT model can’t hear speech | Open Voice settings to choose another model or turn on local transcription, or type instead |
 | There’s no internet | Try again. Built-in commands still work |
+| The connection to ChatGPT breaks during an answer | Nothing to do. Opensky says that it’s connecting again and carries on without repeating a click. After about half a minute without a connection, it says that it can’t reach ChatGPT |
 | The company or your own server didn’t accept your key | Paste a new one. For your server, that’s next to its address |
 | You reached your plan’s limit or a budget you set for your key, or your ChatGPT workspace is out of credits, also if the service only says so in the middle of a reply | Use another AI |
 | Vercel wants a payment card before it answers | Add one there, then try again |

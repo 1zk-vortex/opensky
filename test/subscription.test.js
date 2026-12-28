@@ -1100,6 +1100,51 @@ test("an old Codex explains a model that ChatGPT refuses or it doesn't know", as
     assert.match(events.at(-1), shown);
   }
 });
+// Codex tries up to ten times and asks for the whole answer again. That can take
+// half a minute.
+test("a broken connection to ChatGPT shows, and no words show twice", async () => {
+  const shown = [];
+  const { bot, events } = client(Mock, { status: (text) => shown.push(text) });
+  await bot.ask("hello");
+  shown.length = 0;
+  const receive = (method, params) =>
+    bot.receive({
+      method,
+      params: { threadId: "test", turnId: "turn", ...params },
+    });
+  const lost = (attempt) =>
+    receive("error", {
+      willRetry: true,
+      error: {
+        message: `Reconnecting... ${attempt}/5`,
+        codexErrorInfo: {
+          responseStreamDisconnected: { httpStatusCode: null },
+        },
+      },
+    });
+  await receive("item/agentMessage/delta", { delta: "The answer " });
+  await lost(1);
+  await lost(2);
+  await receive("item/started", { item: { type: "reasoning" } });
+  await receive("item/started", { item: { type: "agentMessage" } });
+  await receive("item/agentMessage/delta", { delta: "The answer " });
+  await receive("item/agentMessage/delta", { delta: "is 42." });
+  assert.deepEqual(shown, [
+    "The answer ",
+    "Connecting to ChatGPT…",
+    "Connecting to ChatGPT…",
+    "Thinking…",
+    "The answer ",
+    "The answer is 42.",
+  ]);
+  // The last one also comes with the end of the turn, which says why.
+  await receive("error", { willRetry: false, error: { message: "Private" } });
+  await receive("turn/completed", {
+    turn: { id: "turn", status: "completed" },
+  });
+  assert.equal(shown.length, 6);
+  assert.equal(events.at(-1), "The answer is 42.");
+});
 // The reasons are what Codex 0.178.0 really sends. They can hold addresses and
 // request numbers, which nobody needs to read.
 test("a request that ChatGPT refuses explains itself in normal words", async () => {
