@@ -15,6 +15,10 @@ function invalid() {
 // The service ran out of room or time in the middle of a reply.
 const cutOff = (reason) =>
   ["length", "insufficient_system_resource"].includes(reason);
+// It said all it wanted to. Google says “stop” after a streamed call too. Without
+// a call, “tool_calls” means that something is missing.
+const finished = (reason, called) =>
+  reason === "stop" || (called && reason === "tool_calls");
 const cutOffReply = () =>
   new InvalidPlan(
     "The model sent an invalid response.",
@@ -110,8 +114,11 @@ async function* events(body, signal) {
 }
 
 // A reply can hold several calls. Each piece names the call it belongs to.
+// Google leaves the number out. Another ID then starts the next call.
 function appendTool(calls, part) {
-  const index = part?.index ?? 0;
+  const open = calls.at(-1);
+  const next = !open || (open.id && part?.id && part.id !== open.id);
+  const index = part?.index ?? calls.length - (next ? 0 : 1);
   if (
     !object(part) ||
     !Number.isInteger(index) ||
@@ -158,13 +165,13 @@ function wholeMessage(result) {
   if (message != null && !object(message)) invalid();
   // Some gateways omit finish_reason. When present, it must match the
   // reply before we save an answer in history or dispatch a tool.
-  const expected = message?.tool_calls?.length ? "tool_calls" : "stop";
+  const called = !!message?.tool_calls?.length;
   const cut = cutOff(choice.finish_reason);
   if (
     choice.error != null ||
     (choice.index !== undefined && choice.index !== 0) ||
     (choice.finish_reason !== undefined &&
-      choice.finish_reason !== expected &&
+      !finished(choice.finish_reason, called) &&
       !cut)
   )
     invalid();
@@ -251,9 +258,9 @@ async function readMessage(response, signal, onText, label = "the model") {
     // arguments. Only an explicit, matching finish reason commits the choice.
     if (choice.finish_reason == null) continue;
     if (cutOff(choice.finish_reason)) throw cutOffReply();
+    const done = finished(choice.finish_reason, !!calls.length);
     if (calls.length) {
-      if (choice.finish_reason !== "tool_calls")
-        throw Error("Unsupported tool request.");
+      if (!done) throw Error("Unsupported tool request.");
       if (
         calls.some(
           (call) =>
@@ -264,7 +271,7 @@ async function readMessage(response, signal, onText, label = "the model") {
       )
         throw wrongCall();
       message.tool_calls = calls;
-    } else if (choice.finish_reason !== "stop") invalid();
+    } else if (!done) invalid();
     return message;
   }
   throw new IncompleteResponseError("The model response ended early.");
