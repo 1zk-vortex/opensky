@@ -315,6 +315,43 @@ async function readMessage(response, signal, onText, label = "the model") {
   throw new IncompleteResponseError("The model response ended early.");
 }
 
+// Why a service refused a request, if the status alone doesn't say. It's for a
+// decision. Never show its words. Read only a small error, within the request's
+// own deadline.
+async function refusal({ body }, signal) {
+  if (!body?.getReader) return {};
+  const reader = body.getReader();
+  const cancel = () => reader.cancel().catch(() => {});
+  signal.addEventListener("abort", cancel, { once: true });
+  try {
+    const bytes = Buffer.alloc(4096);
+    let size = 0;
+    while (!signal.aborted) {
+      const { done, value } = await reader.read();
+      if (signal.aborted) break;
+      if (done) {
+        const result = JSON.parse(bytes.toString("utf8", 0, size));
+        // Google can put the error in a list.
+        const { message, metadata } = [result].flat()[0]?.error ?? {};
+        return {
+          reason: typeof message === "string" ? message : "",
+          limited: !!metadata?.limit_source,
+        };
+      }
+      if (size + value.byteLength > bytes.length) break;
+      bytes.set(value, size);
+      size += value.byteLength;
+    }
+  } catch {
+    // A malformed or interrupted reply is still a refusal.
+  } finally {
+    signal.removeEventListener("abort", cancel);
+    cancel();
+    reader.releaseLock();
+  }
+  return {};
+}
+
 module.exports = {
   events,
   serviceError,
@@ -324,5 +361,6 @@ module.exports = {
   readArguments,
   readMessage,
   wholeMessage,
+  refusal,
   IncompleteResponseError,
 };

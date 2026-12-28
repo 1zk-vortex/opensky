@@ -1,5 +1,12 @@
 const { WhisperGateway } = require("./vercel");
-const { events, checkFailure, cutOffReply } = require("./chat-stream");
+const {
+  events,
+  serviceError,
+  checkFailure,
+  cutOffReply,
+  refusal,
+} = require("./chat-stream");
+const { googleLocationError } = require("./trouble");
 const { desktopTool } = require("./zoom");
 
 // OpenAI's current models only call tools through the Responses API. The rest
@@ -114,6 +121,15 @@ class Google extends WhisperGateway {
     "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
   options() {
     return { reasoning_effort: "low" };
+  }
+  // A wrong or expired key can get a 400, and a leaked one gets a 403.
+  async refused(res, signal, label) {
+    if (res.status === 403) return serviceError(label, 401);
+    if (res.status !== 400) return super.refused(res, signal, label);
+    const { reason } = await refusal(res, signal);
+    const elsewhere = googleLocationError(reason);
+    if (elsewhere) return Error(elsewhere);
+    return serviceError(label, /\bAPI key\b/i.test(reason) ? 401 : 400);
   }
 }
 module.exports = { OpenAI, Google, input, readResponse };
