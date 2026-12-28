@@ -1041,6 +1041,8 @@ The shortcut is Ctrl + Space. If that isn’t free, Opensky tries Alt + Space an
 
 Things go wrong: the internet drops, a key expires, a plan runs out. Opensky says what happened, what still works and what to do next, in normal words.
 
+If a service reports a limit or outage inside a streamed reply, Opensky gives the same advice as when the reply comes in one piece. It discards any unfinished action in that reply.
+
 | What happened | What Opensky offers |
 | --- | --- |
 | The microphone is off | Turn it on. Typing still works |
