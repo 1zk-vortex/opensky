@@ -182,7 +182,7 @@ The order matters. Voice comes before the AI, because hearing it work is the mom
 | **SETUP-3** | Closing the window keeps what’s done. Opening Opensky again, also with a click on its icon, returns to the same step. |
 | **SETUP-4** | While you try your voice, nothing reaches an AI, and nothing you say is acted on outside the setup window. Closing setup, leaving this step or pressing Stop cancels the trial even while Whisper starts or transcribes a clip. |
 | **SETUP-5** | Practice uses the real bar and the real questions. The bar announces the instructions. Tab reaches the practice panel and Shift+Tab from the command field reaches **Skip** directly. No request is required to continue. The panel and its buttons stay on the screen at every display scale and text size, also when that changes while it’s open. On a narrow screen the panel first gives up the space on its sides. Then everything in it gets smaller. |
-| **SETUP-6** | Someone who updates keeps their AI, keys and settings. They can open setup again under **Settings → More → Set up again**. |
+| **SETUP-6** | Someone who updates keeps their AI, keys and settings. They can open setup again under **Settings → More → Set up again**. Signing in to ChatGPT again, or entering a new key for the same service or server, keeps the model they chose. If their ChatGPT plan no longer has it, Opensky picks another one and names it. Turning **Live conversation** on or off keeps the model they chose for each. |
 
 ### Screens
 
@@ -1030,7 +1030,7 @@ Things go wrong: the internet drops, a key expires, a plan runs out. Opensky say
 | The microphone is off | Turn it on. Typing still works |
 | The selected ChatGPT model can’t hear speech | Open Voice settings to choose another model or turn on local transcription, or type instead |
 | There’s no internet | Try again. Built-in commands still work |
-| The company didn’t accept your key | Paste a new one |
+| The company or your own server didn’t accept your key | Paste a new one. For your server, that’s next to its address |
 | You reached your plan’s limit | Use another AI |
 | ChatGPT signed you out | Sign in |
 | Your Codex is too old for the ChatGPT model | Let Opensky add its own copy |
