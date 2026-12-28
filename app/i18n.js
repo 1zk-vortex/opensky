@@ -954,6 +954,8 @@ const korean = {
 
   "Gemini isn’t available in your location. Choose another AI.":
     "현재 지역에서는 Gemini를 사용할 수 없습니다. 다른 AI를 선택하세요.",
+  "Vercel needs a payment card on your account before it answers. Add one there, then try again.":
+    "Vercel은 계정에 결제 카드가 등록되어 있어야 답변합니다. Vercel에서 카드를 추가한 다음 다시 시도하세요.",
   "The Gemini Live connection was refused. Check your network or proxy settings.":
     "Gemini Live 연결이 거부되었습니다. 네트워크 또는 프록시 설정을 확인하세요.",
   "Could not reach Gemini Live. Check your network or proxy settings.":
@@ -1941,6 +1943,8 @@ const simplifiedChinese = {
 
   "Gemini isn’t available in your location. Choose another AI.":
     "你所在的地区无法使用 Gemini。请选择其他 AI。",
+  "Vercel needs a payment card on your account before it answers. Add one there, then try again.":
+    "Vercel 要求账户先绑定支付卡，才会回答。请在 Vercel 添加，然后重试。",
   "The Gemini Live connection was refused. Check your network or proxy settings.":
     "连接 Gemini Live 的请求被拒绝。请检查网络或代理设置。",
   "Could not reach Gemini Live. Check your network or proxy settings.":
@@ -2992,6 +2996,8 @@ const traditionalChinese = {
 
   "Gemini isn’t available in your location. Choose another AI.":
     "你所在的地區無法使用 Gemini。請選擇其他 AI。",
+  "Vercel needs a payment card on your account before it answers. Add one there, then try again.":
+    "Vercel 要求帳號先綁定付款卡，才會回答。請在 Vercel 新增，然後再試一次。",
   "The Gemini Live connection was refused. Check your network or proxy settings.":
     "連線至 Gemini Live 的要求遭拒。請檢查網路或 Proxy 設定。",
   "Could not reach Gemini Live. Check your network or proxy settings.":

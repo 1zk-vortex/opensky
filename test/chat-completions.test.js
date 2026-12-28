@@ -1,8 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { CustomGateway } = require("../app/vercel");
+const { CustomGateway, Vercel } = require("../app/vercel");
 const { OpenRouter, OpenRouterText } = require("../app/openrouter");
-const { kind } = require("../app/trouble");
+const { kind, trouble } = require("../app/trouble");
 const { translate } = require("../app/i18n");
 const { longPause } = require("../app/commands");
 
@@ -257,7 +257,6 @@ test("only a standalone desktop plan on a tool-enabled turn gets the hint", asyn
 });
 
 test("request failures use fixed messages without the key or upstream text", async () => {
-  const { Vercel } = require("../app/vercel");
   const { DeepSeek } = require("../app/deepseek");
   const options = (errors, tr) => ({
     model: "vision/model",
@@ -460,6 +459,50 @@ test("a used-up OpenRouter budget is called a limit, not a missing model", async
       assert.deepEqual([requests, errors], [1, [message]]);
       assert.equal(kind(message, "openrouter"), id);
     }
+});
+
+// What people report from Vercel, for a new account without a payment card.
+test("Vercel's request for a payment card isn't called a missing model", async () => {
+  const card =
+    "Vercel needs a payment card on your account before it answers. Add one there, then try again.";
+  const other = "Vercel AI Gateway returned 403. Check model availability.";
+  const error = (type) => ({ error: { message: "private", type } });
+  for (const [status, body, message] of [
+    [403, error("customer_verification_required"), card],
+    [403, error("access_denied"), other],
+    [403, "customer_verification_required", other],
+    [
+      402,
+      error("customer_verification_required"),
+      "Vercel AI Gateway needs more credits.",
+    ],
+  ]) {
+    const errors = [];
+    let requests = 0;
+    const client = makeClient(
+      async () => {
+        requests++;
+        return Response.json(body, { status });
+      },
+      errors,
+      Vercel,
+    );
+    await client.ask("What is on screen?");
+    assert.deepEqual([requests, errors], [1, [message]]);
+  }
+  for (const locale of ["en", "ko", "zh-Hans", "zh-Hant"]) {
+    const tr = (text, values) => translate(locale, text, values);
+    const page = trouble(card, { connection: "vercel", tr });
+    assert.equal(page.right.act, "retry");
+    assert.equal(page.text === card, locale === "en");
+  }
+});
+
+test("Gemini where Google doesn't offer it leads to another AI", () => {
+  const tr = (text, values) => translate("en", text, values);
+  const message = "Gemini isn’t available in your location. Choose another AI.";
+  for (const connection of ["google", "gemini"])
+    assert.equal(trouble(message, { connection, tr }).right.act, "setup:ai");
 });
 
 test("only the first of several calls runs, and the others wait for a new screen", async () => {
