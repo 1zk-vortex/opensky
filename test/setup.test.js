@@ -574,6 +574,37 @@ test("only the expected program leaves the ChatGPT connector's package", async (
   ]);
 });
 
+for (const [scenario, kind] of [
+  ["finishes short writes", null],
+  ["can retry after a zero-byte write", "failed"],
+  ["can retry after the disk fills", "space"],
+])
+  test("connector extraction " + scenario, async (t) => {
+    const dir = folder(t);
+    const archive = path.join(dir, "connector.tgz");
+    const output = path.join(dir, "codex");
+    const wanted = "package/vendor/bin/codex";
+    const program = Buffer.from("synthetic connector");
+    fs.writeFileSync(archive, tar([[wanted, program]]));
+    const write = fs.writeSync;
+    let writes = 0;
+    t.mock.method(fs, "writeSync", (fd, data, offset = 0) => {
+      if (++writes === 2) {
+        if (kind === "failed") return 0;
+        if (kind === "space")
+          throw Object.assign(Error("disk full"), { code: "ENOSPC" });
+      }
+      return write(fd, data, offset, Math.min(3, data.length - offset));
+    });
+    if (kind) {
+      await assert.rejects(extract(archive, wanted, output), { kind });
+      assert.deepEqual(fs.readdirSync(dir), ["connector.tgz"]);
+      t.mock.restoreAll();
+    }
+    await extract(archive, wanted, output);
+    assert.deepEqual(fs.readFileSync(output), program);
+  });
+
 // Only the network is replaced. Exercise the installer on every package layout.
 for (const [platform, arch, target, ext] of [
   ["win32", "x64", "x86_64-pc-windows-msvc", ".exe"],
