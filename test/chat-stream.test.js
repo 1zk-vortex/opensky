@@ -116,9 +116,9 @@ test("JSON tool replies respect the finish reason and preserve gateway metadata"
     { choices: [{ ...choice, message: { ...message, function_call: {} } }] },
     { choices: [{ ...choice, message: { ...message, refusal: "private" } }] },
     { choices: [{ ...choice, message: { ...message, role: "user" } }] },
-    ...["length", "content_filter", "stop", "error", null].map(
-      (finish_reason) => ({ choices: [{ ...choice, finish_reason }] }),
-    ),
+    ...["length", "content_filter", "error", null].map((finish_reason) => ({
+      choices: [{ ...choice, finish_reason }],
+    })),
   ])
     await assert.rejects(readMessage(Response.json(result)), {
       message: "The model sent an invalid response.",
@@ -243,6 +243,41 @@ test("several calls in one reply stay apart", async () => {
   }
 });
 
+// Google ends a streamed call like an answer, and doesn't number several.
+test("a complete call counts when the service only says that the reply is over", async () => {
+  const extra_content = { google: { thought_signature: "signed" } };
+  const { index, ...one } = { ...tool(args), extra_content };
+  const { extra_content: _, ...two } = { ...one, id: "call-2" };
+  const end = delta({ role: "assistant" }, "stop");
+  for (const [data, expected] of [
+    [delta(calls(one)) + end, [one]],
+    [delta(calls(one), "stop"), [one]],
+    [delta(calls(tool(args))) + end, [tool(args)]],
+    [delta(calls(one, two)) + end, [one, two]],
+    [delta(calls(one)) + delta(calls(two)) + end, [one, two]],
+    // Pieces without a number go on with the last call.
+    [
+      delta(calls({ ...one, function: { name: "desktop" } })) +
+        delta(calls({ function: { arguments: args.slice(0, 8) } })) +
+        delta(calls({ id: "call-1", function: { arguments: args.slice(8) } })) +
+        delta(calls({ ...two, function: { name: "desktop" } })) +
+        delta(calls({ id: "", function: { arguments: args } })) +
+        end,
+      [one, two],
+    ],
+  ]) {
+    const { tool_calls } = await readMessage(response(data));
+    assert.deepEqual(
+      tool_calls,
+      expected.map(({ index, ...call }) => call),
+    );
+  }
+  // Also in one piece.
+  const message = { role: "assistant", ...calls(one) };
+  const choices = [{ index: 0, message, finish_reason: "stop" }];
+  assert.deepEqual(await readMessage(Response.json({ choices })), message);
+});
+
 test("refuses partial, conflicting and failed tool streams", async () => {
   const pending = delta(calls(tool(args)));
   for (const data of [
@@ -250,8 +285,10 @@ test("refuses partial, conflicting and failed tool streams", async () => {
     pending + "data: [DONE]\n\n",
     pending + finish.trimEnd(),
     pending + delta({}, "length"),
-    pending + delta({}, "stop"),
     pending + delta({}, "content_filter"),
+    pending + delta({}, "error"),
+    delta(calls(tool('{"private":'))) + delta({}, "stop"),
+    delta(calls({ ...tool(args), id: "" })) + delta({}, "stop"),
     pending + delta({ refusal: "no" }, "tool_calls"),
     pending + delta({ error: "private" }, "tool_calls"),
     event({ id: "one", choices: [{ delta: calls(tool(args)) }] }) +

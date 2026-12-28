@@ -198,3 +198,54 @@ test("OpenAI and Google only get the words, never the recording", async () => {
     assert(!sent[0].includes("YXVkaW8="));
   }
 });
+
+// As Google really sends it: the call in one piece without a number, then an
+// end that says “stop”.
+test("Google clicks, sees the result and answers", async () => {
+  const sent = [],
+    acts = [],
+    done = [];
+  const event = (delta, finish) =>
+    `data: ${JSON.stringify({ id: "a", choices: [{ delta: { role: "assistant", ...delta }, ...finish, index: 0 }] })}\n\n`;
+  const steps = [{ action: "click", x: 100, y: 250, effect: "none" }];
+  const extra_content = { google: { thought_signature: "signed" } };
+  const call = {
+    extra_content,
+    function: { arguments: JSON.stringify({ steps }), name: "desktop" },
+    id: "call_1839541",
+    type: "function",
+  };
+  const replies = [{ tool_calls: [call] }, { content: "Saved" }];
+  const bot = new Google(
+    "synthetic",
+    {
+      model: defaults.google,
+      preferences: "",
+      arm() {},
+      cancel() {},
+      status() {},
+      frame: async () => "data:image/jpeg;base64,frame" + sent.length,
+      act: async (steps) => void acts.push(steps),
+      error: assert.fail,
+      done: (text) => done.push(text),
+    },
+    async (_, { body }) => {
+      sent.push(JSON.parse(body).messages);
+      return new Response(
+        event(replies.shift()) +
+          event({}, { finish_reason: "stop" }) +
+          "data: [DONE]\n\n",
+        { headers: { "Content-Type": "text/event-stream" } },
+      );
+    },
+  );
+  await bot.ask("Click Save");
+  assert.deepEqual(
+    acts.map(([{ action, x }]) => [action, x]),
+    [["click", 100]],
+  );
+  assert.deepEqual(done, ["Saved"]);
+  // It gets its own call back as it was, signature included.
+  const own = sent[1].find((message) => message.tool_calls);
+  assert.deepEqual(own.tool_calls, [call]);
+});
