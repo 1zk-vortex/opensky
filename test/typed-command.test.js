@@ -8,6 +8,7 @@ const { compileFunction } = require("node:vm");
 const { EventEmitter } = require("node:events");
 const { setImmediate: tick } = require("node:timers/promises");
 const { longPause } = require("../app/commands");
+const { Subscription } = require("../app/codex");
 
 function loadCommand(t, Client, driver = {}, cursor, options = {}) {
   const ipcMain = new EventEmitter();
@@ -132,6 +133,7 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
     mainFrame: {},
     send(_channel, name, data) {
       if (name === "open") webContents.opened = data;
+      if (name === "listen") options.listen?.();
       if (name === "release") options.release?.();
       if (name === "media" && options.media) {
         const frame = options.media(data);
@@ -1308,6 +1310,105 @@ test("Carry on in a live conversation never repeats an older typed request", asy
   submit.next("carry");
   await tick();
   assert.deepEqual(asked, ["Buy the tickets"]);
+});
+
+async function localSpeech(t, recognize) {
+  let live;
+  const events = [];
+  class Transport {
+    async request(method, { input }) {
+      if (method === "turn/interrupt") return events.push("interrupt");
+      assert.equal(method, "turn/start");
+      events.push(input.at(-1).text);
+      return { turn: { id: "turn" } };
+    }
+    close() {}
+  }
+  class Client extends Subscription {
+    async start() {
+      this.threadId = "test";
+    }
+    constructor(key, callbacks) {
+      super(
+        key,
+        {
+          ...callbacks,
+          frame: async () => "sample",
+          bind: undefined,
+          zoom: undefined,
+          point: undefined,
+          request: async (url) =>
+            Response.json(
+              url.endsWith("/health")
+                ? { status: "ok" }
+                : { text: recognize() },
+            ),
+        },
+        Transport,
+      );
+      live = this;
+    }
+  }
+  const submit = loadCommand(
+    t,
+    Client,
+    { typing: () => false },
+    () => ({ x: 0, y: 0 }),
+    {
+      platform: "linux",
+      config: { localVoice: true },
+      listen: () => events.push("listen"),
+    },
+  );
+  t.after(submit.stop);
+  await submit.listen();
+  const clip = async () => {
+    for (let i = 0; i < 10; i++) live.audio(Buffer.alloc(640, 20));
+    for (let i = 0; i < 60; i++) live.audio(Buffer.alloc(640));
+    await tick();
+  };
+  await clip();
+  assert.deepEqual(events, ["Open a draft"]);
+  return { submit, live, events, clip };
+}
+
+for (const state of ["completed", "interrupted"]) {
+  test(`Try again after a failed transcript never repeats the ${state} request`, async (t) => {
+    let failed = false;
+    const { submit, live, events, clip } = await localSpeech(t, () => {
+      if (failed) throw TypeError("fetch failed");
+      return "Open a draft";
+    });
+    if (state === "completed")
+      await live.receive({
+        method: "turn/completed",
+        params: { threadId: "test", turn: { id: "turn", status: "completed" } },
+      });
+    failed = true;
+    await clip();
+    assert.equal(submit.last().notice.right.act, "retry");
+    await submit.retry();
+    assert.deepEqual(
+      events,
+      state === "completed"
+        ? ["Open a draft", "listen"]
+        : ["Open a draft", "interrupt", "listen"],
+    );
+  });
+}
+
+test("Try again keeps the recognized request after background noise", async (t) => {
+  const replies = ["Open a draft", ""];
+  const { submit, live, events, clip } = await localSpeech(t, () =>
+    replies.shift(),
+  );
+  await clip();
+  assert.deepEqual(replies, []);
+  assert.equal(live.current.id, "turn");
+  live.fail("ChatGPT request interrupted.");
+  assert.equal(submit.last().notice.right.act, "retry");
+  await submit.retry();
+  assert.deepEqual(events, ["Open a draft", "Open a draft"]);
 });
 
 for (const platform of ["darwin", "win32", "linux"]) {
