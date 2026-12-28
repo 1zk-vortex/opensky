@@ -384,6 +384,63 @@ test("a stopped download continues where it was and is checked before use", asyn
   assert.deepEqual(fs.readFileSync(file), body);
 });
 
+for (const [scenario, kind] of [
+  ["finishes short writes", null],
+  ["resumes after a zero-byte write", "failed"],
+  ["resumes after the disk fills", "space"],
+  ["resumes after cancellation during a short write", "cancelled"],
+])
+  test("a download " + scenario, async (t) => {
+    const file = path.join(folder(t), "model");
+    const controller = new AbortController();
+    const open = fs.promises.open;
+    const limit = 97;
+    let writes = 0;
+    t.mock.method(fs.promises, "open", async (...args) => {
+      const handle = await open(...args);
+      const write = handle.write.bind(handle);
+      handle.write = async (data, offset = 0) => {
+        if (++writes === 2) {
+          if (kind === "failed") return { bytesWritten: 0 };
+          if (kind === "space")
+            throw Object.assign(Error("disk full"), { code: "ENOSPC" });
+        }
+        const result = await write(data.subarray(offset, offset + limit));
+        if (kind === "cancelled") controller.abort();
+        return result;
+      };
+      return handle;
+    });
+    const progress = [];
+    const running = download(item, file, {
+      request: async () => reply(body),
+      signal: controller.signal,
+      progress: (done) => progress.push(done),
+    });
+    if (kind) {
+      await assert.rejects(running, { kind });
+      assert.ok(!progress.includes(body.length));
+      assert.ok(!fs.existsSync(file));
+      assert.deepEqual(
+        fs.readFileSync(file + ".part"),
+        body.subarray(0, limit),
+      );
+      t.mock.restoreAll();
+      let range;
+      await download(item, file, {
+        request: async (_, { headers }) => {
+          range = headers.Range;
+          return reply(body.subarray(limit), 206);
+        },
+      });
+      assert.equal(range, `bytes=${limit}-`);
+    } else {
+      await running;
+      assert.equal(progress.at(-1), body.length);
+    }
+    assert.deepEqual(fs.readFileSync(file), body);
+  });
+
 test("a download carries on by itself after the connection drops", async (t) => {
   const file = path.join(folder(t), "model");
   const ranges = [],
