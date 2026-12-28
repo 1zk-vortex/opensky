@@ -233,7 +233,7 @@ class ChatCompletions {
         }).catch((e) => {
           throw Error(this.failure(e));
         });
-        if (!res.ok) throw serviceError(label, res.status);
+        if (!res.ok) throw await this.refused(res, requestSignal, label);
         let message, calls, answer, next;
         try {
           message = await this.read(
@@ -337,6 +337,9 @@ class ChatCompletions {
           : e.message,
       );
     }
+  }
+  async refused(res, signal, label) {
+    return serviceError(label, res.status);
   }
   // Services with another request format replace these two.
   payload(messages, dialogue) {

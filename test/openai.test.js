@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const { OpenAI, Google } = require("../app/openai");
 const { endpoint } = require("../app/local-services");
 const { defaults } = require("../app/providers");
+const { kind } = require("../app/trouble");
 
 const stream = (...events) =>
   new Response(
@@ -278,4 +279,92 @@ test("Google clicks, sees the result and answers", async () => {
   // It gets its own call back as it was, signature included.
   const own = sent[1].find((message) => message.tool_calls);
   assert.deepEqual(own.tool_calls, [call]);
+});
+
+// What people report from this address: a deleted, wrong or expired key gets a
+// 400 that only says so in its text, and a leaked one a 403.
+test("a key that Google refuses is called a key, whatever the status", async () => {
+  const reason = (message, status) => ({
+    error: { code: 400, message, status, details: ["private"] },
+  });
+  const invalid = (message) => reason(message, "INVALID_ARGUMENT");
+  const key = "Check your Google API key.";
+  const model = "Google returned 400. Check model availability.";
+  const location = "User location is not supported for the API use.";
+  for (const [status, body, message, id] of [
+    [400, [invalid("Please pass a valid API key")], key, "key"],
+    [400, [invalid("API key expired. Please renew the API key.")], key, "key"],
+    [
+      400,
+      invalid("API key not valid. Please pass a valid API key."),
+      key,
+      "key",
+    ],
+    [401, [invalid("Request had invalid authentication")], key, "key"],
+    [403, [reason("Your API key was reported as leaked.")], key, "key"],
+    [403, [reason("Your project has been denied access")], key, "key"],
+    [
+      400,
+      [reason(location, "FAILED_PRECONDITION")],
+      "Gemini isn’t available in your location. Choose another AI.",
+      "other",
+    ],
+    [400, [invalid("private")], model, "other"],
+    [400, [invalid(["Please pass a valid API key"])], model, "other"],
+    [400, [], model, "other"],
+    [400, "{private", model, "other"],
+    [400, "API key" + "x".repeat(8192), model, "other"],
+    [404, [invalid("API key")], model.replace("400", "404"), "other"],
+    [503, [invalid("API key")], "Google returned 503.", "failed"],
+  ]) {
+    const errors = [];
+    let requests = 0;
+    const bot = new Google(
+      "synthetic",
+      {
+        model: defaults.google,
+        preferences: "",
+        arm() {},
+        cancel() {},
+        status() {},
+        frame: async () => "data:image/jpeg;base64,frame",
+        act: assert.fail,
+        error: (text) => errors.push(text),
+        done: assert.fail,
+      },
+      async () => {
+        requests++;
+        const text = typeof body === "string" ? body : JSON.stringify(body);
+        return new Response(text, { status });
+      },
+    );
+    await bot.ask("Click Save");
+    assert.deepEqual([requests, errors], [1, [message]]);
+    assert.equal(kind(message, "google"), id);
+  }
+});
+
+test("Stop while Google explains a refusal says nothing more", async () => {
+  let cancelled = 0;
+  const body = new ReadableStream({ cancel: () => void cancelled++ });
+  const bot = new Google(
+    "synthetic",
+    {
+      model: defaults.google,
+      preferences: "",
+      arm() {},
+      cancel() {},
+      status() {},
+      frame: async () => "data:image/jpeg;base64,frame",
+      act: assert.fail,
+      error: assert.fail,
+      done: assert.fail,
+    },
+    async () => new Response(body, { status: 400 }),
+  );
+  const asked = bot.ask("Click Save");
+  while (!body.locked) await new Promise((resolve) => setImmediate(resolve));
+  bot.interrupt();
+  await asked;
+  assert.equal(cancelled, 1);
 });

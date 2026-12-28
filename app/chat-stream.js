@@ -315,6 +315,39 @@ async function readMessage(response, signal, onText, label = "the model") {
   throw new IncompleteResponseError("The model response ended early.");
 }
 
+// Google can refuse a key or a location with a 400 that only says so in its
+// text. The reason is for a decision. Never show it. Read only a small error,
+// within the request's own deadline.
+async function googleReason(body, signal) {
+  if (!body?.getReader) return;
+  const reader = body.getReader();
+  const cancel = () => reader.cancel().catch(() => {});
+  signal.addEventListener("abort", cancel, { once: true });
+  try {
+    const bytes = Buffer.alloc(4096);
+    let size = 0;
+    while (!signal.aborted) {
+      const { done, value } = await reader.read();
+      if (signal.aborted) return;
+      if (done) {
+        const result = JSON.parse(bytes.toString("utf8", 0, size));
+        // One of its addresses puts the error in a list.
+        const { message } = [result].flat()[0]?.error ?? {};
+        return typeof message === "string" ? message : undefined;
+      }
+      if (size + value.byteLength > bytes.length) return;
+      bytes.set(value, size);
+      size += value.byteLength;
+    }
+  } catch {
+    // A malformed or interrupted reply is still a refusal.
+  } finally {
+    signal.removeEventListener("abort", cancel);
+    cancel();
+    reader.releaseLock();
+  }
+}
+
 module.exports = {
   events,
   serviceError,
@@ -324,5 +357,6 @@ module.exports = {
   readArguments,
   readMessage,
   wholeMessage,
+  googleReason,
   IncompleteResponseError,
 };
