@@ -141,7 +141,7 @@ With every step, the AI must also say what the step causes: pay, delete, send, m
 
 An AI gets one chance to correct a plan that Opensky can’t run, such as one with an app that isn’t on the list, a position outside the screen, a click that names a button but not where it is, a missing effect, too many steps or a close-up that isn’t possible. Opensky discards the entire plan before any action runs and tells the AI what was wrong. After a plan that can run, the AI gets a new chance for a later mistake. Two mistakes in a row end the request. The correction uses the same screen and counts toward the 20 rounds. Stop and the usual target checks still apply. In a live conversation, the AI gets a new picture with the reason, as after every step. Two mistakes in a row end the conversation. If the AI stays silent after a plan that didn’t run, Opensky pauses and never calls it done.
 
-An AI behind an API key or your own server can also correct a reply that was cut off, is empty or has a broken or unknown call. If a step worked and the AI then sends an empty reply twice, Opensky says that it can’t tell if the task is finished. It never calls that done. A call that Opensky has seen before and a reply that the AI’s safety filter blocked always end the request.
+An AI behind an API key or your own server can also correct a reply that was cut off, is empty or has a broken or unknown call. If a step worked and the AI then sends an empty reply twice, Opensky says that it can’t tell if the task is finished. It never calls that done. An action only runs once the reply says that it’s complete. Google ends it like an ordinary answer, and that counts too. OpenAI streams some models only to accounts it has verified. If it refuses for that reason, Opensky asks for the same answer in one piece. A call that Opensky has seen before and a reply that the AI’s safety filter blocked always end the request.
 
 ### Rules
 
@@ -182,7 +182,7 @@ The order matters. Voice comes before the AI, because hearing it work is the mom
 | **SETUP-3** | Closing the window keeps what’s done. Opening Opensky again, also with a click on its icon, returns to the same step. |
 | **SETUP-4** | While you try your voice, nothing reaches an AI, and nothing you say is acted on outside the setup window. Closing setup, leaving this step or pressing Stop cancels the trial even while Whisper starts or transcribes a clip. |
 | **SETUP-5** | Practice uses the real bar and the real questions. The bar announces the instructions. Tab reaches the practice panel and Shift+Tab from the command field reaches **Skip** directly. No request is required to continue. The panel and its buttons stay on the screen at every display scale and text size, also when that changes while it’s open. On a narrow screen the panel first gives up the space on its sides. Then everything in it gets smaller. |
-| **SETUP-6** | Someone who updates keeps their AI, keys and settings. They can open setup again under **Settings → More → Set up again**. |
+| **SETUP-6** | Someone who updates keeps their AI, keys and settings. They can open setup again under **Settings → More → Set up again**. Signing in to ChatGPT again, or entering a new key for the same service or server, keeps the model they chose. If their ChatGPT plan no longer has it, Opensky picks another one and names it. Turning **Live conversation** on or off keeps the model they chose for each. |
 
 ### Screens
 
@@ -454,7 +454,7 @@ When Small starts in English and gives another language more than half the proba
 
 | Rule | What must stay true |
 | --- | --- |
-| **VOICE-1** | **Settings → Voice** always says who hears you. If it isn’t only your computer, Opensky names the company. |
+| **VOICE-1** | **Settings → Voice** always says who hears you. If it isn’t only your computer, Opensky names the company. If nobody can, because the ChatGPT model you chose doesn’t take sound, it says that and names a model that does. |
 | **VOICE-2** | If speech is turned into text here and that fails, voice stops. Your sound is never sent to an AI instead. An expired local transcript or model reply can’t start an action, even if it arrives after the deadline. |
 | **VOICE-3** | Opening the bar starts listening. Hiding it, opening Settings or opening setup stops listening and sharing the screen. You can turn the first part off. |
 | **VOICE-4** | When an AI hears you directly, opening the bar doesn’t start listening, unless you turned that on yourself. |
@@ -481,9 +481,10 @@ When Small starts in English and gives another language more than half the proba
 <tr>
 <td align="center" width="33%"><img src="design/screens/settings-voice.jpg" width="280" alt="Voice"><br>Voice<br><code>settings-voice</code></td>
 <td align="center" width="33%"><img src="design/screens/settings-voice-chatgpt.jpg" width="280" alt="Voice heard by ChatGPT"><br>Voice heard by ChatGPT<br><code>settings-voice-chatgpt</code></td>
-<td align="center" width="33%"><img src="design/screens/settings-voice-google.jpg" width="280" alt="Voice with a live conversation"><br>Voice with a live conversation<br><code>settings-voice-google</code></td>
+<td align="center" width="33%"><img src="design/screens/settings-voice-deaf.jpg" width="280" alt="Voice with a ChatGPT model that can’t hear"><br>Voice with a ChatGPT model that can’t hear<br><code>settings-voice-deaf</code></td>
 </tr>
 <tr>
+<td align="center" width="33%"><img src="design/screens/settings-voice-google.jpg" width="280" alt="Voice with a live conversation"><br>Voice with a live conversation<br><code>settings-voice-google</code></td>
 <td align="center" width="33%"><img src="design/screens/settings-language.jpg" width="280" alt="Language"><br>Language<br><code>settings-language</code></td>
 <td align="center" width="33%"><img src="design/screens/off-mic-later.jpg" width="280" alt="Microphone turned off later"><br>Microphone turned off later<br><code>off-mic-later</code></td>
 </tr>
@@ -655,7 +656,7 @@ On a Mac, the part of Opensky that checks where keys go starts when the bar open
 
 **If the page stays still**, Opensky suggests checking the end of the list or moving the pointer over it. For a field, check the text before typing again. A scroll also counts in a small list, such as a menu with many items, while the page around it stays still. The mouse pointer in the picture doesn’t count as something that stayed. If the scroll went further than the list is high, Opensky can’t tell. It also can’t tell if comparing takes longer than about a quarter of a second, because Stop has to wait meanwhile. On a web page, pictures and ads can load or change during the scroll. It counts if the rest clearly moved together, including something around the pointer. A page that scrolls beside a video doesn’t count as a scroll of the video. After a scroll of a whole page, there’s nothing left to compare. If much changed around the pointer, the AI can look at the new picture and go on, and its answer stays. Opensky pauses if that happens more than six times in a row, or as soon as the AI scrolls the same way again where nothing changed. A single typed character is enough to count as text, also in a large box. A blinking cursor isn’t, and neither is a line or ring that appears around the box. If an editor names only the spot at its cursor, Opensky looks for the text in its whole window. A moving picture is evidence of movement, not proof that a task succeeded. A direct local scroll reports “Scroll sent” without capturing your screen.
 
-**After its own clicks, keys and opening an app**, it gives the screen up to about a second, or two for an app, to finish drawing. On Windows, pictures of the screen arrive about a tenth of a second late, so it waits a little longer there before it decides that nothing happened. For the same reason, it waits a moment after it hides its own bar, or it would take the bar for a change on the screen. If more steps follow an app that hasn’t shown its window yet, it waits up to about five seconds for it, and skips those steps if it doesn’t come. What it sees then is what the next step is compared with.
+**After its own clicks, keys and opening an app**, it gives the screen up to about a second, or two for an app, to finish drawing. On Windows, pictures of the screen arrive about a tenth of a second late, so it waits a little longer there before it decides that nothing happened. For the same reason, it waits a moment after it hides its own bar, or it would take the bar for a change on the screen. macOS can even keep the bar in its pictures until something else is drawn, so on a Mac Opensky shows an empty, see-through window for a moment. A busy computer can need longer than that. So if the place where the bar was looks different, Opensky looks up to three more times, a tenth of a second apart, before it holds the step back. Everything else is checked again each time. If more steps follow an app that hasn’t shown its window yet, it waits up to about five seconds for it, and skips those steps if it doesn’t come. What it sees then is what the next step is compared with.
 
 ### Rules
 
@@ -711,7 +712,7 @@ This is how Opensky earns trust. It doesn’t ask about every click, because peo
 | **Run a command** | Yes | No, use a click or the keys |
 | **Click something it can’t read** | Yes, unless the AI says it’s harmless | Yes, unless it pays, deletes or runs something |
 
-**How it decides.** Opensky looks at the name of the button, in 16 languages, at the app in front and at the key. It knows what buttons such as “Delete”, “Don’t Save”, “Send”, “Replace”, “Install” and “Place your order” are called in all of them, with the words that macOS, Windows and large shops use. Return runs a command in a terminal and sends a message in a chat, for example. The AI also has to say what each step causes. If Opensky can’t tell, it asks. Answering a cookie notice isn’t accepting terms, so it doesn’t ask about that. A headline or a search result that mentions deleting or paying isn’t a button, and an order history doesn’t order anything. If the AI calls opening them harmless, there’s no question.
+**How it decides.** Opensky looks at the name of the button, in 16 languages, at the app in front and at the key. It knows what buttons such as “Delete”, “Don’t Save”, “Send”, “Replace”, “Install” and “Place your order” are called in all of them, with the words that macOS, Windows and large shops use. Return runs a command in a terminal and sends a message in a chat, for example. An editor with a terminal, such as VS Code, Rider or Android Studio, counts as one, because Opensky can’t tell which part of it has the keys. The AI also has to say what each step causes. If Opensky can’t tell, it asks. Answering a cookie notice isn’t accepting terms, so it doesn’t ask about that. A headline or a search result that mentions deleting or paying isn’t a button, and an order history doesn’t order anything. If the AI calls opening them harmless, there’s no question.
 
 **You can change it** under **Settings → Ask before**:
 
@@ -1043,10 +1044,11 @@ Things go wrong: the internet drops, a key expires, a plan runs out. Opensky say
 | What happened | What Opensky offers |
 | --- | --- |
 | The microphone is off | Turn it on. Typing still works |
-| The selected ChatGPT model can’t hear speech | Open Voice settings to turn on local transcription, or type instead |
+| The selected ChatGPT model can’t hear speech | Open Voice settings to choose another model or turn on local transcription, or type instead |
 | There’s no internet | Try again. Built-in commands still work |
-| The company didn’t accept your key | Paste a new one |
-| You reached your plan’s limit | Use another AI |
+| The company or your own server didn’t accept your key | Paste a new one. For your server, that’s next to its address |
+| You reached your plan’s limit or a budget you set for your key, also if the service only says so in the middle of a reply | Use another AI |
+| Vercel wants a payment card before it answers | Add one there, then try again |
 | ChatGPT signed you out | Sign in |
 | Your Codex is too old for the ChatGPT model | Let Opensky add its own copy |
 | The AI’s service fails or never answers, or ChatGPT’s connector stops during a request | Try again, or use another AI. It isn’t shown as a problem with your internet, key or sign-in |
@@ -1069,7 +1071,7 @@ Things go wrong: the internet drops, a key expires, a plan runs out. Opensky say
 | **FIX-1** | Never a dead end. Every problem offers a next step. If Ollama’s model can’t see pictures, Opensky asks you to choose one that can. If Ollama or Studio takes more than two minutes, it suggests a smaller model or a shorter request. |
 | **FIX-2** | No error codes. Name the company or the thing, then the way out. If the local model can’t start, the steps help you with that model. A failed download has its own recovery steps. If a reply contains an error instead of an answer, Opensky keeps the service’s raw reply private. If the AI sends steps that Opensky can’t run, people don’t get the technical reason either. |
 | **FIX-3** | Messages and logs never contain a key. |
-| **FIX-4** | Opensky offers another AI. It never switches for you. When Google explicitly declines Gemini because of your location, both setup and live voice explain why. You can choose another AI. |
+| **FIX-4** | Opensky offers another AI. It never switches for you. When Google explicitly declines Gemini because of your location, setup, live voice and every other request explain why. You can choose another AI. |
 
 ### Screens
 

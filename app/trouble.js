@@ -171,7 +171,12 @@ function trouble(message, { connection, platform, tr, original = message }) {
       title: "{service} didn’t accept your key",
       text: "It may have been deleted or replaced. Paste a new one to carry on.",
       left: dismiss("Not now"),
-      right: { label: "Paste a new key", act: "setup:key" },
+      // Their own server's key goes with its address. The other page only knows
+      // the services, and could send it to one of them.
+      right: {
+        label: "Paste a new key",
+        act: own ? "setup:server" : "setup:key",
+      },
     },
     offline: {
       title: "Can’t reach {service}",
@@ -246,7 +251,8 @@ function trouble(message, { connection, platform, tr, original = message }) {
       text: message,
       left: dismiss("OK"),
       right:
-        connection === "gemini" && original === unavailableHere
+        ["gemini", "google"].includes(connection) &&
+        original === unavailableHere
           ? another
           : retry,
     },

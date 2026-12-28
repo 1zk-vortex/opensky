@@ -100,6 +100,8 @@ const korean = {
   "{done} of {total} GB": "{done} / {total}GB",
   Added: "추가됨",
   "ChatGPT is ready": "ChatGPT가 준비되었습니다",
+  "Opensky keeps {model}. You can change it in Settings.":
+    "Opensky가 {model}을(를) 계속 사용합니다. 설정에서 바꿀 수 있습니다.",
   "Opensky picked {model}. You can change it in Settings.":
     "Opensky가 {model}을(를) 선택했습니다. 설정에서 바꿀 수 있습니다.",
   "Enough memory": "메모리 충분",
@@ -574,8 +576,14 @@ const korean = {
   "Turn speech into text on {computer}": "{computer}에서 음성을 텍스트로 변환",
   "The sound is never saved or sent": "소리는 저장하거나 전송하지 않습니다",
   "Off. ChatGPT hears you directly.": "꺼짐. ChatGPT에서 음성을 직접 듣습니다.",
-  "This ChatGPT model can’t hear you. Open Settings → Voice and turn speech into text on this computer.":
-    "이 ChatGPT 모델은 음성을 들을 수 없습니다. 설정 → 음성을 열고 이 컴퓨터에서 음성을 텍스트로 변환하도록 켜세요.",
+  "Off. This ChatGPT model can’t hear you.":
+    "꺼짐. 이 ChatGPT 모델은 음성을 들을 수 없습니다.",
+  "This ChatGPT model can’t hear you":
+    "이 ChatGPT 모델은 음성을 들을 수 없습니다",
+  "Choose another model": "다른 모델 선택",
+  "{model} can hear you": "{model}에서 음성을 들을 수 있습니다",
+  "This ChatGPT model can’t hear you. Choose another model, or turn speech into text on this computer.":
+    "이 ChatGPT 모델은 음성을 들을 수 없습니다. 다른 모델을 선택하거나, 이 컴퓨터에서 음성을 텍스트로 변환하도록 켜세요.",
   "Speech is turned into text on {computer}. The sound is never saved or sent.":
     "음성은 {computer}에서 텍스트로 변환됩니다. 소리는 저장하거나 전송하지 않습니다.",
   "Search {count} languages": "언어 {count}개 검색",
@@ -946,6 +954,8 @@ const korean = {
 
   "Gemini isn’t available in your location. Choose another AI.":
     "현재 지역에서는 Gemini를 사용할 수 없습니다. 다른 AI를 선택하세요.",
+  "Vercel needs a payment card on your account before it answers. Add one there, then try again.":
+    "Vercel은 계정에 결제 카드가 등록되어 있어야 답변합니다. Vercel에서 카드를 추가한 다음 다시 시도하세요.",
   "The Gemini Live connection was refused. Check your network or proxy settings.":
     "Gemini Live 연결이 거부되었습니다. 네트워크 또는 프록시 설정을 확인하세요.",
   "Could not reach Gemini Live. Check your network or proxy settings.":
@@ -1166,6 +1176,8 @@ const simplifiedChinese = {
   "{done} of {total} GB": "{done} / {total} GB",
   Added: "已添加",
   "ChatGPT is ready": "ChatGPT 已就绪",
+  "Opensky keeps {model}. You can change it in Settings.":
+    "Opensky 继续使用 {model}。你可以在设置中更改。",
   "Opensky picked {model}. You can change it in Settings.":
     "Opensky 选择了 {model}。你可以在设置中更改。",
   "Enough memory": "内存充足",
@@ -1607,8 +1619,13 @@ const simplifiedChinese = {
   "Turn speech into text on {computer}": "在{computer}上把语音转成文字",
   "The sound is never saved or sent": "声音绝不会被保存或发送",
   "Off. ChatGPT hears you directly.": "已关闭。ChatGPT 会直接听到你的声音。",
-  "This ChatGPT model can’t hear you. Open Settings → Voice and turn speech into text on this computer.":
-    "这个 ChatGPT 模型听不到声音。请打开“设置 → 语音”，选择在这台电脑上把语音转成文字。",
+  "Off. This ChatGPT model can’t hear you.":
+    "已关闭。这个 ChatGPT 模型听不到声音。",
+  "This ChatGPT model can’t hear you": "这个 ChatGPT 模型听不到声音",
+  "Choose another model": "选择其他模型",
+  "{model} can hear you": "{model} 可以听到你的声音",
+  "This ChatGPT model can’t hear you. Choose another model, or turn speech into text on this computer.":
+    "这个 ChatGPT 模型听不到声音。请选择其他模型，或在这台电脑上把语音转成文字。",
   "Speech is turned into text on {computer}. The sound is never saved or sent.":
     "语音在{computer}上转成文字。声音绝不会被保存或发送。",
   "Search {count} languages": "搜索 {count} 种语言",
@@ -1926,6 +1943,8 @@ const simplifiedChinese = {
 
   "Gemini isn’t available in your location. Choose another AI.":
     "你所在的地区无法使用 Gemini。请选择其他 AI。",
+  "Vercel needs a payment card on your account before it answers. Add one there, then try again.":
+    "Vercel 要求账户先绑定支付卡，才会回答。请在 Vercel 添加，然后重试。",
   "The Gemini Live connection was refused. Check your network or proxy settings.":
     "连接 Gemini Live 的请求被拒绝。请检查网络或代理设置。",
   "Could not reach Gemini Live. Check your network or proxy settings.":
@@ -2209,6 +2228,8 @@ const traditionalChinese = {
   "{done} of {total} GB": "{done} / {total} GB",
   Added: "已加入",
   "ChatGPT is ready": "ChatGPT 已就緒",
+  "Opensky keeps {model}. You can change it in Settings.":
+    "Opensky 繼續使用 {model}。你可以在設定中更改。",
   "Opensky picked {model}. You can change it in Settings.":
     "Opensky 選擇了 {model}。你可以在設定中更改。",
   "Enough memory": "記憶體充足",
@@ -2650,8 +2671,13 @@ const traditionalChinese = {
   "Turn speech into text on {computer}": "在{computer}上把語音轉成文字",
   "The sound is never saved or sent": "聲音絕不會被儲存或傳送",
   "Off. ChatGPT hears you directly.": "已關閉。ChatGPT 會直接聽到你的聲音。",
-  "This ChatGPT model can’t hear you. Open Settings → Voice and turn speech into text on this computer.":
-    "這個 ChatGPT 模型聽不到聲音。請開啟「設定 → 語音」，選擇在這台電腦上把語音轉成文字。",
+  "Off. This ChatGPT model can’t hear you.":
+    "已關閉。這個 ChatGPT 模型聽不到聲音。",
+  "This ChatGPT model can’t hear you": "這個 ChatGPT 模型聽不到聲音",
+  "Choose another model": "選擇其他模型",
+  "{model} can hear you": "{model} 可以聽到你的聲音",
+  "This ChatGPT model can’t hear you. Choose another model, or turn speech into text on this computer.":
+    "這個 ChatGPT 模型聽不到聲音。請選擇其他模型，或在這台電腦上把語音轉成文字。",
   "Speech is turned into text on {computer}. The sound is never saved or sent.":
     "語音在{computer}上轉成文字。聲音絕不會被儲存或傳送。",
   "Search {count} languages": "搜尋 {count} 種語言",
@@ -2970,6 +2996,8 @@ const traditionalChinese = {
 
   "Gemini isn’t available in your location. Choose another AI.":
     "你所在的地區無法使用 Gemini。請選擇其他 AI。",
+  "Vercel needs a payment card on your account before it answers. Add one there, then try again.":
+    "Vercel 要求帳號先綁定付款卡，才會回答。請在 Vercel 新增，然後再試一次。",
   "The Gemini Live connection was refused. Check your network or proxy settings.":
     "連線至 Gemini Live 的要求遭拒。請檢查網路或 Proxy 設定。",
   "Could not reach Gemini Live. Check your network or proxy settings.":
