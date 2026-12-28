@@ -120,7 +120,18 @@ const needsNewer =
 const refusedModel =
   /model_not_found|not supported when using Codex|newer version of Codex/i;
 
+const signInNeeded = "Sign in with ChatGPT in Opensky Settings.";
+// ChatGPT no longer takes the sign-in, or Codex couldn't renew it.
+function signInLost(error) {
+  const info = error?.codexErrorInfo ?? {};
+  return (
+    info === "unauthorized" || Object.values(info)[0]?.httpStatusCode === 401
+  );
+}
+
 class Server {
+  // Codex goes on listing a sign-in that ChatGPT no longer takes.
+  static signInLost = false;
   constructor() {
     const [program, args] = command();
     const env = { ...process.env };
@@ -167,6 +178,8 @@ class Server {
           });
           return;
         }
+        if (msg.method === "account/login/completed" && msg.params?.success)
+          Server.signInLost = false;
         // readline can deliver several lines before an await resumes. Let
         // the preceding turn/start response bind its ID before dispatching
         // the next line. receive still checks the live turn and thread.
@@ -213,12 +226,16 @@ class Server {
     this.outdated = tooOld(about?.userAgent);
     this.send({ method: "initialized", params: {} });
   }
-  async account() {
+  // Someone who is signing in needs a new sign-in if the old one was lost. A
+  // request may still try it: they can have signed in with their own Codex.
+  async account(signingIn) {
     await this.open();
     const res = await this.request("account/read", {
       refreshToken: false,
     });
-    return res?.account?.type === "chatgpt";
+    return (
+      res?.account?.type === "chatgpt" && !(signingIn && Server.signInLost)
+    );
   }
   close(message) {
     if (this.closed) return;
@@ -327,8 +344,7 @@ class Subscription {
     this.ready.catch((e) => this.fail(e.message));
   }
   async start() {
-    if (!(await this.server.account()))
-      throw Error("Sign in with ChatGPT in Opensky Settings.");
+    if (!(await this.server.account())) throw Error(signInNeeded);
     const cwd = tmpdir();
     const [{ data }, mcp_servers] = await Promise.all([
       this.server.request("model/list"),
@@ -617,6 +633,10 @@ class Subscription {
         throw Error("ChatGPT ended the turn during an action.");
       this.current = null;
       if (p.turn?.status !== "completed") {
+        if (signInLost(p.turn?.error)) {
+          Server.signInLost = true;
+          throw Error(signInNeeded);
+        }
         const reason = p.turn?.error?.message || "ChatGPT request interrupted.";
         throw Error(
           this.server.outdated && refusedModel.test(reason)
@@ -624,6 +644,7 @@ class Subscription {
             : reason,
         );
       }
+      Server.signInLost = false;
       if (active.replanned?.round === active.rounds && !active.reply.trim())
         throw active.replanned.error;
       this.done(active.reply || "Done");
