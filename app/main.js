@@ -215,7 +215,7 @@ async function account(login) {
   try {
     const list = async () =>
       heardBy(codexModels((await client.request("model/list")).data));
-    if (await client.account()) return await list();
+    if (await client.account(login)) return await list();
     if (!login) return [];
     const { authUrl, loginId } = await client.request("account/login/start", {
       type: "chatgpt",
