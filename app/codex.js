@@ -120,7 +120,29 @@ const needsNewer =
 const refusedModel =
   /model_not_found|not supported when using Codex|newer version of Codex/i;
 
+const signInNeeded = "Sign in with ChatGPT in Opensky Settings.";
+// ChatGPT no longer takes the sign-in, or Codex couldn't renew it. Codex says so
+// with a code when a turn fails, and in its data or its text before that.
+function signInLost({ message, codexErrorInfo, data }) {
+  const info = codexErrorInfo ?? {};
+  const { httpStatusCode: status = data?.statusCode } =
+    Object.values(info)[0] ?? {};
+  return (
+    info === "unauthorized" ||
+    data?.action === "relogin" ||
+    status === 401 ||
+    /sign in again|unauthorized \(401\)|\(HTTP 401\)/i.test(message)
+  );
+}
+function failure(error, otherwise) {
+  if (!signInLost(error ?? {})) return Error(error?.message || otherwise);
+  Server.signInLost = true;
+  return Error(signInNeeded);
+}
+
 class Server {
+  // Codex goes on listing a sign-in that ChatGPT no longer takes.
+  static signInLost = false;
   constructor() {
     const [program, args] = command();
     const env = { ...process.env };
@@ -167,6 +189,8 @@ class Server {
           });
           return;
         }
+        if (msg.method === "account/login/completed" && msg.params?.success)
+          Server.signInLost = false;
         // readline can deliver several lines before an await resumes. Let
         // the preceding turn/start response bind its ID before dispatching
         // the next line. receive still checks the live turn and thread.
@@ -193,8 +217,7 @@ class Server {
       this.pending.set(id, (msg) => {
         clearTimeout(timer);
         this.pending.delete(id);
-        if (msg.error)
-          reject(Error(msg.error.message || "Codex request failed."));
+        if (msg.error) reject(failure(msg.error, "Codex request failed."));
         else resolve(msg.result);
       });
       this.send({ id, method, params });
@@ -213,12 +236,18 @@ class Server {
     this.outdated = tooOld(about?.userAgent);
     this.send({ method: "initialized", params: {} });
   }
-  async account() {
+  // Someone who is signing in needs a new sign-in if the old one was lost. A
+  // request may still try it: they can have signed in with their own Codex.
+  async account(signingIn) {
     await this.open();
     const res = await this.request("account/read", {
       refreshToken: false,
+    }).catch((error) => {
+      if (!signingIn || error.message !== signInNeeded) throw error;
     });
-    return res?.account?.type === "chatgpt";
+    return (
+      res?.account?.type === "chatgpt" && !(signingIn && Server.signInLost)
+    );
   }
   close(message) {
     if (this.closed) return;
@@ -327,8 +356,7 @@ class Subscription {
     this.ready.catch((e) => this.fail(e.message));
   }
   async start() {
-    if (!(await this.server.account()))
-      throw Error("Sign in with ChatGPT in Opensky Settings.");
+    if (!(await this.server.account())) throw Error(signInNeeded);
     const cwd = tmpdir();
     const [{ data }, mcp_servers] = await Promise.all([
       this.server.request("model/list"),
@@ -617,13 +645,12 @@ class Subscription {
         throw Error("ChatGPT ended the turn during an action.");
       this.current = null;
       if (p.turn?.status !== "completed") {
-        const reason = p.turn?.error?.message || "ChatGPT request interrupted.";
-        throw Error(
-          this.server.outdated && refusedModel.test(reason)
-            ? needsNewer
-            : reason,
-        );
+        const error = failure(p.turn?.error, "ChatGPT request interrupted.");
+        throw this.server.outdated && refusedModel.test(error.message)
+          ? Error(needsNewer)
+          : error;
       }
+      Server.signInLost = false;
       if (active.replanned?.round === active.rounds && !active.reply.trim())
         throw active.replanned.error;
       this.done(active.reply || "Done");
