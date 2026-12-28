@@ -225,6 +225,76 @@ test("a sign-in that ChatGPT no longer takes can be replaced", async (t) => {
   server.close();
 });
 
+// Codex 0.178.0 can already fail at its first question then. For company and
+// school accounts it always does, because it loads their rules first.
+test("a sign-in that is lost before the first request can be replaced too", async (t) => {
+  const { trouble } = require("../app/trouble");
+  const answer = async (child, id, reply) => {
+    child.stdout.write(JSON.stringify({ id, ...reply }) + "\n");
+    await tick();
+  };
+  for (const error of [
+    {
+      code: -32603,
+      message:
+        "failed to load workspace requirements: cloud config: authentication failed (HTTP 401)",
+    },
+    {
+      code: -32603,
+      message:
+        "Your access token could not be refreshed because your refresh token was revoked. Please log out and sign in again.",
+    },
+    {
+      code: -32603,
+      message: "workspace routing discovery unauthorized (401)",
+    },
+    {
+      code: -32600,
+      message: "failed to load configuration: private",
+      data: { reason: "cloudConfigBundle", action: "relogin" },
+    },
+    {
+      code: -32600,
+      message: "failed to load configuration: private",
+      data: { reason: "cloudConfigBundle", statusCode: 401 },
+    },
+  ]) {
+    const { server, child } = withFakeCodex(t);
+    const refused = assert.rejects(server.account(), ({ message }) => {
+      const page = trouble(message, {
+        connection: "chatgpt",
+        tr: (text) => text,
+      });
+      assert.equal(page.id, "signedOut", error.message);
+      return true;
+    });
+    await answer(child, 1, { result: {} });
+    await answer(child, 2, { error });
+    await refused;
+    // Codex can start a new sign-in although it can't say who is signed in.
+    const signingIn = server.account(true);
+    await answer(child, 3, { result: {} });
+    await answer(child, 4, { error });
+    assert.equal(await signingIn, false);
+    server.close();
+  }
+  // Without an answer from ChatGPT, nobody knows whether the sign-in is lost.
+  for (const message of [
+    "workspace routing discovery failed",
+    "failed to load workspace requirements: cloud config: request failed (HTTP 500)",
+  ]) {
+    const { server, child } = withFakeCodex(t);
+    const unknown = assert.rejects(server.account(true), (error) => {
+      assert.doesNotMatch(error.message, /sign in/i);
+      return true;
+    });
+    await answer(child, 1, { result: {} });
+    await answer(child, 2, { error: { code: -32603, message } });
+    await unknown;
+    server.close();
+  }
+});
+
 test("a ChatGPT connector that stops doesn’t ask anyone to sign in again", async (t) => {
   const { trouble } = require("../app/trouble");
   const shown = (message) =>

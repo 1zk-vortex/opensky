@@ -121,12 +121,23 @@ const refusedModel =
   /model_not_found|not supported when using Codex|newer version of Codex/i;
 
 const signInNeeded = "Sign in with ChatGPT in Opensky Settings.";
-// ChatGPT no longer takes the sign-in, or Codex couldn't renew it.
-function signInLost(error) {
-  const info = error?.codexErrorInfo ?? {};
+// ChatGPT no longer takes the sign-in, or Codex couldn't renew it. Codex says so
+// with a code when a turn fails, and in its data or its text before that.
+function signInLost({ message, codexErrorInfo, data }) {
+  const info = codexErrorInfo ?? {};
+  const { httpStatusCode: status = data?.statusCode } =
+    Object.values(info)[0] ?? {};
   return (
-    info === "unauthorized" || Object.values(info)[0]?.httpStatusCode === 401
+    info === "unauthorized" ||
+    data?.action === "relogin" ||
+    status === 401 ||
+    /sign in again|unauthorized \(401\)|\(HTTP 401\)/i.test(message)
   );
+}
+function failure(error, otherwise) {
+  if (!signInLost(error ?? {})) return Error(error?.message || otherwise);
+  Server.signInLost = true;
+  return Error(signInNeeded);
 }
 
 class Server {
@@ -206,8 +217,7 @@ class Server {
       this.pending.set(id, (msg) => {
         clearTimeout(timer);
         this.pending.delete(id);
-        if (msg.error)
-          reject(Error(msg.error.message || "Codex request failed."));
+        if (msg.error) reject(failure(msg.error, "Codex request failed."));
         else resolve(msg.result);
       });
       this.send({ id, method, params });
@@ -232,6 +242,8 @@ class Server {
     await this.open();
     const res = await this.request("account/read", {
       refreshToken: false,
+    }).catch((error) => {
+      if (!signingIn || error.message !== signInNeeded) throw error;
     });
     return (
       res?.account?.type === "chatgpt" && !(signingIn && Server.signInLost)
@@ -633,16 +645,10 @@ class Subscription {
         throw Error("ChatGPT ended the turn during an action.");
       this.current = null;
       if (p.turn?.status !== "completed") {
-        if (signInLost(p.turn?.error)) {
-          Server.signInLost = true;
-          throw Error(signInNeeded);
-        }
-        const reason = p.turn?.error?.message || "ChatGPT request interrupted.";
-        throw Error(
-          this.server.outdated && refusedModel.test(reason)
-            ? needsNewer
-            : reason,
-        );
+        const error = failure(p.turn?.error, "ChatGPT request interrupted.");
+        throw this.server.outdated && refusedModel.test(error.message)
+          ? Error(needsNewer)
+          : error;
       }
       Server.signInLost = false;
       if (active.replanned?.round === active.rounds && !active.reply.trim())
