@@ -173,6 +173,8 @@ The order matters. Voice comes before the AI, because hearing it work is the mom
 | Practice | “Turn on dark mode”, “How do I make text bigger?” and “Put my screenshots in a folder”. They teach that Opensky can do things, show you things and ask first |
 | Ready | Lists what’s on, and offers to open at login |
 
+Some servers send the whole file again when you press **Resume**. Opensky then writes from the start without erasing the saved part first. It checks the complete file before using it.
+
 ### Rules
 
 | Rule | What must stay true |
