@@ -30,13 +30,15 @@ const serviceError = (label, status) =>
 // Only its code says which. Its own words can be private.
 const limitCode =
   /^(?:rate_limit_exceeded|slow_down|insufficient_quota|credit_balance_exhausted|[a-z]+_(?:spend|usage)_limit_exceeded)$/;
-function checkFailure(label, error) {
+function failureStatus(error) {
   const code = error?.code;
-  const status = limitCode.test(code)
-    ? 429
-    : code === "server_error"
-      ? 500
-      : Number(code);
+  if (typeof code !== "string" && typeof code !== "number") return;
+  if (limitCode.test(code)) return 429;
+  if (code === "server_error") return 500;
+  return Number(code);
+}
+function checkFailure(label, error) {
+  const status = failureStatus(error);
   if (status === 402 || status === 429 || (status >= 500 && status < 600))
     throw serviceError(label, status);
 }
@@ -359,6 +361,7 @@ async function refusal({ body }, signal) {
 module.exports = {
   events,
   serviceError,
+  failureStatus,
   checkFailure,
   cutOffReply,
   wrongCall,
