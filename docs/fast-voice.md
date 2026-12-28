@@ -91,10 +91,13 @@ Both medians fall in my **200–300 ms** target range for a familiar voice short
 
 ## How well it hears
 
-On a Mac, [this test](../scripts/check-voice.js) streams 16 spoken requests in two macOS voices through the voice pipeline and the packaged speech server, at the speed of a microphone. It adds room noise to the audio and plays noises while a request is under way. Nothing is recorded or sent. Pass the folder with the speech server, such as the one in an installed app.
+See the [English voice benchmark](voice-recognition.md#results-on-apple-silicon) for the current model comparison, exact commands, critical details and human recordings. The earlier streaming tests below include the time it takes to decide you’ve stopped talking.
+
+On a Mac, [this test](../scripts/check-voice.js) streams 16 spoken requests in two macOS voices through the voice pipeline and the packaged speech server, at the speed of a microphone. It adds room noise to the audio and plays noises while a request is under way. Nothing is recorded or sent. Use the helper built for this checkout. Each request now has its own repeatable noise samples. Compare the audio hashes before comparing builds.
 
 ```sh
-npm run test:voice -- /Applications/Opensky.app/Contents/Resources/whisper
+npm run whisper
+npm run test:voice
 ```
 
 | Room | 0.9.9, requests that ended | 0.9.10, requests that ended | 0.9.10, every word right | From the end of speech |
