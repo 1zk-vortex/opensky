@@ -38,9 +38,20 @@ function input(messages) {
   });
 }
 
+// A reply in one piece is what the last event of a stream would hold.
+async function* wholeResponse(response, signal) {
+  // Its text can be private, so only say later that it's invalid.
+  const result = await response.json().catch(() => signal?.throwIfAborted());
+  yield { type: "response." + result?.status, response: result };
+}
+
 async function readResponse(response, signal, onText, label = "the model") {
   let text = "";
-  for await (const event of events(response.body, signal)) {
+  const type = response.headers.get("content-type") ?? "";
+  const parts = /^application\/json\b/i.test(type)
+    ? wholeResponse(response, signal)
+    : events(response.body, signal);
+  for await (const event of parts) {
     if (event?.type === "response.output_text.delta") {
       if (typeof event.delta !== "string") break;
       text += event.delta;
@@ -96,7 +107,7 @@ class OpenAI extends WhisperGateway {
     const { name, description, parameters } = desktopTool(this);
     return {
       model: this.model,
-      stream: true,
+      stream: !this.whole,
       // Ask OpenAI not to keep the screenshots and replies.
       store: false,
       reasoning: { effort: "low" },
@@ -107,6 +118,18 @@ class OpenAI extends WhisperGateway {
         ? undefined
         : [{ type: "function", name, description, parameters, strict: false }],
     };
+  }
+  // OpenAI streams some models only to accounts it has verified, and says so
+  // before it answers. The same request works in one piece.
+  async send(url, init) {
+    const res = await super.send(url, init);
+    if (res.status !== 400 || this.whole) return res;
+    const { param } = await refusal(res, init.signal);
+    if (param !== "stream") return res;
+    init.signal.throwIfAborted();
+    this.whole = true;
+    const body = JSON.stringify({ ...JSON.parse(init.body), stream: false });
+    return super.send(url, { ...init, body });
   }
   read(...args) {
     return readResponse(...args);

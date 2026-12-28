@@ -368,3 +368,134 @@ test("Stop while Google explains a refusal says nothing more", async () => {
   await asked;
   assert.equal(cancelled, 1);
 });
+
+// OpenAI streams some models only to accounts it has verified. The same request
+// works in one piece.
+const unverified = () =>
+  Response.json(
+    {
+      error: {
+        message:
+          "Your organization must be verified to stream this model. private",
+        type: "invalid_request_error",
+        param: "stream",
+        code: "unsupported_value",
+      },
+    },
+    { status: 400 },
+  );
+const whole = (status, ...output) =>
+  Response.json({ id: "resp_1", object: "response", status, output });
+
+test("OpenAI answers in one piece if it may not stream", async () => {
+  const steps = [{ action: "scroll", effect: "none", dy: 600 }];
+  const sent = [];
+  const replies = [
+    unverified(),
+    whole("completed", reasoning, call(steps)),
+    whole("completed", message("Finished")),
+    whole("completed", message("Hello")),
+  ];
+  const { bot, log } = client(async (_, { body }) => {
+    sent.push(JSON.parse(body));
+    return replies.shift();
+  });
+  await bot.ask("Go down");
+  await bot.ask("Say hello");
+  assert.deepEqual(log.errors, []);
+  assert.deepEqual(log.acts, [steps]);
+  assert.deepEqual(log.done, ["Finished", "Hello"]);
+  // It asks the same thing once more, and remembers it from then on.
+  assert.deepEqual(
+    sent.map(({ stream }) => stream),
+    [true, false, false, false],
+  );
+  assert.deepEqual({ ...sent[1], stream: true }, sent[0]);
+  assert.deepEqual(sent[2].input.slice(1, 3), [reasoning, call(steps)]);
+});
+
+test("an answer in one piece only acts if it's complete", async () => {
+  const act = call([{ action: "scroll", effect: "none", dy: 600 }]);
+  const json = (value) => () => Response.json(value);
+  const invalid = "The model sent an invalid response.";
+  for (const [reply, message] of [
+    [() => whole("failed", act), "The model stream failed."],
+    [() => whole("in_progress", act), invalid],
+    [() => whole("completed", { ...act, status: "incomplete" }), invalid],
+    [json({ output: [act] }), invalid],
+    [json(null), invalid],
+    [json([act]), invalid],
+    [() => new Response("{private"), invalid],
+    [
+      json({ status: "failed", error: { code: "rate_limit_exceeded" } }),
+      "OpenAI rate limit reached. Try again shortly.",
+    ],
+    [unverified, "OpenAI returned 400. Check model availability."],
+  ]) {
+    let requests = 0;
+    const { bot, log } = client(
+      async () => (requests++ ? reply() : unverified()),
+      { act: assert.fail },
+    );
+    await bot.ask("Go down");
+    assert.deepEqual([requests, log.errors, log.done], [2, [message], []]);
+  }
+});
+
+test("OpenAI is asked again only if streaming was the reason", async () => {
+  for (const error of [
+    { message: "Unsupported value", param: "model" },
+    { message: "stream", param: null },
+    "stream",
+  ]) {
+    let requests = 0;
+    const { bot, log } = client(async () => {
+      requests++;
+      return Response.json({ error }, { status: 400 });
+    });
+    await bot.ask("Go down");
+    assert.equal(requests, 1);
+    assert.deepEqual(log.errors, [
+      "OpenAI returned 400. Check model availability.",
+    ]);
+  }
+  // Stop also counts while OpenAI explains the refusal.
+  let requests = 0;
+  const body = new ReadableStream({ cancel() {} });
+  const { bot, log } = client(async () => {
+    requests++;
+    return new Response(body, { status: 400 });
+  });
+  const asked = bot.ask("Go down");
+  while (!body.locked) await new Promise((resolve) => setImmediate(resolve));
+  bot.interrupt();
+  await asked;
+  assert.deepEqual([requests, log.errors, log.done], [1, [], []]);
+});
+
+test("an answer in one piece that never ends is a timeout", async (t) => {
+  const deadline = new AbortController();
+  t.mock.method(AbortSignal, "timeout", () => deadline.signal);
+  let requests = 0,
+    body;
+  const { bot, log } = client(
+    async (_, { signal }) => {
+      if (!requests++) return unverified();
+      // Like the real fetch, the signal also ends the body.
+      body = new ReadableStream({
+        start: (it) =>
+          signal.addEventListener("abort", () => it.error(signal.reason)),
+      });
+      return new Response(body, {
+        headers: { "Content-Type": "application/json" },
+      });
+    },
+    { act: assert.fail },
+  );
+  const asked = bot.ask("Go down");
+  while (!body?.locked) await new Promise((resolve) => setImmediate(resolve));
+  deadline.abort(new DOMException("deadline", "TimeoutError"));
+  await asked;
+  assert.deepEqual([requests, log.done], [2, []]);
+  assert.deepEqual(log.errors, ["OpenAI timed out. Try again."]);
+});
