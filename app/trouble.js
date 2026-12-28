@@ -251,7 +251,8 @@ function trouble(message, { connection, platform, tr, original = message }) {
       text: message,
       left: dismiss("OK"),
       right:
-        connection === "gemini" && original === unavailableHere
+        ["gemini", "google"].includes(connection) &&
+        original === unavailableHere
           ? another
           : retry,
     },
