@@ -243,6 +243,12 @@ function windows() {
     const name = Buffer.alloc(128);
     return name.toString("utf16le", 0, classOf(window, name, 64) * 2);
   };
+  // The taskbar can have the keyboard while it moves between apps. Hidden
+  // icons open in a separate window that belongs to the taskbar too.
+  const taskbar = (name) =>
+    /^(?:Shell_(?:Secondary)?TrayWnd|NotifyIconOverflowWindow|TopLevelWindowForOverflowXamlIsland)$/.test(
+      name,
+    );
   const rectangle = (buffer, at = 0) => {
     const [left, top, right, bottom] = [0, 4, 8, 12].map((n) =>
       buffer.readInt32LE(at + n),
@@ -300,12 +306,7 @@ function windows() {
   return {
     active,
     focus,
-    // The taskbar has the keyboard for a moment while it moves between apps.
-    // The icons that don't fit on it open in a window of their own.
-    passing: (window) =>
-      /^(?:Shell_(?:Secondary)?TrayWnd|NotifyIconOverflowWindow|TopLevelWindowForOverflowXamlIsland)$/.test(
-        className(window),
-      ),
+    passing: (window) => taskbar(className(window)),
     standing,
     cloaked,
     // The app window people see on top, which is the one they used last. Null
@@ -316,10 +317,10 @@ function windows() {
         if (!standing(window)) continue;
         // Topmost, tool window, or one that never takes the keyboard.
         if (long(window, -20) & (8 | 0x80 | 0x08000000)) continue;
+        const name = className(window);
         if (
-          /^(?:Progman|WorkerW|Windows\.UI\.Core\.CoreWindow)$/.test(
-            className(window),
-          )
+          taskbar(name) ||
+          /^(?:Progman|WorkerW|Windows\.UI\.Core\.CoreWindow)$/.test(name)
         )
           continue;
         const pid = Buffer.alloc(4);
