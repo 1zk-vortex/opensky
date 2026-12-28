@@ -371,6 +371,12 @@ test("a limit or failure in the middle of a reply says what it is", async () => 
       readMessage(response(pending + "event: error\n" + data + "\n" + finish)),
       (error) => !/private/.test(error.message),
     );
+  // Some close the connection without the empty line that ends an event.
+  for (const data of ["", "data: {", 'data: {"message":"private"}\n'])
+    await assert.rejects(
+      readMessage(response(pending + "event: error\n" + data)),
+      { message: failed },
+    );
 });
 
 test("a limit in a reply that arrives in one piece says what it is", async () => {

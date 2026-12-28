@@ -139,6 +139,7 @@ async function* events(body, signal) {
       partial += text.slice(start);
       if (partial.length + data.length > maxEvent) throw Error(tooLarge);
     }
+    if (failed) yield { type: "error" };
   } finally {
     signal?.removeEventListener("abort", cancel);
     // Do not wait for accounting frames, [DONE], or a remote disconnect.
