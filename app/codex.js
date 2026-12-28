@@ -26,6 +26,7 @@ const {
 } = require("./commands");
 const { View, desktopTool } = require("./zoom");
 const { complete } = require("./complete");
+const { serviceError } = require("./chat-stream");
 const { ready, transcribe } = require("./local-services");
 const { quickInstructions: instructions } = require("./realtime");
 const { Speech, noTranscript } = require("./speech");
@@ -121,12 +122,37 @@ const refusedModel =
   /model_not_found|not supported when using Codex|newer version of Codex/i;
 
 const signInNeeded = "Sign in with ChatGPT in Opensky Settings.";
+// Why a turn failed, as Codex's own code and the status of ChatGPT's answer.
+function reasonFor(error) {
+  const info = error?.codexErrorInfo ?? {};
+  if (typeof info === "string") return { code: info };
+  const [[code, detail] = []] = Object.entries(info);
+  return { code, status: detail?.httpStatusCode };
+}
 // ChatGPT no longer takes the sign-in, or Codex couldn't renew it.
 function signInLost(error) {
-  const info = error?.codexErrorInfo ?? {};
-  return (
-    info === "unauthorized" || Object.values(info)[0]?.httpStatusCode === 401
-  );
+  const { code, status } = reasonFor(error);
+  return code === "unauthorized" || status === 401;
+}
+// Codex's words for these can hold addresses and request numbers.
+function failure(error) {
+  const message = error?.message || "ChatGPT request interrupted.";
+  const { code, status } = reasonFor(error);
+  if (code === "rateLimitExceeded" || status === 429)
+    return serviceError("ChatGPT", 429);
+  // The plan's own limit comes back. Credits and a spending limit don't.
+  if (/(?:Limit|Budget)Exceeded$/.test(code))
+    return serviceError("ChatGPT", /usage limit/i.test(message) ? 429 : 402);
+  if (/^(?:internalServerError|.+Overloaded|.+Unavailable)$/.test(code))
+    return serviceError("ChatGPT", 503);
+  if (status === 403)
+    return Error(
+      "ChatGPT refused the request. It may not be available in your location or on your account.",
+    );
+  if (status) return serviceError("ChatGPT", status);
+  if (/^(?:http|responseStream)/.test(code))
+    return Error("Opensky lost the connection to ChatGPT.");
+  return Error(message);
 }
 
 class Server {
@@ -637,12 +663,9 @@ class Subscription {
           Server.signInLost = true;
           throw Error(signInNeeded);
         }
-        const reason = p.turn?.error?.message || "ChatGPT request interrupted.";
-        throw Error(
-          this.server.outdated && refusedModel.test(reason)
-            ? needsNewer
-            : reason,
-        );
+        throw this.server.outdated && refusedModel.test(p.turn?.error?.message)
+          ? Error(needsNewer)
+          : failure(p.turn?.error);
       }
       Server.signInLost = false;
       if (active.replanned?.round === active.rounds && !active.reply.trim())

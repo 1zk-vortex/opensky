@@ -348,6 +348,10 @@ const korean = {
   "You’ve reached your {service} limit": "{service} 한도에 도달했습니다",
   "It comes back when your plan resets. Quick commands still work.":
     "요금제가 초기화되면 다시 사용할 수 있습니다. 빠른 명령은 계속 작동합니다.",
+  "Upgrade your plan or add credits with ChatGPT, or use another AI. Quick commands still work.":
+    "ChatGPT에서 요금제를 업그레이드하거나 크레딧을 추가하세요. 다른 AI를 사용할 수도 있습니다. 빠른 명령은 계속 작동합니다.",
+  "ChatGPT refused the request. It may not be available in your location or on your account.":
+    "ChatGPT가 요청을 거부했습니다. 현재 지역이나 계정에서 사용할 수 없는 상태일 수 있습니다.",
   "Your server reached its limit": "서버가 한도에 도달했습니다",
   "Check your credit there, or try again soon. Quick commands still work.":
     "서버의 크레딧을 확인하거나 잠시 후 다시 시도하세요. 빠른 명령은 계속 작동합니다.",
@@ -1405,6 +1409,10 @@ const simplifiedChinese = {
   "You’ve reached your {service} limit": "你已达到 {service} 的使用上限",
   "It comes back when your plan resets. Quick commands still work.":
     "套餐重置后即可恢复。快捷指令仍然可用。",
+  "Upgrade your plan or add credits with ChatGPT, or use another AI. Quick commands still work.":
+    "请在 ChatGPT 升级套餐或添加额度，也可以使用其他 AI。快捷指令仍然可用。",
+  "ChatGPT refused the request. It may not be available in your location or on your account.":
+    "ChatGPT 拒绝了请求。你所在的地区或你的账户可能无法使用它。",
   "Your server reached its limit": "你的服务器已达到使用上限",
   "Check your credit there, or try again soon. Quick commands still work.":
     "请检查你在该服务器上的余额，或稍后重试。快捷指令仍然可用。",
@@ -2457,6 +2465,10 @@ const traditionalChinese = {
   "You’ve reached your {service} limit": "你已達到 {service} 的使用上限",
   "It comes back when your plan resets. Quick commands still work.":
     "方案用量重置後即可恢復。快速指令仍然可用。",
+  "Upgrade your plan or add credits with ChatGPT, or use another AI. Quick commands still work.":
+    "請在 ChatGPT 升級方案或新增額度，也可以使用其他 AI。快速指令仍然可用。",
+  "ChatGPT refused the request. It may not be available in your location or on your account.":
+    "ChatGPT 拒絕了要求。你所在的地區或你的帳號可能無法使用它。",
   "Your server reached its limit": "你的伺服器已達到使用上限",
   "Check your credit there, or try again soon. Quick commands still work.":
     "請檢查你在該伺服器上的餘額，或稍後重試。快速指令仍然可用。",

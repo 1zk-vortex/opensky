@@ -51,6 +51,7 @@ function kind(message, connection) {
     if (message.startsWith("This ChatGPT model can’t hear you."))
       return "voiceModel";
     if (message.startsWith("This model needs a newer Codex")) return "outdated";
+    if (message.startsWith("ChatGPT refused the request.")) return "refused";
     if (/Sign in with ChatGPT|Codex CLI|launch Codex/.test(message))
       return "signedOut";
     if (/usage limit|rate limit|quota|limit reached/i.test(message))
@@ -160,7 +161,9 @@ function trouble(message, { connection, platform, tr, original = message }) {
         : "You’ve reached your {service} limit",
       text:
         connection === "chatgpt"
-          ? "It comes back when your plan resets. Quick commands still work."
+          ? /more credits/.test(original)
+            ? "Upgrade your plan or add credits with ChatGPT, or use another AI. Quick commands still work."
+            : "It comes back when your plan resets. Quick commands still work."
           : own
             ? "Check your credit there, or try again soon. Quick commands still work."
             : "Check your credit with {service}, or try again soon. Quick commands still work.",
@@ -207,6 +210,12 @@ function trouble(message, { connection, platform, tr, original = message }) {
     failed: {
       title: "That didn’t work",
       text: "{service} isn’t answering. Try again soon.",
+      left: another,
+      right: retry,
+    },
+    refused: {
+      title: "That didn’t work",
+      text: original,
       left: another,
       right: retry,
     },
