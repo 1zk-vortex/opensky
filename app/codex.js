@@ -672,6 +672,17 @@ class Subscription {
       active.lastFrame = hash;
       this.status("Checking…");
     }
+    // The connection broke. Codex tries again for a while and asks for the whole
+    // answer, so the words that arrived would show twice.
+    if (method === "error" && p.willRetry) {
+      active.reply = "";
+      active.lost = true;
+      this.status("Connecting to ChatGPT…");
+    }
+    if (method === "item/started" && active.lost) {
+      active.lost = false;
+      this.status("Thinking…");
+    }
     if (method === "item/agentMessage/delta" && typeof p.delta === "string")
       this.status((active.reply += p.delta));
     if (
