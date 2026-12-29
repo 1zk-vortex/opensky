@@ -5,12 +5,12 @@ const os = require("node:os");
 const path = require("node:path");
 const { EventEmitter } = require("node:events");
 const { createRunner } = require("../app/headless/runner");
-const { bindTarget } = require("../app/headless/target");
 const {
   createOpen,
   linuxFolder,
   windowsFolder,
 } = require("../app/headless/open");
+const { bindTarget } = require("../app/headless/target");
 const { folders } = require("../app/commands");
 const { windowsApps } = require("../app/windows-apps");
 
@@ -515,20 +515,25 @@ test("Linux sends no key if focus moves during the last pointer read", async () 
 });
 
 test("Stop during the Linux focus recheck prevents the key", async () => {
-  const d = desk();
-  const control = new AbortController();
-  let checks = 0;
-  d.driver.keyboardTarget = async () => {
-    if (++checks === 3) control.abort();
-    return "editor";
-  };
-  await assert.rejects(
-    runner(d).act([{ action: "press", text: "enter" }], {
-      signal: control.signal,
-    }),
-    /Cancelled/,
-  );
-  assert.deepEqual(d.log, []);
+  for (const builtin of [true, false]) {
+    const d = desk();
+    const control = new AbortController();
+    const { signal } = control;
+    let checks = 0;
+    d.driver.keyboardTarget = d.screen.focus = async () => {
+      if (++checks === 3) control.abort();
+      return "editor";
+    };
+    const steps = [{ action: "press", text: "enter" }];
+    const options = builtin
+      ? {}
+      : await bindTarget(steps, d.screen, { signal });
+    await assert.rejects(
+      runner(d).act(steps, { ...options, signal }),
+      /Cancelled/,
+    );
+    assert.deepEqual(d.log, []);
+  }
 });
 
 test("Linux keys stop as soon as another window has the keyboard", async () => {
