@@ -1695,8 +1695,8 @@ async function barReleased(version, token) {
     return false;
   }
 }
-// If no other window is open, Hyprland has nobody to give the keyboard to, and
-// the bar only lets go by hiding. Resolves to whether another window got it.
+// On an empty workspace, Hyprland has nobody to give the keyboard to, and the
+// bar only lets go by hiding. Resolves to whether another window got it.
 async function leaveBar(signal) {
   if ((await driver.release(signal)) !== false) return true;
   if (!bar.isDestroyed() && bar.isFocused()) {
