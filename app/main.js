@@ -3554,15 +3554,21 @@ function connect() {
       return hide ?? showStop();
     },
     error: (message) => {
-      if (waiting || voice) return stop(message, { listen: true });
+      if (waiting || voice) {
+        // Somebody spoke, and their words got lost. Try again listens for them
+        // and must not repeat the request before. It isn't forgotten sooner,
+        // because the words could have been “Carry on”.
+        if (heard && !working) request = undefined;
+        return stop(message, { listen: true });
+      }
       // Nothing was asked of it. An answer stays, and the next request
       // connects again.
       if (live === client) live = null;
     },
     status: (text) => {
-      // Until the new words arrive, Try again should listen instead of
-      // repeating the last request. Live turns can skip Listening.
-      if (request && (text === "Listening…" || (!busy && hearsDirectly())))
+      // Somebody says something new in a live conversation. There are no words
+      // to keep, and what was typed before must not stand in for them.
+      if (request && hearsDirectly() && (text === "Listening…" || !busy))
         request = undefined;
       if (text === "Listening…") {
         // New speech interrupts the previous task before it can finish and

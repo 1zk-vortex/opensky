@@ -238,7 +238,8 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
   submit.bar = fakeBar;
   submit.lesson = () => webContents.lesson;
   submit.retry = () => next({ sender: webContents }, "retry");
-  submit.listen = () => handles.get("voice")({ sender: webContents }, false);
+  submit.listen = (how = false) =>
+    handles.get("voice")({ sender: webContents }, how);
   submit.next = (act) =>
     new Promise((resolve) => {
       ends.once("end", resolve);
@@ -1462,7 +1463,7 @@ async function localSpeech(t, recognize) {
   };
   await clip();
   assert.deepEqual(events, ["Open a draft"]);
-  return { submit, live, events, clip };
+  return { submit, live: () => live, events, clip };
 }
 
 for (const state of ["completed", "interrupted"]) {
@@ -1473,7 +1474,7 @@ for (const state of ["completed", "interrupted"]) {
       return "Open a draft";
     });
     if (state === "completed")
-      await live.receive({
+      await live().receive({
         method: "turn/completed",
         params: { threadId: "test", turn: { id: "turn", status: "completed" } },
       });
@@ -1490,6 +1491,31 @@ for (const state of ["completed", "interrupted"]) {
   });
 }
 
+test("a paused request is still there when “Carry on” is what they say next", async (t) => {
+  const replies = ["Open a draft", "Carry on"];
+  const { submit, live, events, clip } = await localSpeech(t, () =>
+    replies.shift(),
+  );
+  live().fail("Paused · The target changed. Ask again.");
+  await submit.listen("again");
+  await clip();
+  assert.deepEqual(replies, []);
+  submit.next("carry");
+  await tick();
+  assert.equal(events.length, 2);
+  assert.match(events[1], /^Carry on with this request.*Open a draft$/);
+});
+
+test("a paused request stays if listening fails before anybody spoke", async (t) => {
+  const { submit, live, events } = await localSpeech(t, () => "Open a draft");
+  live().fail("Paused · The target changed. Ask again.");
+  await submit.listen("again");
+  live().fail("Voice stopped. Check your microphone and try again.");
+  submit.next("retry");
+  await tick();
+  assert.deepEqual(events, ["Open a draft", "Open a draft"]);
+});
+
 test("Try again keeps the recognized request after background noise", async (t) => {
   const replies = ["Open a draft", ""];
   const { submit, live, events, clip } = await localSpeech(t, () =>
@@ -1497,8 +1523,8 @@ test("Try again keeps the recognized request after background noise", async (t) 
   );
   await clip();
   assert.deepEqual(replies, []);
-  assert.equal(live.current.id, "turn");
-  live.fail("ChatGPT request interrupted.");
+  assert.equal(live().current.id, "turn");
+  live().fail("ChatGPT request interrupted.");
   assert.equal(submit.last().notice.right.act, "retry");
   await submit.retry();
   assert.deepEqual(events, ["Open a draft", "Open a draft"]);
