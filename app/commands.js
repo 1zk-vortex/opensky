@@ -383,12 +383,11 @@ class InvalidPosition extends InvalidPlan {
   }
 }
 class InvalidStepCount extends InvalidPlan {}
+const effectHint =
+  "Give every step an effect from the list, also a label or a box. Use none if it causes nothing.";
 class InvalidEffect extends InvalidPlan {
   constructor(message) {
-    super(
-      message,
-      "Give every step an effect from the list, also a label or a box. Use none if it causes nothing.",
-    );
+    super(message, effectHint);
   }
 }
 class UnsupportedCommand extends InvalidPlan {}
@@ -493,7 +492,7 @@ function validate(steps) {
     throw new InvalidStepCount(
       `Expected 1–${maxSteps} actions`,
       typeof steps === "string"
-        ? "Give steps as a JSON array of objects, not as text."
+        ? "Give steps as a JSON array of objects, not as text. " + effectHint
         : undefined,
     );
   for (const s of steps) {
