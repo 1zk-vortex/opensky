@@ -561,19 +561,24 @@ test("Back walks through first-run setup to the welcome page", () => {
   }
 });
 
-test("an older key check cannot clear the new key or advance setup", async () => {
+function keyPage() {
   const checks = [];
+  const cancelled = [];
   const prefs = { platform: "win32", onboarded: true };
-  const page = renderSetup(prefs, (name) => {
+  const page = renderSetup(prefs, (name, choice) => {
+    if (name === "setup" && choice === "cancelKey") cancelled.push(choice);
     if (name !== "connect") return new Promise(() => {});
     const pending = Promise.withResolvers();
-    checks.push(pending);
+    checks.push({ ...pending, choice });
     return pending.promise;
   });
   const element = page.h;
   Object.assign(page, require("../app/ai"), {
     safe() {},
-    choices() {},
+    choices(_, options, current, select) {
+      page.changeModel = () =>
+        select(options.find((o) => o.value !== current).value);
+    },
     h(tag, ...args) {
       const node = element(tag, ...args);
       node.replaceChildren = () => {};
@@ -589,6 +594,11 @@ test("an older key check cannot clear the new key or advance setup", async () =>
     assert.equal(page.button.disabled, false);
     return page.button.onclick();
   };
+  return { page, submit, prefs, checks, cancelled };
+}
+
+test("an older key check cannot clear the new key or advance setup", async () => {
+  const { page, submit, checks, prefs } = keyPage();
   const first = submit("sk-proj-synthetic-first");
   const second = submit("sk-proj-synthetic-second");
   checks[0].resolve(null);
@@ -601,6 +611,36 @@ test("an older key check cannot clear the new key or advance setup", async () =>
   assert.deepEqual(page.sent, [["step", "key"], ["close"]]);
   assert.equal(page.field.value, "");
 });
+
+for (const edit of ["replace the key", "clear the key", "change models"])
+  test("a pending check stops counting as soon as you " + edit, async () => {
+    const { page, submit, checks, prefs, cancelled } = keyPage();
+    const first = submit("sk-proj-synthetic-first");
+    const clear = edit === "clear the key";
+    if (edit === "change models") page.changeModel();
+    else {
+      page.field.value = clear ? "" : "sk-proj-synthetic-second";
+      page.field.oninput();
+    }
+    const value = page.field.value;
+    if (clear) checks[0].reject(Error("Refused"));
+    else checks[0].resolve(prefs);
+    await first;
+    assert.deepEqual(page.sent, [["step", "key"]]);
+    assert.equal(page.field.value, value);
+    assert.equal(page.button.disabled, clear);
+    assert.equal(page.button.textContent, "Continue");
+    assert.equal(cancelled.length, 1);
+    assert.equal(checks.length, 1);
+    if (clear) return;
+    const second = page.button.onclick();
+    assert.equal(checks[1].choice.key, value);
+    if (edit === "change models")
+      assert.notEqual(checks[1].choice.model, checks[0].choice.model);
+    checks[1].resolve(prefs);
+    await second;
+    assert.deepEqual(page.sent, [["step", "key"], ["close"]]);
+  });
 
 test("the Linux voice setup link opens the Whisper instructions", async () => {
   const { readFileSync } = require("node:fs");

@@ -1055,12 +1055,18 @@ const onboard = (next) => ({
   onboarded: true,
   reviewMode: next.reviewMode || reviewMode(),
 });
+let keyRevision = 0;
 function remember(step) {
+  keyRevision++;
   const next = setOption(config, "setupStep", step);
   write(["practice", "ready"].includes(step) ? onboard(next) : next);
   presence?.refresh();
 }
 handle("setup", async (action, value) => {
+  if (action === "cancelKey") {
+    keyRevision++;
+    return;
+  }
   if (action === "begin") return setup.begin();
   if (action === "checkWhisper" && linux && !waylandOnly) return whisperReady();
   if (action === "card") return setup.card;
@@ -1181,6 +1187,12 @@ handle("connect", async (choice) => {
     checkLocal ||
     (slots[connection] && connection !== "custom" && (key || !same))
   ) {
+    // A pasted key belongs to one choice on one visit to the page.
+    const keyWindow = setup?.window;
+    const revision = keyRevision;
+    const current = () =>
+      request === connectionRequest &&
+      (!key || (!keyWindow?.isDestroyed() && revision === keyRevision));
     try {
       if (checkModel) {
         const available = await account(false);
@@ -1201,10 +1213,10 @@ handle("connect", async (choice) => {
           throw Error(tr("Can’t see pictures, so it can’t help on screen."));
       } else await checkKey(connection, model, secret);
     } catch (error) {
-      if (request !== connectionRequest) return null;
+      if (!current()) return null;
       throw error.text ? Error(tr(error.text, error.values)) : error;
     }
-    if (request !== connectionRequest) return null;
+    if (!current()) return null;
     // Keep settings and setup progress saved during the check.
     if (config !== original) next = prepare();
   }
