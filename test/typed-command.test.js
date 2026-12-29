@@ -1021,6 +1021,56 @@ test("retrying a numbered command stays local after its badges disappear", async
   ]);
 });
 
+test("on Linux, “show numbers” says why it can't", async (t) => {
+  const { createAdapter } = require("../app/controls/linux");
+  const id = require.resolve("../app/controls/linux");
+  const original = require.cache[id];
+  t.after(() => (require.cache[id] = original));
+  for (const [env, expected] of [
+    [
+      { DISPLAY: ":1", DBUS_SESSION_BUS_ADDRESS: "x" },
+      /^Numbers need .*python3-xlib/,
+    ],
+    [{ WAYLAND_DISPLAY: "wayland-0" }, /^This desktop can’t show numbers yet/],
+  ]) {
+    const exec = (file, args, options, done) => ({
+      stdin: { on() {}, end: () => done(Error("No module named 'Xlib'")) },
+    });
+    const adapter = createAdapter({ platform: "linux", env, exec });
+    require.cache[id] = {
+      loaded: true,
+      exports: { ...original.exports, ...adapter },
+    };
+    const access = {
+      close() {},
+      run: async (method) => (method === "snapshot" ? null : true),
+    };
+    const submit = loadCommand(
+      t,
+      class {
+        constructor() {
+          assert.fail("no client");
+        }
+      },
+      {
+        x11: true,
+        active: () => "editor",
+        clicks: () => 0,
+        strokes: () => 0,
+        typing: () => false,
+        pressing: () => false,
+      },
+      () => ({ x: 0, y: 0 }),
+      { access, platform: "linux" },
+    );
+    await submit({}, "show numbers");
+    // It's longer than the bar, so it goes below.
+    assert.equal(submit.last().kind, "reply");
+    assert.match(submit.last().text, expected);
+    submit.stop();
+  }
+});
+
 test("computer commands stay local, and diagnostic IPC rejects an unrelated frame", async (t) => {
   const submit = loadCommand(
     t,

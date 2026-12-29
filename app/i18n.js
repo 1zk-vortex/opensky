@@ -884,6 +884,14 @@ const korean = {
     "일치하는 번호가 없습니다. “show numbers”를 사용하세요.",
   "No supported controls found in the active window.":
     "활성 창에서 지원되는 컨트롤을 찾지 못했습니다.",
+  "Numbers need at-spi2-core, python3-dbus and python3-xlib. Install them, then try again.":
+    "번호를 표시하려면 at-spi2-core, python3-dbus, python3-xlib가 필요합니다. 설치한 다음 다시 시도하세요.",
+  "This desktop can’t show numbers yet. Say what to click instead.":
+    "이 데스크톱에서는 아직 번호를 표시할 수 없습니다. 대신 클릭할 항목을 말하세요.",
+  "Button names": "버튼 이름",
+  "Opensky can number buttons.": "버튼에 번호를 붙일 수 있습니다.",
+  "Install at-spi2-core, python3-dbus and python3-xlib.":
+    "at-spi2-core, python3-dbus, python3-xlib를 설치하세요.",
   "Stop live sharing before showing numbers.":
     "번호를 표시하려면 먼저 실시간 공유를 중지하세요.",
 
@@ -1890,6 +1898,14 @@ const simplifiedChinese = {
     "找不到匹配的编号。请尝试“show numbers”。",
   "No supported controls found in the active window.":
     "当前窗口中没有找到支持的控件。",
+  "Numbers need at-spi2-core, python3-dbus and python3-xlib. Install them, then try again.":
+    "显示编号需要 at-spi2-core、python3-dbus 和 python3-xlib。请安装后重试。",
+  "This desktop can’t show numbers yet. Say what to click instead.":
+    "此桌面还不能显示编号。请直接说出要点击的内容。",
+  "Button names": "按钮名称",
+  "Opensky can number buttons.": "Opensky 可以为按钮编号。",
+  "Install at-spi2-core, python3-dbus and python3-xlib.":
+    "请安装 at-spi2-core、python3-dbus 和 python3-xlib。",
   "Stop live sharing before showing numbers.": "请先停止实时共享，再显示编号。",
 
   Language: "语言",
@@ -2953,6 +2969,14 @@ const traditionalChinese = {
     "找不到相符的編號。請試試「show numbers」。",
   "No supported controls found in the active window.":
     "目前的視窗中找不到支援的控制項。",
+  "Numbers need at-spi2-core, python3-dbus and python3-xlib. Install them, then try again.":
+    "顯示編號需要 at-spi2-core、python3-dbus 和 python3-xlib。請安裝後重試。",
+  "This desktop can’t show numbers yet. Say what to click instead.":
+    "此桌面還不能顯示編號。請直接說出要點擊的內容。",
+  "Button names": "按鈕名稱",
+  "Opensky can number buttons.": "Opensky 可以為按鈕編號。",
+  "Install at-spi2-core, python3-dbus and python3-xlib.":
+    "請安裝 at-spi2-core、python3-dbus 和 python3-xlib。",
   "Stop live sharing before showing numbers.": "請先停止即時分享，再顯示編號。",
 
   Language: "語言",

@@ -31,7 +31,7 @@ This needs a window the system can identify on Mac, Windows or X11 at 100% scale
 
 ## Check my computer
 
-Type `check my computer` to open **Settings → Access**. Choose **Check my computer** to run the local checks, then **Check again** after fixing a problem. The results show display size and scale, capture, focus, pointer and voice readiness separately. No clicks, typing or audio recordings are involved. The test picture is discarded. Screen capture is skipped in One window only.
+Type `check my computer` to open **Settings → Access**. Choose **Check my computer** to run the local checks, then **Check again** after fixing a problem. The results show display size and scale, capture, focus, pointer and voice readiness separately. On X11 they also show whether Opensky can read button names. No clicks, typing or audio recordings are involved. The test picture is discarded. Screen capture is skipped in One window only.
 
 ## Use a separate browser window
 
@@ -211,7 +211,7 @@ With **Language** set to Automatic or Chinese, try **指出静音按钮** for a 
 
 - **Mac** uses Accessibility. Make sure Opensky is enabled in **Privacy & Security → Accessibility**.
 - **Windows** uses UI Automation through a small program that comes with Opensky. Elevated windows, slow applications and security software can prevent a match. Windows doesn’t let Opensky click or type in an app that runs as administrator. Do that step yourself, or close the app and open it normally.
-- **Linux** uses AT-SPI on X11 at normal display scaling. It needs system Python 3 with the D-Bus and Xlib modules. On Debian or Ubuntu the packages are `python3-dbus` and `python3-xlib`. Hyprland keeps the existing screenshot and pointer path.
+- **Linux** uses AT-SPI on X11 at normal display scaling. It needs system Python 3 with the D-Bus and Xlib modules. On Debian or Ubuntu the packages are `at-spi2-core`, `python3-dbus` and `python3-xlib`. If one is missing, **Check my computer** and “show numbers” say so. Hyprland keeps the existing screenshot and pointer path.
 
 When the model targets the center of a supported button, Opensky can press it directly without moving your pointer. Your usual approval rules apply. A covered button, a different window or a changed label can cancel the action. An app may open another window when its button is pressed.
 
