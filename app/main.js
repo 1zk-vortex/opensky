@@ -55,6 +55,7 @@ const {
   languageCode,
   languageInstructions,
   spokenStop,
+  stopsListening,
   whisperLanguage,
 } = require("./languages");
 const { LocalCommands, folders, programs, validate } = require("./commands");
@@ -147,7 +148,7 @@ const {
 const browser = createBrowser();
 const { Guard, needsReview, needsFocus } = require("./controls/guard");
 const { bindScreen, jpeg, compositorDetail } = require("./controls/detail");
-const { Answer } = require("./controls/answer");
+const { Answer, spokenButton } = require("./controls/answer");
 const {
   frontApp,
   frontWindow,
@@ -320,6 +321,8 @@ const status = (text) => {
   doingNow = text;
   ui("status", text);
 };
+// The buttons of the message that is open, for somebody who says their names.
+let offers = [];
 // Show how a request ended: “done”, “reply”, “paused”, “missed” or “notice”.
 function end(kind, data) {
   // On a desktop that Opensky doesn't support, its own dialogs look like the
@@ -336,6 +339,12 @@ function end(kind, data) {
       right: { label: tr("OK"), act: "dismiss" },
     };
   }
+  working = false;
+  // A message stays open if the next words weren't understood.
+  if (kind === "notice") offers = [data.left, data.right].filter(Boolean);
+  else if (kind === "paused")
+    offers = [{ label: tr("Carry on"), act: "carry" }];
+  else if (kind !== "missed") offers = [];
   ui("end", {
     kind,
     ...(kind === "notice" ? { notice: data } : { text: data }),
@@ -355,8 +364,15 @@ const trace = (text, values) => {
 // even a bare "click" is a numbered selection. Once the badges disappear
 // a retry must never turn it into a plain click or a request to the AI.
 let request,
-  acted = false;
+  acted = false,
+  // Whether a request is under way, and whether speech just interrupted one.
+  working = false,
+  interrupted = false,
+  // Whether anything was said since listening began.
+  heard = false;
 function rememberRequest(text) {
+  offers = [];
+  working = true;
   request = {
     text,
     number: numberCommand(text, numbers.active, config.language),
@@ -1979,7 +1995,25 @@ function cancel({ keepWarm = true } = {}) {
   ui("cancel");
   if (!numbers.active) clearOverlay();
 }
-function stop(message = "") {
+// After a problem, somebody who speaks may have no hand free for the button that
+// goes on. So listening starts again, with the message still open.
+function goesOn(message) {
+  const original = originals.get(message) || message;
+  return (
+    voice &&
+    // A session that fails before anybody spoke would only fail again.
+    heard &&
+    bar?.isVisible() &&
+    // They have a hand on the keyboard or the mouse, or can't be heard at all.
+    original !== "Paused · You took control" &&
+    !/microphone/i.test(original) &&
+    // After a lost connection, an AI that hears them directly isn't called again.
+    (!hearsDirectly() ||
+      /^(?:Paused · |(?:Action c|C)ancelled$)/.test(original))
+  );
+}
+function stop(message = "", { listen = false } = {}) {
+  const again = listen && goesOn(message);
   const blocked = message && guard.blocked && guard.reason;
   windowOnly.clear();
   candidate = undefined;
@@ -1999,7 +2033,7 @@ function stop(message = "") {
   driver.close?.();
   // Release the OCR pool with the session; a new one is built on demand.
   closeLabelWorker();
-  voice = busy = waiting = holding = false;
+  voice = busy = waiting = holding = working = false;
   visibility?.cancelFocus?.();
   visibility?.restore(false);
   presence?.setToolTip("Opensky");
@@ -2009,6 +2043,7 @@ function stop(message = "") {
     request = null;
     end("notice", unsure(tr, blocked, false));
   } else if (message) problem(message);
+  if (again) ui("again");
 }
 function listeningTip() {
   return liveModels[provider()] || provider() === "minicpm"
@@ -3392,8 +3427,26 @@ function connect() {
     // before remembering a request, running a workflow or taking a picture.
     workflow: (text) => {
       if (spokenStop(text)) {
-        stop();
+        if (!interrupted || stopsListening(text)) {
+          stop();
+          return tr("Stopped");
+        }
+        // The first “Stop” is for the work. Somebody without a free hand can
+        // still say what to do instead.
+        offers = [];
+        numbers.clear();
+        shortcuts.reset();
+        request = null;
+        acted = true;
         return tr("Stopped");
+      }
+      const button = spokenButton(text, offers);
+      if (button >= 0) {
+        // The bar presses it, so it does the same as a click. This turn is over.
+        ui("press", button);
+        offers = [];
+        finish("", "missed");
+        return new Promise(() => {});
       }
       if (learningCommand(text)) {
         request = null;
@@ -3457,10 +3510,13 @@ function connect() {
     },
     done: (message) => {
       waiting = false;
-      if (message.startsWith("Paused · ")) return stop(message);
+      if (message.startsWith("Paused · "))
+        return stop(message, { listen: true });
       // It ended without a word although a step is still missing.
       if (guard.unfinished && /^done[.!]?$/i.test(message))
-        return stop("Paused · The target changed. Ask again.");
+        return stop("Paused · The target changed. Ask again.", {
+          listen: true,
+        });
       // After doing something, a few words are enough. An answer stays open.
       const end = () =>
         finish(
@@ -3489,7 +3545,7 @@ function connect() {
       return hide ?? showStop();
     },
     error: (message) => {
-      if (waiting || voice) return stop(message);
+      if (waiting || voice) return stop(message, { listen: true });
       // Nothing was asked of it. An answer stays, and the next request
       // connects again.
       if (live === client) live = null;
@@ -3504,11 +3560,15 @@ function connect() {
         // return the bar. Restore it without taking the keyboard back.
         handBack();
         visibility?.restore();
-        hearing = true;
+        hearing = heard = true;
+        interrupted = working;
+        working = false;
       }
       busy = waiting = true;
       ui("busy", true);
       watchEscape();
+      // The message stays open until it's clear that they didn't name a button.
+      if (offers.length && !hearsDirectly() && text !== "Listening…") return;
       progress(text);
     },
     displayVersion: () => displayVersion,
@@ -3632,13 +3692,16 @@ ipcMain.handle("voice", async (event, automatic = false, trialId) => {
     return { capture: false, rate: 16000 };
   }
   const requested = epoch;
+  // Listening goes on after a problem, and the request may as well.
+  const again = automatic === "again";
   try {
-    return await startListening(requested, automatic === true);
+    return await startListening(requested, automatic === true, again);
   } catch (error) {
-    if (requested === epoch) stop(error.message);
+    // The message on the screen matters more than this.
+    if (requested === epoch) stop(again ? "" : error.message);
   }
 });
-async function startListening(requested, automatic) {
+async function startListening(requested, automatic, again) {
   if (windowOnly.active) {
     if (!automatic)
       end("note", tr("Type your request while One window only is on."));
@@ -3667,7 +3730,8 @@ async function startListening(requested, automatic) {
     throw Error("Voice stopped. Check your microphone and try again.");
   }
   if (requested !== epoch) return;
-  request = undefined;
+  if (!again) request = undefined;
+  heard = false;
   driver.beginInput?.();
   guard.access.warm?.();
   waiting = true;
@@ -3677,12 +3741,14 @@ async function startListening(requested, automatic) {
   if (client.voiceReady) {
     watchEscape();
     busy = true;
-    ui("busy", true);
-    status(
-      hearsDirectly()
-        ? tr("Connecting to {service}", { service: serviceName(provider()) })
-        : tr("Starting voice…"),
-    );
+    if (!again) {
+      ui("busy", true);
+      status(
+        hearsDirectly()
+          ? tr("Connecting to {service}", { service: serviceName(provider()) })
+          : tr("Starting voice…"),
+      );
+    }
     try {
       await client.voiceReady();
     } catch (error) {
@@ -3691,6 +3757,7 @@ async function startListening(requested, automatic) {
       // current. Stopping here would make the failure look like a cancellation.
       if (!(error instanceof WhisperUnavailable)) throw error;
       stop();
+      if (again) return;
       end("notice", {
         title: tr("Voice couldn’t start"),
         text: tr(error.text, { url: endpoint("whisper") }),
@@ -3718,7 +3785,9 @@ async function startListening(requested, automatic) {
   // Windows wouldn't let go of the bar at first. Make sure that the window
   // people came from has the keyboard. A later refocus still interrupts.
   if (!released) {
-    stop("Paused · Click the window you want to use, then try again.");
+    stop(
+      again ? "" : "Paused · Click the window you want to use, then try again.",
+    );
     return;
   }
   voice = true;
@@ -4068,6 +4137,7 @@ let confirmUpdate;
 let updateSequence = 0;
 ipcMain.on("next", (event, act, updateRequest) => {
   if (event.sender !== bar?.webContents || typeof act !== "string") return;
+  offers = [];
   if (act === "update" || act === "dismiss") {
     if (updateRequest !== updateSequence) return;
     const answer = confirmUpdate;
@@ -4145,6 +4215,7 @@ async function run(input, command) {
   if (browserCommand(input))
     return end("note", tr("Type browser commands in the bar."));
   acted = false;
+  working = heard = true;
   if (command === undefined) numbers.clear();
   const step =
     command === undefined
@@ -4210,7 +4281,7 @@ async function run(input, command) {
       const result = await runWorkflow(input, false, () => (kind = "reply"));
       if (token !== epoch || signal.aborted) return;
       // Taking over pauses a workflow like any other request.
-      if (result.startsWith("Paused · ")) stop(result);
+      if (result.startsWith("Paused · ")) stop(result, { listen: true });
       else finish(tr(result), kind);
     } else if (step) {
       if (!["label", "open", "record"].includes(step.action)) await delay(35);
@@ -4253,7 +4324,7 @@ async function run(input, command) {
       });
     }
   } catch (e) {
-    if (token === epoch) stop(e.message);
+    if (token === epoch) stop(e.message, { listen: true });
   }
 }
 function windowFor(file, options) {
@@ -4494,7 +4565,7 @@ else
         numberedEpoch === epoch ||
         windowOnly.pin
       )
-        stop(tr("Display changed. Ask again."));
+        stop(tr("Display changed. Ask again."), { listen: true });
       if (manyScreens) refreshSettings();
       position();
     }

@@ -274,7 +274,7 @@ Each of these says what happened, what still works and the next step. None of th
 | Opensky couldn’t confirm an action | Gives help for the last step. **Look again** checks a model result without sending input. Local commands only offer dismissal. After a scroll, the AI’s answer stays and the help goes below it | `off-unsure` |
 | Windows protects the window | They do one step, then **Carry on** | `off-protected` |
 
-After any of these, the original request is kept, so nobody has to say it again.
+After any of these, the original request is kept, so nobody has to say it again. If they were speaking, Opensky listens again while the message is open. They say the name of a button, such as “Try again”, or something new.
 
 ## Updates
 

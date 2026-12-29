@@ -1783,6 +1783,25 @@ app
     await run('$("stop").click()');
     await check(idle);
     console.log("Automatic listening with synthetic audio and Stop passed");
+    // After a problem, listening goes on below the open message.
+    bar.webContents.send("ui", "end", {
+      kind: "notice",
+      notice: {
+        title: "Paused",
+        text: "The target changed. Ask again.",
+        left: { label: "Stop", act: "dismiss" },
+        right: { label: "Carry on", act: "dismiss" },
+      },
+    });
+    bar.webContents.send("ui", "again");
+    await check(
+      'voice && audioReady && mode === "listening" && !$("sheet").hidden && !$("wave").hidden && $("sheet").getBoundingClientRect().bottom <= innerHeight',
+    );
+    bar.webContents.send("ui", "press", 1);
+    await check('voice && $("sheet").hidden');
+    await run('$("stop").click()');
+    await check(idle);
+    console.log("Listening below a message passed");
     // Simulate a worklet rejecting after Stop and a successful restart.
     await run(`{
       const original = AudioWorklet.prototype.addModule;

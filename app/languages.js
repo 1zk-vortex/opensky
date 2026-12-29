@@ -113,6 +113,9 @@ const stops = new Set(
 // Somebody in a hurry says it more than once.
 const once = (text) => text.replace(/^(\p{L}.*?)(?:[\s\p{P}]*\1)+$/u, "$1");
 const spokenStop = (text) => stops.has(once(stopText(spoken(text))));
+// “Stop” ends the work first. “Stop listening” always ends listening too.
+const stopsListening = (text) =>
+  spokenStop(text) && /listening|듣기|聆[听聽]/iu.test(text);
 // Never fuzzy-match a transcript or treat a fragment of a request as an action.
 // Keep the phrasebook limited to scroll and opening two known applications.
 const shortcuts = new Map();
@@ -185,4 +188,5 @@ module.exports = {
   withoutTrailingPunctuation,
   spokenStop,
   quickCommand,
+  stopsListening,
 };

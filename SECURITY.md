@@ -200,7 +200,7 @@ During the voice trial in setup, leaving the step, closing setup or pressing **S
 
 ### When Opensky starts
 
-On Mac and Windows, opening the bar turns on the microphone when speech is turned into text on your computer and you’ve already allowed the microphone. Hiding the bar, opening Settings or opening setup turns it off. Your computer shows its own microphone sign while it’s on. Turn this off under **Settings → Voice → Start listening when Opensky opens**. If you set up an earlier version and it was off there, it stays off.
+On Mac and Windows, opening the bar turns on the microphone when speech is turned into text on your computer and you’ve already allowed the microphone. Hiding the bar, opening Settings or opening setup turns it off. If a spoken request pauses or fails, the microphone turns on again so you can answer without a hand. It doesn’t after you press **Stop** or say “Stop listening”. An AI that hears you directly gets your voice again only after a pause or a question, not after a lost connection. Your computer shows its own microphone sign while it’s on. Turn this off under **Settings → Voice → Start listening when Opensky opens**. If you set up an earlier version and it was off there, it stays off.
 
 **A live conversation doesn’t start by itself,** because it sends your voice and your selected screen to that company. Neither does ChatGPT when it hears you directly. You can turn it on in the same place. Switching to another AI turns it off again.
 

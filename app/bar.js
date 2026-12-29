@@ -155,12 +155,16 @@ function show(next, text = "") {
   said = text;
   hint = "";
   if (!["idle", "listening"].includes(next)) closeSheet();
-  announce(next === "listening" ? tr("Listening") : text);
+  // A message that is still open has just been read out.
+  if (next !== "listening") announce(text);
+  else if ($("sheet").dataset.kind !== "notice") announce(tr("Listening"));
   refresh();
 }
 let updateRequest,
   // The button of a pause that Enter in the empty bar presses.
-  carryOn;
+  carryOn,
+  // The buttons of the open message, in order.
+  buttons = [];
 function answerUpdate(action = "dismiss") {
   if (updateRequest === undefined) return;
   sky.send("next", action, updateRequest);
@@ -169,6 +173,7 @@ function answerUpdate(action = "dismiss") {
 function closeSheet() {
   answerUpdate();
   carryOn = undefined;
+  buttons = [];
   $("sheet").hidden = true;
   $("sheet").dataset.kind = "";
   $("sheet").replaceChildren();
@@ -271,7 +276,8 @@ function notice({
   progress,
   updateRequest: request,
 }) {
-  mode = "idle";
+  // The microphone can still be on, for example to name one of the buttons.
+  mode = voice ? "listening" : "idle";
   said = "";
   const button = (kind, b) =>
     btn(kind, b.label, () => {
@@ -286,17 +292,18 @@ function notice({
       else if (b.act === "mic") sky.invoke("permissions", "mic").catch(fail);
       else sky.send("next", b.act);
     });
-  const buttons = [left && button("sec", left), right && button("pri", right)];
+  const both = [left && button("sec", left), right && button("pri", right)];
   openSheet(
     "notice",
     h("b.sh", null, title),
     h("p.sp2", { dir: "auto" }, text),
     progress !== undefined &&
       h(".prog", null, h("i", { style: `width:${progress}%` })),
-    (left || right) && two(...buttons.filter(Boolean)),
+    (left || right) && two(...both.filter(Boolean)),
   );
   updateRequest = request;
-  if (right?.act === "carry") carryOn = buttons[1];
+  buttons = both.filter(Boolean);
+  if (right?.act === "carry") carryOn = both[1];
   announce(title + ". " + text);
 }
 // Something to say when the bar has nothing else to show. It never covers a
@@ -423,7 +430,7 @@ async function startVoice(automatic, trialId) {
   // No microphone is connected, or the system or another app keeps it. Opening
   // the bar says so once. Later only somebody who asks to speak hears about it.
   if (!mic) {
-    const known = automatic && silent;
+    const known = automatic && (silent || automatic === "again");
     silent = true;
     sky.send("stop", ...(known ? [] : ["microphone"]));
     return reset();
@@ -517,7 +524,8 @@ async function beginVoice(automatic = false, trialId) {
     // A cancelled start must never shut down the next recording.
     if (requested !== version) return;
     sky.send("stop");
-    startErrorTimer = setTimeout(() => fail(e), 60);
+    // The message on the screen matters more.
+    if (automatic !== "again") startErrorTimer = setTimeout(() => fail(e), 60);
   } finally {
     if (starting === requested) starting = undefined;
   }
@@ -602,6 +610,7 @@ document.onkeydown = (e) => {
   if (e.key === "Enter" && e.target === input && mode !== "idle") {
     e.preventDefault();
     if (mode === "paused") $("carry").onclick();
+    else carryOn?.onclick();
     return;
   }
   // The practice buttons are in a separate window. Cross over only at
@@ -897,6 +906,15 @@ sky.on("ui", async (name, data) => {
       if (!voice) beginVoice(false, data);
       // Carry on can arrive before the first transcript, with the mic still on.
       else if (mode === "paused") show("listening");
+      break;
+    case "again":
+      // A problem ended listening. Somebody who types has no need for it.
+      if (!voice && !input.value && $("settings").hidden) beginVoice("again");
+      break;
+    case "press":
+      // Somebody said the name of a button.
+      if (mode === "paused") $("carry").onclick();
+      else buttons[data]?.onclick();
       break;
     case "review":
       // The question has its own window, right on top of the bar.

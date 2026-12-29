@@ -448,14 +448,16 @@ If the bundled Whisper takes 300 ms or more to warm up or transcribe a clip, Ope
 
 When Small starts in English and gives another language more than half the probability, it restores the full window for the second reading. An accent or a noise can make Small name another language for English words, so in the shorter window English words stay English unless the other language is clear. A built-in command or Stop in the other language is taken at once, and so is a language your computer is set to. Otherwise English keeps its words when it has at least a fifth of the probability, or when the full window hears English. If Automatic picks English with less than half the probability and hears a literal “type” command, Opensky withholds those words and lets you try again. The speech still interrupts work in progress. The language estimate cannot tell you whether a name or number was heard correctly.
 
-**Stopping by voice.** When Whisper turns your speech into text locally, say “Stop” or “Stop listening” on its own. The word for it in more than 60 languages works too, such as “¡Para!” or “停止”. So do “Stop, please”, “Hey Opensky, stop” and “Stop, stop!” (CMD-2). Opensky waits for the end of the sentence so you can still say “Stop the video”. During a spoken approval, “Stop” declines that action. Press **Stop** to end the session immediately, including when the AI hears you directly or speech recognition misses a word.
+**Stopping by voice.** When Whisper turns your speech into text locally, say “Stop” or “Stop listening” on its own. The word for it in more than 60 languages works too, such as “¡Para!” or “停止”. So do “Stop, please”, “Hey Opensky, stop” and “Stop, stop!” (CMD-2). Opensky waits for the end of the sentence so you can still say “Stop the video”. During a spoken approval, “Stop” declines that action.
+
+While Opensky works on something, “Stop” ends that work, and it keeps listening for what you want instead. Say it again to end listening. “Stop listening” does both at once. Press **Stop** to end the session immediately, including when the AI hears you directly or speech recognition misses a word.
 
 ### Rules
 
 | Rule | What must stay true |
 | --- | --- |
 | **VOICE-1** | **Settings → Voice** always says who hears you. If it isn’t only your computer, Opensky names the company. If nobody can, because the ChatGPT model you chose doesn’t take sound, it says that and names a model that does. |
-| **VOICE-2** | If speech is turned into text here and that fails, voice stops. Your sound is never sent to an AI instead. An expired local transcript or model reply can’t start an action, even if it arrives after the deadline. |
+| **VOICE-2** | If speech is turned into text here and that fails, the request ends. Your sound is never sent to an AI instead. An expired local transcript or model reply can’t start an action, even if it arrives after the deadline. |
 | **VOICE-3** | Opening the bar starts listening. Hiding it, opening Settings or opening setup stops listening and sharing the screen. You can turn the first part off. |
 | **VOICE-4** | When an AI hears you directly, opening the bar doesn’t start listening, unless you turned that on yourself. |
 | **VOICE-5** | Opening at login never turns on the microphone. |
@@ -465,7 +467,7 @@ When Small starts in English and gives another language more than half the proba
 | **VOICE-9** | Voice is never the only way. Anything you can say, you can type. |
 | **VOICE-10** | While you pause in the middle of a request, the bar keeps listening and Stop stays in reach. Nothing goes to an AI until the pause is over. A live voice connection hears you the whole time, and decides by itself when you’re done. |
 | **VOICE-11** | Releasing the screen after a request leaves the microphone alone, even if it’s still starting. If the cancelled request was still opening the screen, the next request can start immediately. A late screen belongs only to the cancelled request and is released. Stop releases both the screen and the microphone. |
-| **VOICE-12** | A final, standalone local voice command to stop ends the current session without a new picture, model request or desktop action. A partial transcript, typed message or late result from an older turn cannot trigger it. |
+| **VOICE-12** | A final, standalone local voice command to stop ends the work under way without a new picture, model request or desktop action. Without any work under way, it ends listening, and “Stop listening” always does. A partial transcript, typed message or late result from an older turn cannot trigger it. |
 | **VOICE-13** | When speech is turned into text on your computer, only recognized words interrupt a request that’s under way. No new step starts until it’s clear whether a sound was speech. A sound that’s only half read isn’t clear yet. If a noise goes on without words, the work goes on too. If that can’t be found out, the request stops and the bar says why. **Stop** and Esc never wait for that. |
 | **VOICE-14** | On **Automatic**, you can change languages from one request to the next. The languages your computer is set to only decide when it isn’t clear which one you spoke. A language chosen in Settings is always the one that’s used. |
 | **VOICE-15** | One spoken request can last up to 2 minutes. If you’re still talking then, Opensky sends what it has. The rest isn’t used until you pause, so it can’t cancel your request. **Stop** and Esc always work. |
@@ -474,6 +476,7 @@ When Small starts in English and gives another language more than half the proba
 | **VOICE-18** | Text to type never comes from a reading in doubt. If checking doubtful words fails, the request ends with that error and the clip isn’t read again, because another attempt could hear a different instruction. Words in doubt aren’t shown while you speak. |
 | **VOICE-19** | Words that Small writes only after its plain list of terms aren’t a request. When Small finds it at least 5% likely that nobody spoke, the clip must have words after the punctuated list too, or nothing was said. This check can take words away. It never adds or changes any, never holds back Stop and is never made for an answer to “Allow?”. If the check can’t be made, the request fails like any reading that failed. |
 | **VOICE-20** | A sound isn’t a request in another language. On **Automatic**, when a clip was read in English first and Whisper names another language for it, the words in that language count only if the English reading shows speech. With Small it has to have words that pass VOICE-19. With Base it mustn’t be a label that comes with at least 90% probability that nobody spoke. Stop in any language is taken at once, and an answer to “Allow?” keeps its own rules. |
+| **VOICE-21** | You can go on without a hand. If a spoken request pauses, fails or isn’t allowed, the message stays open and Opensky listens again. Say the name of one of its buttons, such as “Carry on” or “Try again”, or something new. Only the whole sentence names a button, and it does the same as a click. The name of a button is recognized on your computer and never sent to an AI. Listening doesn’t start again after you pressed Stop, took over with the keyboard or the mouse or hid the bar, without a microphone, or if a connection fails before you said anything. An AI that hears you directly gets your voice again only after a pause or a question, never after a lost connection. There you say what you want next, because it can’t press the buttons. |
 
 ### Screens
 
@@ -781,6 +784,7 @@ You never have to fight Opensky for your computer.
 | You do this | Opensky does this |
 | --- | --- |
 | Press **Stop**, or <kbd>Esc</kbd> | Stops everything: the task, the microphone and sharing |
+| Say “Stop” while it works | Stops the task and keeps listening. Say it again, or “Stop listening”, to end that too |
 | Press <kbd>Esc</kbd> again within a second | Hides the bar |
 | Type in another app | Voice can keep working on Mac and Windows when Opensky can tell the windows apart. A conflicting step pauses |
 | Open the bar while it works | Pauses. **Carry on** or <kbd>Enter</kbd> continues |
@@ -794,7 +798,7 @@ You never have to fight Opensky for your computer.
 | Rule | What must stay true |
 | --- | --- |
 | **STOP-1** | After Stop, nothing more is clicked or typed. Work that was still waiting is thrown away. |
-| **STOP-2** | Stop also ends the microphone, screen sharing and the connection to the AI. |
+| **STOP-2** | Pressing Stop also ends the microphone, screen sharing and the connection to the AI. Saying it during work ends the work first (VOICE-12). |
 | **STOP-3** | A late answer from an AI can’t start anything again. A request that reaches a closed connection can’t take a new picture or replace the last reply. |
 | **STOP-4** | Stop can’t undo a click that already reached an app, and Opensky doesn’t pretend that it can. |
 | **STOP-5** | **Carry on** looks at the screen before resuming a request, because part of the work may be done already. If no words came through yet and the microphone is still on, the bar returns to **Listening** with the same microphone. A live conversation keeps none of your words, so the bar listens again there. It never repeats something you typed earlier. |

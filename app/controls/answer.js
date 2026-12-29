@@ -44,6 +44,16 @@ function numberSaid(said, yes) {
       return Number(text.slice(word.length));
   }
 }
+// Which button of a message somebody named. It has to be the whole sentence, as
+// for “Allow”, or it's a new request.
+function spokenButton(text, buttons) {
+  const said = bare(spoken(text));
+  return buttons.findIndex(
+    ({ label, act }) =>
+      said === bare(label) ||
+      (act === "dismiss" && ["ok", "okay", "close"].includes(said)),
+  );
+}
 // Somebody who tries one number after the other shouldn't get far.
 const tries = 3;
 const together = 3000;
@@ -130,4 +140,4 @@ class Answer {
     this.speech.reset();
   }
 }
-module.exports = { Answer, spokenAnswer };
+module.exports = { Answer, spokenAnswer, spokenButton };

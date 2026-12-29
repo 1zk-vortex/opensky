@@ -1307,6 +1307,55 @@ test("Carry on with no transcript resumes the same live microphone", async (t) =
   assert.equal(track.stop.mock.callCount(), 1);
 });
 
+test("a message stays open while listening goes on, and a named button is pressed", async (t) => {
+  const asked = [];
+  const { ui, get, sent, text, type, key } = loadBar({
+    invoke: async (name, ...args) => {
+      if (name === "voice") asked.push(args[0]);
+      return { rate: 24000, capture: false };
+    },
+  });
+  t.after(() => ui("reset"));
+  const paused = {
+    title: "Paused",
+    text: "The target changed. Ask again.",
+    left: { label: "Stop", act: "dismiss" },
+    right: { label: "Carry on", act: "carry" },
+  };
+  await ui("end", { kind: "notice", notice: paused });
+  await ui("again");
+  await new Promise(setImmediate);
+  assert.deepEqual(asked, ["again"]);
+  assert.equal(get("sheet").hidden, false);
+  assert.match(text("sheet"), /The target changed/);
+  assert.equal(get("wave").hidden, false);
+  assert.equal(get("stop").hidden, false);
+  // A screen reader hears the message, not that listening goes on.
+  assert.equal(
+    get("live").textContent,
+    "Paused. The target changed. Ask again.",
+  );
+  await ui("partial", "carry on");
+  assert.equal(get("sheet").hidden, false);
+  await ui("press", 1);
+  assert.deepEqual(sent.splice(0), [["next", "carry"]]);
+  assert.equal(get("sheet").hidden, true);
+  // A message that comes while the microphone is on doesn't hide that.
+  await ui("end", { kind: "notice", notice: paused });
+  assert.equal(get("wave").hidden, false);
+  key({ key: "Enter", target: get("prompt"), preventDefault() {} });
+  assert.deepEqual(sent.splice(0), [["next", "carry"]]);
+  // Without a message, there is nothing to press.
+  await ui("press", 0);
+  assert.deepEqual(sent, []);
+  // Somebody who types needs no microphone.
+  await ui("reset");
+  await ui("end", { kind: "notice", notice: paused });
+  type("Try the other one");
+  await ui("again");
+  assert.deepEqual(asked, ["again"]);
+});
+
 test("the bar takes a new request after someone took over", async () => {
   const pause = async () => {
     const bar = loadBar();

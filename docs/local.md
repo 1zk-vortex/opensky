@@ -38,7 +38,7 @@ This applies to your own server, Vercel AI Gateway, OpenRouter and TrustedRouter
 
 ## Add voice with Whisper
 
-Once you’re listening with Whisper, you can say “Stop” or “Stop listening” on its own to end the session. “Stop, please”, “停止” and “중지” also work. Wait for the normal pause at the end of your sentence. To stop immediately, or when a live model hears you directly, press **Stop**. During a spoken approval, “Stop” declines the pending action.
+Once you’re listening with Whisper, you can say “Stop” on its own to end what Opensky is doing. It keeps listening, so you can say what you want instead. Say “Stop” again to end listening, or “Stop listening” to do both at once. “Stop, please”, “停止” and “중지” also work. Wait for the normal pause at the end of your sentence. To stop immediately, or when a live model hears you directly, press **Stop**. During a spoken approval, “Stop” declines the pending action.
 
 **The Mac and Windows apps include Whisper.** There’s nothing to install or start. Opensky runs it when you first use voice and stops it when you quit. While it’s in use, your audio stays on this computer. A live conversation sends your voice to that AI instead. Check **Settings → Voice** before you speak. It shows who hears you.
 
@@ -81,7 +81,7 @@ Try “scroll down” in a test window. Requests that need to see the screen go 
 
 **If a spoken command feels slow**, try typing the same [built-in command](commands.md) first. A match like “scroll down” runs locally. If Whisper hears different words, Opensky may ask the vision model instead. With a cloud model, an action and a follow-up check of the updated screen can take two network round trips after transcription.
 
-Whisper can mishear you. A spoken command can click or type as soon as it’s recognized. Stay at the keyboard and press or say **Stop** to end listening.
+Whisper can mishear you. A spoken command can click or type as soon as it’s recognized. Press **Stop** or say “Stop listening” when you’re done.
 
 **If voice seems stuck**, press **Stop** and type `label Hello`. If the label appears, try speaking again. The bar shows **Starting voice…** until it can hear you. Check for a microphone prompt if it stays there.
 
