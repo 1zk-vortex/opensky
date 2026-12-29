@@ -64,6 +64,7 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
         ),
       dipToScreenRect: (_, rect) => rect,
       screenToDipPoint: (point) => point,
+      dipToScreenPoint: (point) => point,
     },
     systemPreferences: {
       isTrustedAccessibilityClient: () => true,
@@ -161,6 +162,7 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
     isDestroyed: () => false,
     isFocused: () => false,
     isVisible: () => true,
+    getBounds: () => ({ x: 380, y: 0, width: 240, height: 42 }),
     show() {},
     focus() {},
   };
@@ -779,6 +781,100 @@ test("learning the find command keeps the original search out of review and stor
   });
   await submit.retry();
   assert.equal(typed.flat().join(""), "ferry tickets");
+});
+
+// Somebody without a free hand can't move the mouse to the page first.
+for (const [where, at, bare, places] of [
+  ["over nothing that scrolls", [5, 5], true, ["400,400", "5,5"]],
+  ["on the bar", [390, 10], false, ["400,400", "390,10"]],
+  ["over a window", [150, 150], false, []],
+])
+  for (const platform of ["darwin", "win32", "linux"])
+    test(`“scroll down” with the mouse ${where} (${platform})`, async (t) => {
+      const mouse = { x: at[0], y: at[1] };
+      const did = [];
+      const move = ({ x, y }) => {
+        Object.assign(mouse, { x, y });
+        did.push(x + "," + y);
+      };
+      const driver = {
+        active: () => "editor",
+        typing: () => false,
+        bare: () => bare,
+        move,
+        scroll: (dy) => did.push([dy, mouse.x, mouse.y].join(" ")),
+      };
+      const submit = loadCommand(t, null, driver, () => ({ ...mouse }), {
+        platform,
+        access: {
+          close() {},
+          focus: async () => ({
+            window: "editor",
+            frame: { x: 100, y: 100, width: 600, height: 600 },
+          }),
+        },
+      });
+      t.after(submit.stop);
+      await submit({}, "scroll down");
+      assert.equal(submit.last().kind, "done", submit.last().text);
+      const scrolled = ["600", ...(places.length ? [400, 400] : at)].join(" ");
+      assert(did.includes(scrolled), did.join(" | "));
+      // The mouse goes back where it was, unless it's the only one there is.
+      assert.deepEqual(
+        did.filter((entry) => entry !== scrolled),
+        platform === "linux" ? places.slice(0, 1) : places,
+      );
+    });
+
+test("“scroll down” goes to the window on top after another was minimized", async (t) => {
+  const frames = {
+    minimized: { x: -32000, y: -32000, width: 160, height: 28 },
+    page: { x: 100, y: 100, width: 600, height: 600 },
+  };
+  for (const [front, standing] of [
+    ["minimized", false],
+    ["taskbar", true],
+    ["page", true],
+  ]) {
+    const mouse = { x: 5, y: 5 };
+    const did = [];
+    const driver = {
+      active: () => front,
+      latest: () => "page",
+      standing: () => standing,
+      passing: (window) => window === "taskbar",
+      desktop: () => false,
+      frameOf: (window) => frames[window] ?? null,
+      typing: () => false,
+      bare: () => true,
+      move: (to) => Object.assign(mouse, to),
+      scroll: (dy) => did.push([dy, mouse.x, mouse.y]),
+    };
+    const submit = loadCommand(t, null, driver, () => ({ ...mouse }), {
+      platform: "win32",
+    });
+    t.after(submit.stop);
+    await submit({}, "scroll down");
+    assert.deepEqual(did, [[600, 400, 400]], front);
+    assert.deepEqual(mouse, { x: 5, y: 5 });
+  }
+});
+
+test("“scroll down” over nothing stays there if no window is known", async (t) => {
+  const did = [];
+  const driver = {
+    active: () => "editor",
+    typing: () => false,
+    bare: () => true,
+    move: () => did.push("moved"),
+    scroll: (dy) => did.push(dy),
+  };
+  const submit = loadCommand(t, null, driver, () => ({ x: 5, y: 5 }), {
+    platform: "win32",
+  });
+  t.after(submit.stop);
+  await submit({}, "scroll down");
+  assert.deepEqual(did, [600]);
 });
 
 test("stop, inactivity, a failed action and late input erase the entire lesson", async (t) => {

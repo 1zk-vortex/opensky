@@ -603,6 +603,15 @@ async function windowFrame() {
   if (driver.desktop?.(window)) return sharedArea();
   return driver.frameOf?.(window) ?? null;
 }
+// The same for the window somebody means without pointing at it. After they
+// minimize one or click the taskbar, that's the one they see on top.
+async function usedFrame() {
+  if (!windows || !driver.latest) return windowFrame();
+  const front = driver.active();
+  const there =
+    driver.standing(front) && !driver.passing(front) && !driver.desktop(front);
+  return driver.frameOf(there ? front : driver.latest());
+}
 // The window of the app in front that is on top, for a Mac app that doesn't say
 // which one has the keyboard. Undefined if the app shows no window at all.
 function topFrame() {
@@ -2038,6 +2047,19 @@ const atPointer = (steps) =>
   steps.length === 1 &&
   steps[0].x == null &&
   (steps[0].action === "scroll" || steps[0].action.includes("click"));
+// The mouse is on the desktop, the taskbar or the bar, so nothing there scrolls.
+// Somebody without a free hand can't move it, and somebody who just pressed the
+// microphone didn't. What they mean is the window they're in.
+async function adrift({ action, x }) {
+  if (action !== "scroll" || x != null || windowOnly.active || !driver.bare)
+    return false;
+  const at = pointer.cursor();
+  const onBar =
+    bar.isVisible() &&
+    contains(bar.getBounds(), windows ? screen.screenToDipPoint(at) : at);
+  return onBar || !!(await driver.bare(at));
+}
+const aimed = async (steps) => atPointer(steps) && !(await adrift(steps[0]));
 const idleDisplay = () => !busy && executing === undefined && !reviewing();
 // Run this on the right screen, unless the request ends first.
 async function inPlace(run) {
@@ -2754,8 +2776,7 @@ const contains = ({ x, y, width, height }, point) =>
   point.x >= x && point.y >= y && point.x < x + width && point.y < y + height;
 // The middle of the window in use, as a step has it. Null if that isn't clear.
 async function windowMiddle(bounds) {
-  const at = await guard.focused();
-  const frame = at?.frame;
+  const frame = await guard.inUse(await usedFrame());
   if (!frame) return null;
   const middle = (from, size) =>
     (Math.max(0, from) + Math.min(1000, from + size)) / 2;
@@ -2867,7 +2888,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
   // “Click” and “scroll down” are about what's under the pointer. No keys are
   // sent, so it doesn't matter which screen the keyboard is on.
   const pointed =
-    split && localOnly && workScreen.automatic && atPointer(steps);
+    split && localOnly && workScreen.automatic && (await aimed(steps));
   const checkPoint = (point) => {
     if (!contains(bounds, point)) throw Error(needsFocus);
   };
@@ -2952,6 +2973,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
     const pointerInput = a.includes("click") || a === "scroll";
     physical = pointerInput || ["press", "type", "move", "open"].includes(a);
     if (voice && ownPointer && driver.typing()) guard.concurrent = true;
+    if (await adrift(s)) s = { ...s, ...(await windowMiddle(bounds)) };
     // Without a place, it means where the person is pointing.
     if (!ownPointer && pointerInput && s.x == null) {
       await pointerRests(check);
@@ -3655,7 +3677,7 @@ function connect() {
     act: async (steps, localOnly) => {
       if (!localOnly) return act(steps);
       const token = epoch;
-      await followScreen({ pointer: atPointer(steps) });
+      await followScreen({ pointer: await aimed(steps) });
       if (token !== epoch) throw Error("Cancelled");
       if (!steps.some(needsReview)) return act(steps, true);
       // A sensitive spoken command goes straight to the desktop checks,
@@ -4451,7 +4473,7 @@ async function run(input, command, scroll) {
       if (token !== epoch) return;
     }
 
-    await followScreen({ pointer: !!step && atPointer([step]) });
+    await followScreen({ pointer: !!step && (await aimed([step])) });
     if (token !== epoch) return;
     if (windowOnly.active) {
       await rested();

@@ -411,6 +411,16 @@ class Guard {
       return items;
     });
   }
+  // Where the window in use is, if `frame` doesn't say it yet. A Mac names it.
+  async inUse(frame) {
+    const area = this.area();
+    const known = (frame) => (area && frame ? place(frame, area) : null);
+    return (
+      known(frame) ??
+      (await this.focused())?.frame ??
+      known(await this.anyFrame?.())
+    );
+  }
   // Whether the window with the keyboard is on another screen. True only if none
   // of it is on the shared one. Null if that isn't clear, and then nothing may
   // be sent. Windows and X11 can say at once where the window is. The place of

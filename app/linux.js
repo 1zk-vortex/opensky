@@ -8,6 +8,7 @@ const { plainKeys } = require("./input-method");
 const { waylandCommands, scrollSteps } = require("./wayland");
 const { keyTaker } = require("./x11-focus");
 const { spareKeys } = require("./x11-keys");
+const { x11Bare } = require("./x11-pointer");
 
 function run(file, args, stdin, signal) {
   signal?.throwIfAborted();
@@ -456,6 +457,7 @@ function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
     ...(hypr && { windowAt: hyprWindowAt }),
     ...(x11 && {
       windowAt,
+      bare: x11Bare({ env }),
       frame: async (signal) => {
         const at = await windowAt(signal);
         return at && at.frame;
