@@ -1505,7 +1505,7 @@ app
             speak();
             await until(() => transcribing, "the words");
             // They could still turn out to be the name of a button.
-            assert(await run('!$("sheet").hidden && mode === "idle"'));
+            assert(await run('!$("sheet").hidden && mode === "listening"'));
             secondLaunch([], false);
             assert(bar.isFocused());
             await check(
