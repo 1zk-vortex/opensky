@@ -96,7 +96,13 @@ async function attempt(item, file, { signal, progress, request = fetch } = {}) {
         signal?.throwIfAborted();
         have += chunk.length;
         if (have > size) throw new DownloadError("changed");
-        await handle.write(chunk);
+        let offset = 0;
+        while (offset < chunk.length) {
+          const { bytesWritten } = await handle.write(chunk, offset);
+          signal?.throwIfAborted();
+          if (!bytesWritten) throw new DownloadError("failed");
+          offset += bytesWritten;
+        }
         progress?.(have, size);
       }
     } catch (error) {
