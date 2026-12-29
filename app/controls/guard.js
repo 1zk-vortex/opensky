@@ -160,6 +160,18 @@ const contains = (box, { x, y }) =>
   x >= box.x && x < box.x + box.w && y >= box.y && y < box.y + box.h;
 const within = (box) =>
   box.x >= 0 && box.y >= 0 && box.x + box.w <= 1000 && box.y + box.h <= 1000;
+const mostly = (area, whole) =>
+  !!area && 2 * area.w * area.h > whole.w * whole.h;
+// Where the keys go in a window, or null if only the window tells. A page is
+// longer than its window, and a text box can be scrolled out of view.
+function keysAt(box, window) {
+  const x = Math.max(box.x, window.x),
+    y = Math.max(box.y, window.y);
+  const w = Math.min(box.x + box.w, window.x + window.w) - x,
+    h = Math.min(box.y + box.h, window.y + window.h) - y;
+  const seen = w > 0 && h > 0 ? { x, y, w, h } : null;
+  return mostly(seen, window) ? null : seen;
+}
 // Whether keys clearly go to another window or control than before.
 const left = (from, to) =>
   !!from &&
@@ -413,9 +425,10 @@ class Guard {
     if (!window) return null;
     const shown = overlap(window, everything);
     if (!shown && !overlap(field, everything)) return true;
-    if (field && !within(field)) return null;
+    const box = field && keysAt(field, window);
+    if (box && !within(box)) return null;
     // As on a single screen, a little of a window can be out of view.
-    return shown && 2 * shown.w * shown.h > window.w * window.h ? false : null;
+    return mostly(shown, window) ? false : null;
   }
   // When the person types in another window, the only safe click is a native
   // press on a visible button outside that window. Never retarget a known
