@@ -1078,6 +1078,8 @@ Things go wrong: the internet drops, a key expires, a plan runs out. Opensky say
 | A click changed nothing | Look again |
 | Windows blocked part or all of a step | Check the result and finish the step before you choose **Carry on** |
 
+If Realtime reports a limit or a service outage after the connection opens, Opensky gives the same advice as it does at startup. The service’s own error text stays private.
+
 ### Rules
 
 | Rule | What must stay true |
