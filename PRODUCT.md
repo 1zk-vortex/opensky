@@ -967,6 +967,8 @@ Settings open inside the bar, one page at a time. If you move the bar to a short
 | **More → Updates** | Automatic updates, and **Check now** | On |
 | **More → Set up again** | Opens setup | |
 
+If you close Settings while Opensky checks a choice in **More models**, the command bar stays visible when the check finishes. If you move to another page, you stay there with any edits you’ve made.
+
 ### Rules
 
 | Rule | What must stay true |

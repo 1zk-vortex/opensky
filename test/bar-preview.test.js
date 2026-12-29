@@ -151,8 +151,21 @@ function loadBar(options = {}) {
     get("bar").addEventListener = () => {};
     const file = path.join(__dirname, "../app/settings.js");
     vm.runInContext(fs.readFileSync(file, "utf8"), sandbox);
-    // Drawing a page needs everything in it. Opening one is enough here.
-    vm.runInContext("go = (next) => (page = next)", sandbox);
+    if (options.choices) {
+      const models = path.join(__dirname, "../app/ai.js");
+      vm.runInContext(fs.readFileSync(models, "utf8"), sandbox);
+      sandbox.choices = options.choices;
+      sandbox.tip = sandbox.opens = () => h("span");
+      sandbox.round = (_, label, icon, onclick) =>
+        h("button", { onclick }, label);
+      get("bar").classList.remove = (name) =>
+        get("bar").classList.toggle(name, false);
+      get("settings").querySelector = (selector) =>
+        selector.startsWith("input.find") ? element("heading") : null;
+    } else {
+      // Opening Settings without drawing its rows is enough for the bar.
+      vm.runInContext("go = (next) => (page = next)", sandbox);
+    }
   }
   if (options.platform) {
     sandbox.platform = options.platform;
@@ -1215,6 +1228,47 @@ test("a second press while voice connects opens no extra microphone", async () =
   await ui("reset");
   assert.equal(stopped, 1);
 });
+
+for (const next of ["close", "instructions", "stay"])
+  test(
+    "a model check respects where you went in Settings: " + next,
+    async () => {
+      const check = Promise.withResolvers();
+      const prefs = { provider: "custom", model: "one", preferences: "" };
+      const { get, ui } = loadBar({
+        prefs,
+        settings: true,
+        choices: (label, rows, current, change) => ({ current, change }),
+        invoke: (name) => {
+          if (name === "models") return Promise.resolve([{ id: "two" }]);
+          if (name === "connect") return check.promise;
+          return new Promise(() => {});
+        },
+      });
+      await ui("open", "models");
+      const settings = get("settings");
+      const [header, , list] = settings.children;
+      const saving = list.firstChild.change("two");
+      if (next === "close") header.children.at(-1).onclick();
+      if (next === "instructions") {
+        await ui("open", "instructions");
+        settings.children[1].value = "Use metric units";
+      }
+      check.resolve({ ...prefs, model: "two" });
+      await saving;
+      if (next === "close") {
+        assert.equal(settings.hidden, true);
+        assert.equal(get("bar").classList.contains("paged"), false);
+      } else if (next === "instructions") {
+        assert.equal(settings.children[1].value, "Use metric units");
+      } else {
+        assert.equal(
+          settings.children.find((row) => row.change)?.current,
+          "custom two",
+        );
+      }
+    },
+  );
 
 test("opening Settings ends the microphone and screen sharing", async (t) => {
   const track = { stop: t.mock.fn() };

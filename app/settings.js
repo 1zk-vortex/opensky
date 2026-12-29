@@ -361,7 +361,10 @@ const pages = {
                   })),
                   prefs.model,
                   attempt(async (id) => {
-                    if (await connect(prefs.provider, id)) go("ai");
+                    // You can leave this page while the server checks a model.
+                    const visit = navigation;
+                    const saved = await connect(prefs.provider, id);
+                    if (saved && visit === navigation) go("ai");
                   }),
                 )
               : tip(
