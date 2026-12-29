@@ -287,6 +287,15 @@ class LocalVision {
     if (requestSignal.aborted) throw requestError();
     const choice = data?.choices?.[0];
     const message = studio ? choice?.message : data?.message;
+    // A local server can return HTTP 200 and leave a plan in a failed reply.
+    if (
+      data?.error != null ||
+      data?.type === "error" ||
+      choice?.error != null ||
+      message?.error != null ||
+      message?.refusal
+    )
+      throw Error("Invalid local model response.");
     if (typeof message?.content !== "string")
       throw Error("Missing local model response.");
     // A token limit can leave parseable JSON or coordinates. Older servers
