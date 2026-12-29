@@ -97,11 +97,13 @@ function createRunner({
       if (exact && (current.x !== last.x || current.y !== last.y))
         throw Error("Paused · The pointer moved off target");
       cancelled();
-      if (
-        windows &&
-        (method === "press" || method === "type") &&
-        (!keyTarget || driver.active() !== keyTarget)
-      )
+      // On Linux the window can change while the pointer helper runs.
+      const key = method === "press" || method === "type";
+      if (linux && key) {
+        await verify(step, "focus");
+        cancelled();
+      }
+      if (windows && key && (!keyTarget || driver.active() !== keyTarget))
         throw Error("Paused · The target changed. Ask again.");
       await driver[method](...args);
       cancelled();
