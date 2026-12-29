@@ -3560,9 +3560,9 @@ function connect() {
       if (live === client) live = null;
     },
     status: (text) => {
-      // Somebody says something new in a live conversation. There are no words
-      // to keep, and what was typed before must not stand in for them.
-      if (request && hearsDirectly() && (text === "Listening…" || !busy))
+      // Until the new words arrive, Try again should listen instead of
+      // repeating the last request. Live turns can skip Listening.
+      if (request && (text === "Listening…" || (!busy && hearsDirectly())))
         request = undefined;
       if (text === "Listening…") {
         // New speech interrupts the previous task before it can finish and
