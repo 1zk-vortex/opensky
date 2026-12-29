@@ -260,10 +260,14 @@ async function readMessage(response, signal, onText, label = "the model") {
     if (
       chunk.choices.length !== 1 ||
       !object(choice) ||
-      choice.error != null ||
       (choice.index !== undefined && choice.index !== 0)
     )
       invalid();
+    // Some gateways put the error on the choice, as in a reply in one piece.
+    if (choice.error != null) {
+      checkFailure(label, choice.error);
+      invalid();
+    }
     const delta = choice.delta ?? {};
     if (
       !object(delta) ||
