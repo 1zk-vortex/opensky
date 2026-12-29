@@ -1821,6 +1821,16 @@ async function barReleased(version, token) {
     return false;
   }
 }
+// On an empty workspace, Hyprland has nobody to give the keyboard to, and the
+// bar only lets go by hiding. Resolves to whether another window got it.
+async function leaveBar(signal) {
+  if ((await driver.release(signal)) !== false) return true;
+  if (!bar.isDestroyed() && bar.isFocused()) {
+    visibility.hide();
+    visibility.reveal();
+  }
+  return false;
+}
 // Hyprland can report success before XWayland delivers the blur. Never
 // release focus for a stale turn or dispatch a key on a successful exit
 // code alone. The batch still checks its own target before each key.
@@ -1831,14 +1841,13 @@ async function hyprlandReleased(version, signal) {
     const active = await driver.activeWindow(signal);
     if (!current() || !bar.isFocused() || active?.pid !== process.pid)
       return false;
-    await driver.release(signal);
+    const passed = await leaveBar(signal);
     for (let i = 0; i < 10 && current() && bar.isFocused(); i++)
       await delay(40);
     if (!current() || bar.isFocused()) return false;
     const target = await driver.activeWindow(signal);
-    return (
-      current() && !bar.isFocused() && !!target && target.pid !== process.pid
-    );
+    if (!current() || bar.isFocused()) return false;
+    return target ? target.pid !== process.pid : !passed;
   } catch {
     return false;
   }
@@ -1882,7 +1891,7 @@ async function release() {
   }
   handedBack = performance.now();
   if (driver.hypr) {
-    await driver.release();
+    await leaveBar();
     // The bar hears about it a little later. Until then, it wouldn't hide, and
     // it would be in the picture.
     for (let i = 0; i < 25 && !bar.isDestroyed() && bar.isFocused(); i++)
@@ -4609,6 +4618,7 @@ else
         previous = undefined;
       });
     bar.on("focus", barFocused);
+    if (driver.takeKeys) bar.on("focus", () => driver.takeKeys(bar));
     if (linux && !waylandOnly)
       bar.on("show", () => {
         position();
