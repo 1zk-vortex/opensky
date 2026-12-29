@@ -46,7 +46,7 @@ Tadiavo ao amin’ny tray na **Settings → More → Updates** ny fanavaozana. M
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Tafiditra ao amin’ny Mac sy Windows ny feo. Any, ny fitenenanao dia lasa soratra ao amin’ny solosainanao raha tsy ovainao. Amin’ny resaka mivantana, mandeha any amin’io AI io ny feonao. Mandre anao mivantana koa ny ChatGPT raha maty ny **Turn speech into text on this computer**, toy ny amin’ny voalohany ao amin’ny Linux. Jereo ny **Settings → Voice** alohan’ny hitenenanao. Raha maty ny mikrô, sokafy ny **Settings → Access**.
+Tafiditra ao amin’ny Mac, Windows sy Linux ny feo. Any, ny fitenenanao dia lasa soratra ao amin’ny solosainanao raha tsy ovainao. Amin’ny resaka mivantana, mandeha any amin’io AI io ny feonao. Mandre anao mivantana koa ny ChatGPT raha maty ny **Turn speech into text on this computer**. Jereo ny **Settings → Voice** alohan’ny hitenenanao. Raha maty ny mikrô, sokafy ny **Settings → Access**.
 
 ### Ampiasao ny fiteninao
 
@@ -142,7 +142,7 @@ Tao amin’ny lahatsary, nahita Instax Mini 13 mavokely tao amin’ny JB Hi-Fi i
 ## Modely eo amin’ny solosaina
 
 - **Keep it on this Mac** / **this PC** — Tsiambaratelo sy maimaim-poana aorian’ny fisintonana 1.9 GB indray mandeha.
-- **Connect your own server** — Ao amin’ny Linux, na ho an’ny modely anao manokana, alefaso ny mpizara ary ampidiro ny adiresiny. Mila Whisper ny feo ao amin’ny Linux.
+- **Connect your own server** — Ao amin’ny Linux, na ho an’ny modely anao manokana, alefaso ny mpizara ary ampidiro ny adiresiny.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -196,7 +196,7 @@ Maimaim-poana ny Opensky. Tsy misy sarany API ny baiko sy modely eo an-toerana. 
 
 ## Famahana olana
 
-Tafiditra ao amin’ny Mac sy Windows ny feo. Any, ny fitenenanao dia lasa soratra ao amin’ny solosainanao raha tsy ovainao. Amin’ny resaka mivantana, mandeha any amin’io AI io ny feonao. Mandre anao mivantana koa ny ChatGPT raha maty ny **Turn speech into text on this computer**, toy ny amin’ny voalohany ao amin’ny Linux. Jereo ny **Settings → Voice** alohan’ny hitenenanao. Raha maty ny mikrô, sokafy ny **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Tafiditra ao amin’ny Mac, Windows sy Linux ny feo. Any, ny fitenenanao dia lasa soratra ao amin’ny solosainanao raha tsy ovainao. Amin’ny resaka mivantana, mandeha any amin’io AI io ny feonao. Mandre anao mivantana koa ny ChatGPT raha maty ny **Turn speech into text on this computer**. Jereo ny **Settings → Voice** alohan’ny hitenenanao. Raha maty ny mikrô, sokafy ny **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

@@ -102,6 +102,7 @@ const {
   reviewLevel,
   askLess,
   listensOnOpen,
+  setUpBefore,
 } = require("./providers");
 const { scrollCheck } = require("./controls/outcome");
 const {
@@ -301,10 +302,10 @@ const packagedPrograms = (name) =>
         __dirname,
         "../vendor",
         name,
-        (mac ? "mac" : "win") + "-" + process.arch,
+        (mac ? "mac" : windows ? "win" : "linux") + "-" + process.arch,
       );
 function packagedWhisper() {
-  if (linux || process.env.OPENSKY_WHISPER_PORT) return;
+  if (waylandOnly || process.env.OPENSKY_WHISPER_PORT) return;
   const server = new WhisperServer(packagedPrograms("whisper"), {
     translated: windows && app.runningUnderARM64Translation,
   });
@@ -312,7 +313,7 @@ function packagedWhisper() {
   // From source, people may not have built it. An installed app always has it.
   if (server.incomplete && !app.isPackaged) return;
   whisper = server;
-  usePackagedWhisper(server);
+  usePackagedWhisper(server, () => setUpBefore(config));
 }
 let config = {},
   configPath,
@@ -1092,7 +1093,7 @@ function settings() {
     startedAtLogin,
     voice: config.voice !== false,
     autoListen: listensOnOpen(config, {
-      voiceHere: !!whisper,
+      voiceHere: !!whisper && !setUpBefore(config),
       direct: hearsDirectly(),
     }),
     packagedVoice: !!whisper,
@@ -1181,6 +1182,7 @@ handle("openSetup", openSetup);
 const onboard = (next) => ({
   ...next,
   onboarded: true,
+  ...(whisper && { speechIncluded: true }),
   reviewMode: next.reviewMode || reviewMode(),
 });
 let keyRevision = 0;
@@ -3941,7 +3943,7 @@ async function startListening(requested, automatic, again) {
     busy = false;
   }
   const target = origin();
-  holding = automatic && !linux && !hearsDirectly() && bar.isFocused();
+  holding = automatic && !hearsDirectly() && bar.isFocused();
   const version = barFocusVersion;
   let released = true;
   try {

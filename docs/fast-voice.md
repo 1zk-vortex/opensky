@@ -41,7 +41,7 @@ In my [seven-control test](latency.md#pointing-at-controls), Qwen3-VL 2B in Olla
 
 ### Start Whisper
 
-You only need this on Linux, for the [scroll test](#run-the-test), or to try a larger speech model.
+You only need this for the [scroll test](#run-the-test), or to try a larger speech model.
 
 Use Node.js 24, CMake, a C++ toolchain, curl and tar. The [Studio helper](https://github.com/saadkamal/monstarx-studio/blob/main/docs/opensky.md) runs independently of the Studio app. I tested this on Apple silicon. The Windows and Linux helper builds still need testing on those platforms.
 

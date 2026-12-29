@@ -58,7 +58,7 @@ Demos leiab Opensky JB Hi-Fi poest roosa Instax Mini 13 kaamera, avab arvustuse 
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Hääl on Macis ja Windowsis kaasas. Seal muudetakse kõne vaikimisi tekstiks sinu arvutis. Otsevestluses läheb sinu hääl sellele tehisarule. Ka ChatGPT kuuleb sind otse, kui **Turn speech into text on this computer** on väljas, nagu see Linuxis alguses on. Enne rääkimist vaata **Settings → Voice**. Kui mikrofon on väljas, ava **Settings → Access**.
+Hääl on Macis, Windowsis ja Linuxis kaasas. Seal muudetakse kõne vaikimisi tekstiks sinu arvutis. Otsevestluses läheb sinu hääl sellele tehisarule. Ka ChatGPT kuuleb sind otse, kui **Turn speech into text on this computer** on väljas. Enne rääkimist vaata **Settings → Voice**. Kui mikrofon on väljas, ava **Settings → Access**.
 
 > [!IMPORTANT]
 > Nupp **Stop** lõpetab seansi. Kui süsteemiülesed kiirklahvid toimivad, peidab kaks vajutust klahvile <kbd>Esc</kbd> ühe sekundi jooksul ka käsuriba.
@@ -144,7 +144,7 @@ Saad proovida ka neid ingliskeelseid käske. [`open downloads` · `next tab` · 
 ## Kasutamine võrguühenduseta
 
 - **Keep it on this Mac** / **this PC** — Privaatne ja tasuta pärast üht 1.9 GB allalaadimist.
-- **Connect your own server** — Linuxis või oma mudeli jaoks käivita server ja sisesta selle aadress. Hääl vajab Linuxis Whisperit.
+- **Connect your own server** — Linuxis või oma mudeli jaoks käivita server ja sisesta selle aadress.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

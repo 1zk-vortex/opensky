@@ -58,7 +58,7 @@ In der Demo findet Opensky eine rosa Instax Mini 13 bei JB Hi-Fi, öffnet eine R
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Sprache ist auf Mac und Windows schon dabei. Dort wird standardmäßig auf deinem Rechner in Text umgewandelt, was du sagst. Bei einem Live-Gespräch geht deine Stimme an die jeweilige KI. Auch ChatGPT hört dich direkt, wenn **Turn speech into text on this computer** aus ist. Unter Linux ist das am Anfang so. Sieh unter **Settings → Voice** nach, bevor du sprichst. Ist das Mikrofon aus, öffne **Settings → Access**.
+Sprache ist auf Mac, Windows und Linux schon dabei. Dort wird standardmäßig auf deinem Rechner in Text umgewandelt, was du sagst. Bei einem Live-Gespräch geht deine Stimme an die jeweilige KI. Auch ChatGPT hört dich direkt, wenn **Turn speech into text on this computer** aus ist. Sieh unter **Settings → Voice** nach, bevor du sprichst. Ist das Mikrofon aus, öffne **Settings → Access**.
 
 > [!IMPORTANT]
 > **Stop** beendet die Sitzung. Wenn globale Tastenkürzel funktionieren, drücke innerhalb einer Sekunde zweimal <kbd>Esc</kbd>, um auch die Leiste auszublenden.
@@ -144,7 +144,7 @@ Du kannst auch diese englischen Kurzbefehle nutzen. [`open downloads` · `next t
 ## Offline arbeiten
 
 - **Keep it on this Mac** / **this PC** — Privat und kostenlos nach einem Download von 1.9 GB.
-- **Connect your own server** — Unter Linux oder für dein eigenes Modell startest du einen Server und gibst seine Adresse ein. Sprache unter Linux braucht Whisper.
+- **Connect your own server** — Unter Linux oder für dein eigenes Modell startest du einen Server und gibst seine Adresse ein.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

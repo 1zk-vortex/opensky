@@ -46,7 +46,7 @@ Batla dintlafatso ho tray kapa ho **Settings → More → Updates**. Opensky e n
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Lentswe le kenyelleditswe ho Mac le Windows. Moo, puo ya hao ka tlwaelo e fetolwa mongolo khomphuteng ya hao. Puisanong ya kotloloho, lentswe la hao le ya ho AI eo. ChatGPT le yona e o utlwa ka kotloloho ha **Turn speech into text on this computer** e timilwe, jwalo ka qalong ho Linux. Sheba **Settings → Voice** pele o bua. Ha maekrofouno e timilwe, bula **Settings → Access**.
+Lentswe le kenyelleditswe ho Mac, Windows le Linux. Moo, puo ya hao ka tlwaelo e fetolwa mongolo khomphuteng ya hao. Puisanong ya kotloloho, lentswe la hao le ya ho AI eo. ChatGPT le yona e o utlwa ka kotloloho ha **Turn speech into text on this computer** e timilwe. Sheba **Settings → Voice** pele o bua. Ha maekrofouno e timilwe, bula **Settings → Access**.
 
 ### Sebelisa puo ea hao
 
@@ -142,7 +142,7 @@ Pontšong Opensky e fumane Instax Mini 13 e pinki ho JB Hi-Fi, ea bula maikutlo 
 ## Mehlala e sebetsang k’homphieutheng
 
 - **Keep it on this Mac** / **this PC** — Ke ya lekunutu ebile ke ya mahala kamora ho jarolla 1.9 GB hanngwe.
-- **Connect your own server** — Ho Linux, kapa bakeng sa mmotlolo wa hao, qala seva o kenye aterese ya yona. Lentswe ho Linux le hloka Whisper.
+- **Connect your own server** — Ho Linux, kapa bakeng sa mmotlolo wa hao, qala seva o kenye aterese ya yona.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -196,7 +196,7 @@ Opensky ke mahala. Litaelo le mehlala ea lehae ha li lefelle API. ChatGPT e sebe
 
 ## Ho rarolla mathata
 
-Lentswe le kenyelleditswe ho Mac le Windows. Moo, puo ya hao ka tlwaelo e fetolwa mongolo khomphuteng ya hao. Puisanong ya kotloloho, lentswe la hao le ya ho AI eo. ChatGPT le yona e o utlwa ka kotloloho ha **Turn speech into text on this computer** e timilwe, jwalo ka qalong ho Linux. Sheba **Settings → Voice** pele o bua. Ha maekrofouno e timilwe, bula **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Lentswe le kenyelleditswe ho Mac, Windows le Linux. Moo, puo ya hao ka tlwaelo e fetolwa mongolo khomphuteng ya hao. Puisanong ya kotloloho, lentswe la hao le ya ho AI eo. ChatGPT le yona e o utlwa ka kotloloho ha **Turn speech into text on this computer** e timilwe. Sheba **Settings → Voice** pele o bua. Ha maekrofouno e timilwe, bula **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

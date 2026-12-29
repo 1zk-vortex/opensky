@@ -20,9 +20,26 @@ function endpoint(name, env = process.env) {
   return "http://127.0.0.1:" + port;
 }
 // The speech server packaged with Opensky. Without it, people run their own.
-let packaged = null;
-function usePackagedWhisper(server) {
+let packaged = null,
+  // Whether somebody set up Opensky when their download had none.
+  earlier = null;
+function usePackagedWhisper(server, before) {
   packaged = server;
+  earlier = before;
+}
+// Somebody who added their own then can have a better model in it, so it goes
+// on for as long as it runs.
+async function ownWhisper(request, signal) {
+  if (!earlier?.()) return false;
+  const limit = AbortSignal.any([
+    AbortSignal.timeout(500),
+    ...(signal ? [signal] : []),
+  ]);
+  const health = await get("whisper", "/health", request, limit).catch(
+    () => null,
+  );
+  signal?.throwIfAborted();
+  return health?.status === "ok";
 }
 function canPreviewSpeech(intervalMs) {
   // The packaged server transcribes silence at startup. Use its time until
@@ -110,6 +127,7 @@ async function verifyOllama(model, request = fetch, signal) {
 }
 async function ready(name, request = fetch, signal) {
   if (name === "whisper" && packaged) {
+    if (await ownWhisper(request, signal)) return;
     // Never look for another speech server when this installation is damaged.
     if (packaged.incomplete)
       throw new WhisperUnavailable(
@@ -470,10 +488,12 @@ async function transcribe(wav, request, signal, language, tr, clip) {
       "Whisper has no speech model for this language. Type a command or choose another connection.",
     );
   // Start the server before the time limit for this clip begins.
-  const server = packaged;
-  const url = server
-    ? await ready("whisper", request, signal)
-    : endpoint("whisper");
+  let server = packaged;
+  let url = server && (await ready("whisper", request, signal));
+  if (!url) {
+    server = null;
+    url = endpoint("whisper");
+  }
   const audio = Buffer.from(wav.split(",")[1], "base64");
   const limit = whisperTimeout * parts(audio);
   const frames = server && speechPositions(audio);

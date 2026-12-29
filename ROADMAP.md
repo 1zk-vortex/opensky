@@ -69,7 +69,6 @@ We still need a Windows 11 result with Smart App Control enabled. The issues bel
 
 ## In progress · A simpler Opensky
 
-- **Linux.** Include speech in the download, as on Mac and Windows. Today it needs [Whisper set up separately](docs/local.md#add-voice-with-whisper).
 - **What’s left of the new design.** [What’s built so far](DESIGN.md#whats-built) lists the parts still to come.
 
 ## Later · Larger changes

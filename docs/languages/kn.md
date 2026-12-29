@@ -56,7 +56,7 @@ JB Hi-Fi ನಲ್ಲಿ ಗುಲಾಬಿ Instax Mini 13 ಹುಡುಕಲು
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Mac ಮತ್ತು Windows ನಲ್ಲಿ ಧ್ವನಿ ಸೇರಿದೆ. ಅಲ್ಲಿ ನಿಮ್ಮ ಮಾತು ಪೂರ್ವನಿಯೋಜಿತವಾಗಿ ನಿಮ್ಮ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲೇ ಪಠ್ಯವಾಗುತ್ತದೆ. ಲೈವ್ ಸಂಭಾಷಣೆಯಲ್ಲಿ ನಿಮ್ಮ ಧ್ವನಿ ಆ AI ಗೆ ಹೋಗುತ್ತದೆ. **Turn speech into text on this computer** ಆಫ್ ಆಗಿದ್ದರೆ ChatGPT ಕೂಡ ನಿಮ್ಮನ್ನು ನೇರವಾಗಿ ಕೇಳುತ್ತದೆ. Linux ನಲ್ಲಿ ಮೊದಲು ಅದು ಆಫ್ ಇರುತ್ತದೆ. ಮಾತನಾಡುವ ಮೊದಲು **Settings → Voice** ನೋಡಿ. ಮೈಕ್ರೊಫೋನ್ ಆಫ್ ಆಗಿದ್ದರೆ **Settings → Access** ತೆರೆಯಿರಿ.
+Mac, Windows ಮತ್ತು Linux ನಲ್ಲಿ ಧ್ವನಿ ಸೇರಿದೆ. ಅಲ್ಲಿ ನಿಮ್ಮ ಮಾತು ಪೂರ್ವನಿಯೋಜಿತವಾಗಿ ನಿಮ್ಮ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲೇ ಪಠ್ಯವಾಗುತ್ತದೆ. ಲೈವ್ ಸಂಭಾಷಣೆಯಲ್ಲಿ ನಿಮ್ಮ ಧ್ವನಿ ಆ AI ಗೆ ಹೋಗುತ್ತದೆ. **Turn speech into text on this computer** ಆಫ್ ಆಗಿದ್ದರೆ ChatGPT ಕೂಡ ನಿಮ್ಮನ್ನು ನೇರವಾಗಿ ಕೇಳುತ್ತದೆ. ಮಾತನಾಡುವ ಮೊದಲು **Settings → Voice** ನೋಡಿ. ಮೈಕ್ರೊಫೋನ್ ಆಫ್ ಆಗಿದ್ದರೆ **Settings → Access** ತೆರೆಯಿರಿ.
 
 > [!IMPORTANT]
 > ಪಟ್ಟಿ ಅಥವಾ ಟ್ರೇಯಲ್ಲಿ **Stop** ಅಧಿವೇಶನ ಮುಗಿಸುತ್ತದೆ. ಜಾಗತಿಕ ಶಾರ್ಟ್‌ಕಟ್ ಇದ್ದರೆ <kbd>Esc</kbd> ಕೆಲಸ ನಿಲ್ಲಿಸುತ್ತದೆ, ಒಂದು ಸೆಕೆಂಡಿನೊಳಗೆ ಮತ್ತೊಮ್ಮೆ ಒತ್ತಿದರೆ ಪಟ್ಟಿ ಮರೆವಾಗುತ್ತದೆ. Hyprland ನಲ್ಲಿ <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> ಗೆ `opensky --stop` ಜೋಡಿಸಬಹುದು. **Gemini Live ಮತ್ತು MiniCPM Live ಮೌನದಲ್ಲಿಯೂ ಮೈಕ್ ಮತ್ತು ಮುಖ್ಯ ತೆರೆಯನ್ನು ಹಂಚುತ್ತವೆ.** MiniCPM ಇದೇ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಸಂಸ್ಕರಿಸುತ್ತದೆ. **Start listening when Opensky opens** ಸಕ್ರಿಯವಿದ್ದರೆ ಆ್ಯಪ್ ತೆರೆದ ತಕ್ಷಣ ಹಂಚಿಕೆ ಶುರುವಾಗುತ್ತದೆ. ಖಾಸಗಿ ಕಿಟಕಿಗಳನ್ನು ಮುಚ್ಚಿ ಪ್ರತಿ ಕ್ರಿಯೆ ಗಮನಿಸಿ. ಈಗಾಗಲೇ ಆದ ಕ್ರಿಯೆಯನ್ನು **Stop** ಹಿಂದಕ್ಕೆ ತರುವುದಿಲ್ಲ.
@@ -126,7 +126,7 @@ Mac ಮತ್ತು Windows ನಲ್ಲಿ ಧ್ವನಿ ಸೇರಿದೆ. 
 ## ಸ್ವಂತ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಚಲಾಯಿಸಿ
 
 - **Keep it on this Mac** / **this PC** — ಒಮ್ಮೆ 1.9 GB ಡೌನ್‌ಲೋಡ್ ಆದ ನಂತರ ಖಾಸಗಿ ಮತ್ತು ಉಚಿತ.
-- **Connect your own server** — Linux ನಲ್ಲಿ ಅಥವಾ ನಿಮ್ಮದೇ ಮಾದರಿಗೆ ಸರ್ವರ್ ಪ್ರಾರಂಭಿಸಿ ಅದರ ವಿಳಾಸ ನಮೂದಿಸಿ. Linux ನಲ್ಲಿ ಧ್ವನಿಗೆ Whisper ಬೇಕು.
+- **Connect your own server** — Linux ನಲ್ಲಿ ಅಥವಾ ನಿಮ್ಮದೇ ಮಾದರಿಗೆ ಸರ್ವರ್ ಪ್ರಾರಂಭಿಸಿ ಅದರ ವಿಳಾಸ ನಮೂದಿಸಿ.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -190,7 +190,7 @@ Opensky ಉಚಿತ. ಅಂತರ್ನಿರ್ಮಿತ ಆದೇಶ ಮತ�
 
 ## ಸಮಸ್ಯೆ ಪರಿಹಾರ
 
-Mac ಮತ್ತು Windows ನಲ್ಲಿ ಧ್ವನಿ ಸೇರಿದೆ. ಅಲ್ಲಿ ನಿಮ್ಮ ಮಾತು ಪೂರ್ವನಿಯೋಜಿತವಾಗಿ ನಿಮ್ಮ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲೇ ಪಠ್ಯವಾಗುತ್ತದೆ. ಲೈವ್ ಸಂಭಾಷಣೆಯಲ್ಲಿ ನಿಮ್ಮ ಧ್ವನಿ ಆ AI ಗೆ ಹೋಗುತ್ತದೆ. **Turn speech into text on this computer** ಆಫ್ ಆಗಿದ್ದರೆ ChatGPT ಕೂಡ ನಿಮ್ಮನ್ನು ನೇರವಾಗಿ ಕೇಳುತ್ತದೆ. Linux ನಲ್ಲಿ ಮೊದಲು ಅದು ಆಫ್ ಇರುತ್ತದೆ. ಮಾತನಾಡುವ ಮೊದಲು **Settings → Voice** ನೋಡಿ. ಮೈಕ್ರೊಫೋನ್ ಆಫ್ ಆಗಿದ್ದರೆ **Settings → Access** ತೆರೆಯಿರಿ. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Mac, Windows ಮತ್ತು Linux ನಲ್ಲಿ ಧ್ವನಿ ಸೇರಿದೆ. ಅಲ್ಲಿ ನಿಮ್ಮ ಮಾತು ಪೂರ್ವನಿಯೋಜಿತವಾಗಿ ನಿಮ್ಮ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲೇ ಪಠ್ಯವಾಗುತ್ತದೆ. ಲೈವ್ ಸಂಭಾಷಣೆಯಲ್ಲಿ ನಿಮ್ಮ ಧ್ವನಿ ಆ AI ಗೆ ಹೋಗುತ್ತದೆ. **Turn speech into text on this computer** ಆಫ್ ಆಗಿದ್ದರೆ ChatGPT ಕೂಡ ನಿಮ್ಮನ್ನು ನೇರವಾಗಿ ಕೇಳುತ್ತದೆ. ಮಾತನಾಡುವ ಮೊದಲು **Settings → Voice** ನೋಡಿ. ಮೈಕ್ರೊಫೋನ್ ಆಫ್ ಆಗಿದ್ದರೆ **Settings → Access** ತೆರೆಯಿರಿ. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 [Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 

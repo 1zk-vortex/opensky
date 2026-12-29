@@ -280,6 +280,72 @@ test("a processor without AVX moves to the compatible build and stays there", as
   assert.equal(launched.at(-1).program, "whisper-server-compat.exe");
 });
 
+test("Linux moves to the compatible build when the processor can’t run the faster one", async () => {
+  const { server, launched } = fixture({
+    platform: "linux",
+    launched: (child) => {
+      if (child.program === "whisper-server")
+        setImmediate(() => child.emit("exit", null, "SIGILL"));
+    },
+    request: async (url, options) => {
+      if (launched.at(-1).program === "whisper-server")
+        return new Promise((_, reject) =>
+          options.signal.addEventListener("abort", () =>
+            reject(options.signal.reason),
+          ),
+        );
+      return healthy(url);
+    },
+  });
+  await server.start();
+  assert.deepEqual(
+    launched.map((c) => c.program),
+    ["whisper-server", "whisper-server-compat"],
+  );
+  // Closed by somebody, not refused by the processor.
+  launched.at(-1).emit("exit", null, "SIGTERM");
+  await server.start();
+  assert.equal(launched.at(-1).program, "whisper-server-compat");
+});
+
+test("a person’s own speech server goes on after Linux got one, while it runs", async (t) => {
+  t.after(() => usePackagedWhisper(null));
+  const { server, launched } = fixture({ platform: "linux" });
+  const { signal } = new AbortController();
+  let earlier = false;
+  usePackagedWhisper(server, () => earlier);
+  let running = true;
+  const asked = [];
+  const request = async (url, options) => {
+    if (!url.startsWith("http://127.0.0.1:8178")) return healthy(url);
+    asked.push(url);
+    if (!running) throw new TypeError("fetch failed");
+    // Settings of the packaged build mean nothing to another one.
+    if (options.body) assert.equal(options.body.get("no_speech_thold"), null);
+    return healthy(url);
+  };
+  // Somebody who set up Opensky with speech in it never meets another server.
+  await transcribe(wav, request, signal, "en");
+  assert.deepEqual(asked, []);
+  assert.equal(launched.length, 1);
+  earlier = true;
+  assert.equal(await ready("whisper", request, signal), undefined);
+  assert.equal(await transcribe(wav, request, signal, "en"), "Scroll down");
+  assert.deepEqual(
+    asked.map((url) => new URL(url).pathname),
+    ["/health", "/health", "/inference"],
+  );
+  running = false;
+  assert.equal(await transcribe(wav, request, signal, "en"), "Scroll down");
+  assert.equal(asked.length, 4);
+  // A cancelled request asks nobody.
+  await assert.rejects(
+    ready("whisper", request, AbortSignal.abort()),
+    /abort/i,
+  );
+  server.close();
+});
+
 test("Windows on ARM uses its own program and falls back to the x64 ones", async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-arm-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));

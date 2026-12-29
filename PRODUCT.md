@@ -76,11 +76,11 @@ Some topics have their own document, and this guide links to it instead of repea
 | [Private AI on this computer](#your-ai) | ✅ | 🟡 | ➖ | On Windows it doesn’t use a graphics card yet, so it’s slow on a small PC. Linux can use [its own server](docs/local.md) |
 | [API keys and your own server](#your-ai) | ✅ | ✅ | ✅ | |
 | [Live conversation](#your-ai) | ✅ | ✅ | ✅ | Google, OpenAI and OpenRouter keys |
-| [Speech included in the app](#voice) | ✅ | 🟡 | ➖ | On Linux, [add Whisper](docs/local.md#add-voice-with-whisper) or let the AI hear you |
+| [Speech included in the app](#voice) | ✅ | 🟡 | 🟡 | Tested on Windows and Linux with recordings, not with many real microphones |
 | [Built-in commands](#built-in-commands) | ✅ | ✅ | ✅ | niri and Sway only have four |
 | [Its own pointer](#clicking-and-typing) | ✅ | ✅ | ➖ | On Linux it moves your real pointer, once your hand rests. On Windows 10 its pointer blinks |
 | [Asking first](#asking-first) | ✅ | ✅ | ✅ | |
-| [Saying “Allow”](#asking-first) | ✅ | ✅ | 🟡 | Needs Whisper on Linux |
+| [Saying “Allow”](#asking-first) | ✅ | ✅ | ✅ | |
 | [Pointing things out](#pointing-things-out) | ✅ | ✅ | ✅ | |
 | [Numbers](#numbers) | ✅ | ✅ | 🟡 | X11 at normal display scaling only |
 | [Separate browser window](#separate-browser-window) | ✅ | ✅ | 🟡 | Typed commands only. Unavailable in limited niri and Sway mode |
@@ -416,18 +416,18 @@ Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a M
 
 ## Voice
 
-On a Mac and on Windows, voice works as soon as you install Opensky. A speech program called Whisper is inside the app and turns what you say into text on your computer. It’s free and works offline, and your AI only gets the text.
+Voice works as soon as you install Opensky. A speech program called Whisper is inside the app and turns what you say into text on your computer. It’s free and works offline, and your AI only gets the text.
 
-On a Mac with Apple silicon, Opensky includes multilingual Whisper Small. Intel Macs and Windows use multilingual Base. For short requests from 0.8 to 5.12 seconds, Small processes a shorter window of silence around the complete recording. For English clips from 0.8 through 1 second, Small skips word timing to avoid long delays. Very short words such as “Stop” can need more context, so clips under 0.8 seconds keep the longer window and normal timing. On **Automatic**, the bundled server can use the same audio processing for the words and the language check. It starts fresh with each clip.
+On a Mac with Apple silicon, Opensky includes multilingual Whisper Small. Intel Macs, Windows and Linux use multilingual Base. For short requests from 0.8 to 5.12 seconds, Small processes a shorter window of silence around the complete recording. For English clips from 0.8 through 1 second, Small skips word timing to avoid long delays. Very short words such as “Stop” can need more context, so clips under 0.8 seconds keep the longer window and normal timing. On **Automatic**, the bundled server can use the same audio processing for the words and the language check. It starts fresh with each clip.
 
 **A second reading.** The shorter window answers a built-in command sooner, and now and then it costs a word. So when Small has read a short English request that isn’t Stop, a built-in command or a numbered button, it reads the same clip once more with the full window. Those words wait for the end of your sentence anyway, so you don’t wait longer. A built-in command that only the full window hears is carried out. Other words are replaced only if Small was surer of the second reading, because either one can be the better one. The second reading never becomes text to type, never takes a request away, and isn’t made for the words shown while you speak or for an answer to “Allow?”. It gets 0.3 seconds. Without an answer by then, or if it fails, the words stay as they were first heard. A computer that is too slow for previews reads once, as before.
 
-On Linux, setup checks for Whisper on this computer. It checks again when you return from [the guide](docs/local.md#add-voice-with-whisper). If Whisper is ready, **Turn on microphone** starts a local trial and chooses local transcription for ChatGPT. The check alone never starts listening. **Type for now** leaves voice off until you turn it on in Settings.
+**Speech came to the Linux download after 0.9.20.** Before, people ran Whisper themselves or let the AI hear them. Nothing changes for them with the update (SET-5): the same one hears them, the microphone turns on when they press it, and their own server on port 8178 goes on while it runs. When it doesn’t, the included one takes over. Going through setup again gives them what a new setup gets. A copy that was built without the speech program still checks for a server on this computer during setup and offers [the guide](docs/local.md#add-voice-with-whisper) or **Type for now**. The check alone never starts listening.
 
 | Who hears you | When |
 | --- | --- |
-| Only your computer | The normal way on a Mac and on Windows, with ChatGPT, any key or your own server |
-| The AI | In a live conversation. Also with ChatGPT when **Turn speech into text on this computer** is off, or with OpenRouter on Linux when the model understands speech |
+| Only your computer | The normal way, with ChatGPT, any key or your own server |
+| The AI | In a live conversation. Also with ChatGPT when **Turn speech into text on this computer** is off, or with OpenRouter on Linux when it was connected in 0.9.20 or earlier and the model understands speech |
 
 **Why it feels quick.** Opensky starts turning your words into text during the short pause at the end of your sentence. If you keep talking, it throws that away and waits. A built-in command such as “Scroll down” can run in [about a quarter of a second](docs/fast-voice.md).
 
@@ -974,7 +974,7 @@ Settings open inside the bar, one page at a time. If you move the bar to a short
 | Page | What you can change | Starts as |
 | --- | --- | --- |
 | **Your AI** | The account or key, the model, the speed with ChatGPT, live conversation | What you chose in setup |
-| **Voice** | On or off, the language, who hears you, listening when the bar opens, starting with “Hey Opensky” | On, automatic, on your computer, listening, without “Hey Opensky”. On Linux, the AI hears you if it can |
+| **Voice** | On or off, the language, who hears you, listening when the bar opens, starting with “Hey Opensky” | On, automatic, on your computer, listening, without “Hey Opensky” |
 | **Ask before** | [When Opensky asks](#asking-first) | Only when it matters |
 | **Access** | [Each permission](#permissions), and one test for all of them | |
 | **Shortcut** | The keys that open Opensky | Ctrl + Space |
@@ -1333,11 +1333,11 @@ flowchart LR
 | `npm run audit:deps` | Checks the packages we depend on | Changes to packages |
 | `npm run pack` | Builds the app on your computer, as **Opensky Dev** | Changes to packaging |
 
-Every pull request runs these on Mac, Windows and Linux. The same job builds the app and, on Mac and Windows, tries the packaged speech and AI programs. A build command that exits unsuccessfully or is killed must fail the build. The [daily report test](docs/desktop-benchmarks.md#daily-report) sends synthetic speech through Whisper and checks the resulting draft in a hidden editor. Linux builds the same pinned speech server for this test only. Linux downloads still require a separate local speech server for transcription.
+Every pull request runs these on Mac, Windows and Linux. The same job builds the app and tries the packaged speech program and, on Mac and Windows, the AI program. A build command that exits unsuccessfully or is killed must fail the build. The [daily report test](docs/desktop-benchmarks.md#daily-report) sends synthetic speech through Whisper and checks the resulting draft in a hidden editor.
 
 What automated tests can’t tell us is how Opensky feels on a real computer: your microphone, your display, your apps. That’s why a report such as “I tried this on Windows 11 and it worked” is so useful.
 
-For a release, the Mac and Windows downloads are signed, the Mac one is also checked by Apple, and [a separate job](.github/workflows/verify-downloads.yml) downloads what was published and checks it. On the official hosted desktops, the checks compare the downloaded app code and assets with the release source and verify startup. The [release task test](scripts/test-release.sh) runs the hidden editor scenario with the downloaded speech server on Mac and Windows and a separate test server on Linux. Only [the maintainer](GOVERNANCE.md) publishes releases. [Every step](CONTRIBUTING.md#package-a-build)
+For a release, the Mac and Windows downloads are signed, the Mac one is also checked by Apple, and [a separate job](.github/workflows/verify-downloads.yml) downloads what was published and checks it. On the official hosted desktops, the checks compare the downloaded app code and assets with the release source and verify startup. The [release task test](scripts/test-release.sh) runs the hidden editor scenario with the downloaded speech server. Only [the maintainer](GOVERNANCE.md) publishes releases. [Every step](CONTRIBUTING.md#package-a-build)
 
 The [Windows launch check](scripts/test-windows-launch.ps1) uses a fresh temporary profile for each copy. If a helper still has a file open after the app exits, the check gives it up to five seconds to release the file. A profile that can’t be removed fails the check.
 
@@ -1347,7 +1347,6 @@ Things we know about. [The roadmap](ROADMAP.md) says what comes next, and [the o
 
 | Gap | Where |
 | --- | --- |
-| Speech isn’t in the Linux download | [Voice](#voice) |
 | The 0.9 look needs a try on real Windows and Linux desktops | [Setup](#setup) |
 | We need a result from Windows 11 with Smart App Control on | [Windows](#windows-mac-and-linux) |
 | On Windows, the private AI runs on the processor only. With two processor cores, an answer takes about 70 seconds, or 30 with a smaller picture | [Your AI](#your-ai) |

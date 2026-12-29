@@ -46,7 +46,7 @@ Chọọ mmelite na tray ma ọ bụ na **Settings → More → Updates**. Opens
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Olu so na Mac na Windows. N’ebe ahụ, a na-agbanwe okwu gị ka ọ bụrụ ederede na kọmputa gị na ndabara. Na mkparịta ụka na-aga n’ihu, olu gị na-aga AI ahụ. ChatGPT na-anụkwa gị ozugbo ma ọ bụrụ na **Turn speech into text on this computer** agbanyụrụ, dịka ọ dị na mbido na Linux. Lelee **Settings → Voice** tupu i kwuo okwu. Ọ bụrụ na agbanyụrụ maikrofon, mepee **Settings → Access**.
+Olu so na Mac, Windows na Linux. N’ebe ahụ, a na-agbanwe okwu gị ka ọ bụrụ ederede na kọmputa gị na ndabara. Na mkparịta ụka na-aga n’ihu, olu gị na-aga AI ahụ. ChatGPT na-anụkwa gị ozugbo ma ọ bụrụ na **Turn speech into text on this computer** agbanyụrụ. Lelee **Settings → Voice** tupu i kwuo okwu. Ọ bụrụ na agbanyụrụ maikrofon, mepee **Settings → Access**.
 
 ### Jiri asụsụ gị
 
@@ -142,7 +142,7 @@ Na vidiyo Opensky chọtara Instax Mini 13 pink na JB Hi-Fi, mepee nyocha ndị 
 ## Ụdị AI n’ime kọmputa
 
 - **Keep it on this Mac** / **this PC** — Nke nzuzo na n’efu mgbe i budatara 1.9 GB otu ugboro.
-- **Connect your own server** — Na Linux, ma ọ bụ maka model nke gị, malite sava ma tinye adreesị ya. Olu na Linux chọrọ Whisper.
+- **Connect your own server** — Na Linux, ma ọ bụ maka model nke gị, malite sava ma tinye adreesị ya.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -196,7 +196,7 @@ Opensky bụ n’efu. Iwu kọmputa na ụdị dị n’ime ya enweghị ụgw�
 
 ## Idozi nsogbu
 
-Olu so na Mac na Windows. N’ebe ahụ, a na-agbanwe okwu gị ka ọ bụrụ ederede na kọmputa gị na ndabara. Na mkparịta ụka na-aga n’ihu, olu gị na-aga AI ahụ. ChatGPT na-anụkwa gị ozugbo ma ọ bụrụ na **Turn speech into text on this computer** agbanyụrụ, dịka ọ dị na mbido na Linux. Lelee **Settings → Voice** tupu i kwuo okwu. Ọ bụrụ na agbanyụrụ maikrofon, mepee **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Olu so na Mac, Windows na Linux. N’ebe ahụ, a na-agbanwe okwu gị ka ọ bụrụ ederede na kọmputa gị na ndabara. Na mkparịta ụka na-aga n’ihu, olu gị na-aga AI ahụ. ChatGPT na-anụkwa gị ozugbo ma ọ bụrụ na **Turn speech into text on this computer** agbanyụrụ. Lelee **Settings → Voice** tupu i kwuo okwu. Ọ bụrụ na agbanyụrụ maikrofon, mepee **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

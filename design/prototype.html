@@ -3394,9 +3394,9 @@
           });
         },
         voice() {
-          if (S.os === "linux")
+          if (S.mute)
             return view(
-              `<div class="demo in" style="display:grid;place-items:center"><div class="micbig" style="animation:none">${I.mic}</div></div>${copy("Voice needs one more step", "The built-in voice isn’t in the Linux app yet. You can add it with a short guide, or type for now.")}${foot('<button class="link" data-a="novoice" style="margin-right:10px">Open the guide</button><button class="btn pri" data-a="novoice">Type for now</button>')}`,
+              `<div class="demo in" style="display:grid;place-items:center"><div class="micbig" style="animation:none">${I.mic}</div></div>${copy("Voice needs one more step", "This copy of Opensky came without speech. You can add it with a short guide, or type for now.")}${foot('<button class="link" data-a="novoice" style="margin-right:10px">Open the guide</button><button class="btn pri" data-a="novoice">Type for now</button>')}`,
             );
           const no = off("mic") && mac();
           view(
@@ -5665,9 +5665,12 @@
             ],
             [
               "linux-voice",
-              "Linux: voice",
-              "Honest about what isn’t built in yet.",
-              () => at("voice"),
+              "Linux: a copy without speech",
+              "Only if it was built without it, or your own server is off.",
+              () => {
+                S.mute = true;
+                at("voice");
+              },
               "linux",
             ],
             [

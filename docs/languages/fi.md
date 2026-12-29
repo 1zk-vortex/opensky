@@ -56,7 +56,7 @@ Esittelyssä Opensky löytää JB Hi-Fi -kaupasta vaaleanpunaisen Instax Mini 13
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Puhe kuuluu Mac- ja Windows-versioihin. Niissä puheesi muuttuu oletuksena tekstiksi omalla tietokoneellasi. Live-keskustelussa äänesi menee kyseiselle tekoälylle. Myös ChatGPT kuulee sinut suoraan, jos **Turn speech into text on this computer** on pois päältä, kuten se Linuxissa aluksi on. Katso **Settings → Voice** ennen kuin puhut. Jos mikrofoni on pois päältä, avaa **Settings → Access**.
+Puhe kuuluu Mac-, Windows- ja Linux-versioihin. Niissä puheesi muuttuu oletuksena tekstiksi omalla tietokoneellasi. Live-keskustelussa äänesi menee kyseiselle tekoälylle. Myös ChatGPT kuulee sinut suoraan, jos **Turn speech into text on this computer** on pois päältä. Katso **Settings → Voice** ennen kuin puhut. Jos mikrofoni on pois päältä, avaa **Settings → Access**.
 
 > [!IMPORTANT]
 > **Stop** — Lopeta istunto palkista tai ilmaisinalueen valikosta. Gemini Live ja MiniCPM Live lähettävät mikrofonin ääntä ja ensisijaisen näytön kuvaa myös hiljaisuuden aikana. MiniCPM käsittelee lähetteen paikallisesti. **Start listening when Opensky opens** — Kun asetus on käytössä, jakaminen alkaa heti Opensky-sovelluksen avautuessa. Sulje yksityiset ikkunat ja seuraa toimintoja. [Yksityisyys ja tietolähteet](../../SECURITY.md)
@@ -141,7 +141,7 @@ Pitemmät pyynnöt riippuvat mallista. Käytä monikielistä Whisperia offline-p
 ## Paikalliset mallit
 
 - **Keep it on this Mac** / **this PC** — Yksityinen ja maksuton yhden 1.9 GB:n latauksen jälkeen.
-- **Connect your own server** — Linuxissa tai omaa mallia varten käynnistä palvelin ja anna sen osoite. Puhe vaatii Linuxissa Whisperin.
+- **Connect your own server** — Linuxissa tai omaa mallia varten käynnistä palvelin ja anna sen osoite.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

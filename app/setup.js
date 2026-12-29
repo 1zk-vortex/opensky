@@ -210,7 +210,7 @@ const screens = {
         copy(
           tr("Voice needs one more step"),
           tr(
-            "The built-in voice isn’t in the Linux app yet. You can add it with a short guide, or type for now.",
+            "This copy of Opensky came without speech. You can add it with a short guide, or type for now.",
           ),
         ),
         foot(
