@@ -59,6 +59,7 @@ const {
   spokenStop,
   stopsListening,
   whisperLanguage,
+  onlyName,
 } = require("./languages");
 const { LocalCommands, folders, programs, validate } = require("./commands");
 const { saveFile } = require("./save-file");
@@ -74,12 +75,14 @@ const {
   whisperReady,
   discover,
   transcribe,
+  heardName,
   endpoint,
   usePackagedWhisper,
   expectLanguages,
   WhisperUnavailable,
 } = require("./local-services");
 const { WhisperServer } = require("./whisper");
+const { Wake } = require("./wake");
 const { Subscription, Server } = require("./codex");
 const { OpenRouter, OpenRouterText, catalog } = require("./openrouter");
 const { OpenAI, Google } = require("./openai");
@@ -344,6 +347,7 @@ function end(kind, data) {
     };
   }
   working = false;
+  if (kind !== "missed") ending = kind;
   // A message stays open if the next words weren't understood.
   if (kind === "notice") offers = [data.left, data.right].filter(Boolean);
   else if (kind === "paused")
@@ -781,8 +785,88 @@ const numbers = new Numbers({
   expire: () => {
     if (!busy && !voice) globalShortcut.unregister("Escape");
     if (!busy) end("note", tr("Numbers hidden."));
+    settle();
   },
 });
+// “Hey Opensky” opens the bar for somebody without a free hand. Until then
+// nobody but this computer hears a word, and it keeps none.
+const wake = new Wake({
+  read: (audio, signal) => heardName(audio, fetch, signal),
+  heard: () => awaken(),
+});
+// Whether the computer is locked, asleep or in use by somebody else.
+let away = false,
+  // What the bar was told about the microphone last.
+  earOpen = false;
+// Whether “Hey Opensky” began this. It then ends by itself, too.
+let called = false,
+  settleTimer,
+  // How the last request ended. An answer stays until it was read.
+  ending = "";
+// Whether the microphone stays on for it. The bar closes it while it listens
+// or works itself.
+function waits() {
+  return (
+    !!config.wake &&
+    config.voice !== false &&
+    !!whisper &&
+    !whisper.incomplete &&
+    !waylandOnly &&
+    !!config.onboarded &&
+    configured() &&
+    !setup?.active &&
+    !windowOnly.active &&
+    !away &&
+    ["ready", "test"].includes(permissionState().mic)
+  );
+}
+// Somebody just turned it on, so this is the moment to ask for the microphone.
+function allowWaiting() {
+  if (mac)
+    requestMicrophone(systemPreferences, openMicrophone).then(
+      refreshSettings,
+      () => {},
+    );
+  else if (windows && microphoneOff()) openMicrophone();
+}
+// Only macOS and Windows report it at once. Most Linux desktops tell logind.
+const screenLocked = () => powerMonitor.getSystemIdleState(3600) === "locked";
+async function locked() {
+  if (away || screenLocked()) return true;
+  const id = process.env.XDG_SESSION_ID;
+  if (!linux || !id) return false;
+  return promisify(execFile)(
+    "loginctl",
+    ["show-session", id, "--property=LockedHint", "--value"],
+    { timeout: 1000 },
+  ).then(
+    ({ stdout }) => stdout.trim() === "yes",
+    () => false,
+  );
+}
+function goAway(gone) {
+  away = gone;
+  if (gone) wake.stop();
+  refreshSettings();
+}
+async function awaken() {
+  const free = () => waits() && !voice && !busy && !reviewing() && !lesson;
+  if (!free() || (await locked()) || !free()) return wake.stop();
+  if (wake.woken) choose("listen");
+}
+// Nobody has to come and close the bar. After a while without a word it waits
+// for “Hey Opensky” again, unless there's still something to answer.
+function settle() {
+  clearTimeout(settleTimer);
+  if (!called) return;
+  settleTimer = setTimeout(() => {
+    if (!called || !voice || busy || reviewing()) return;
+    if (offers.length || naming || numbers.active) return;
+    const read = ["reply", "notice", "note"].includes(ending);
+    stop();
+    if (!read && !bar.isDestroyed()) hideBar();
+  }, 10000);
+}
 let numberedEpoch;
 async function navigate(command) {
   shortcuts.reset();
@@ -920,12 +1004,13 @@ function change(name, value) {
     return settings();
   }
   const next = setOption(config, name, value);
-  if (name === "autoListen" && value && config.voice === false)
+  if (["autoListen", "wake"].includes(name) && value && config.voice === false)
     throw Error("Turn on Voice first.");
   write(next);
   if (name === "oneWindow" || name === "shareControls") request = undefined;
   if (name === "automaticUpdates") updates.schedule(value);
   if (name === "show") applyPresence();
+  if (name === "wake" && value) allowWaiting();
   // These shape a session, so the next request starts a new one.
   if (
     [
@@ -997,6 +1082,8 @@ function settings() {
       direct: hearsDirectly(),
     }),
     packagedVoice: !!whisper,
+    wake: !!config.wake,
+    waits: (earOpen = waits()),
     onboarded: !!config.onboarded,
     setupStep: config.setupStep || "",
     platform: process.platform,
@@ -1027,6 +1114,9 @@ function chatHearing() {
 function refreshSettings() {
   if (waylandOnly) return;
   const data = settings();
+  if (!voice && !busy) presence?.setToolTip(restingTip());
+  // Its first words shouldn't have to wait for the speech program.
+  if (earOpen) whisper.start().catch(() => {});
   ui("prefs", data);
   setup?.send("prefs", data);
 }
@@ -1488,7 +1578,7 @@ function presenceState() {
     updates: !waylandOnly,
     updateReady: !!updates.ready,
     settings: !waylandOnly,
-    text: tr("Ready"),
+    text: tr(waits() ? "Waiting for “Hey Opensky”" : "Ready"),
   };
   if (waylandOnly) return state;
   const off = (text, label, id) =>
@@ -2040,7 +2130,9 @@ function stop(message = "", { listen = false } = {}) {
   voice = busy = waiting = holding = working = false;
   visibility?.cancelFocus?.();
   visibility?.restore(false);
-  presence?.setToolTip("Opensky");
+  wake.stop();
+  if (!again) called = false;
+  presence?.setToolTip(restingTip());
   globalShortcut.unregister("Escape");
   ui("reset");
   if (blocked) {
@@ -2049,6 +2141,10 @@ function stop(message = "", { listen = false } = {}) {
   } else if (message) problem(message);
   if (again) ui("again");
 }
+// What the icon says when there's nothing to do. An open microphone must never
+// be a surprise.
+const restingTip = () =>
+  waits() ? "Opensky · " + tr("Waiting for “Hey Opensky”") : "Opensky";
 function listeningTip() {
   return liveModels[provider()] || provider() === "minicpm"
     ? tr("Opensky · Sharing screen and microphone")
@@ -2104,7 +2200,7 @@ function finish(message, kind = "done") {
   guard.reset(numbers.active, { keepWarm: true });
   restPointer();
   visibility?.restore();
-  presence?.setToolTip(voice ? listeningTip() : "Opensky");
+  presence?.setToolTip(voice ? listeningTip() : restingTip());
   disarm();
   voiceHandoff = undefined;
   placed = undefined;
@@ -2112,6 +2208,7 @@ function finish(message, kind = "done") {
   if (holding === "interrupted") holding = "clicked";
   end(kind, message);
   ui("busy", false);
+  settle();
   if (!voice) {
     if (!numbers.active) globalShortcut.unregister("Escape");
     releaseScreen();
@@ -3453,6 +3550,7 @@ function connect() {
       };
       const button = spokenButton(text, offers);
       if (button >= 0) return inBar("press", button);
+      if (onlyName(text)) return inBar("listening");
       if (settingsCommand(text)) return inBar("pages", "main");
       if (desktopCommand(text) === "check") return inBar("pages", "access");
       if (naming)
@@ -3686,7 +3784,11 @@ ipcMain.on("audio", (_, bytes) => {
   if (!voice) return;
   // While a question is open, nothing said reaches the AI.
   if (reviewing()) answer?.audio(bytes);
-  else live?.audio(bytes);
+  else if (live)
+    for (const part of wake.follow(bytes, live.rate || 24000)) live.audio(part);
+});
+ipcMain.on("wake", (event, bytes) => {
+  if (event.sender === bar?.webContents && earOpen) wake.push(bytes);
 });
 ipcMain.handle("voice", async (event, automatic = false, trialId) => {
   if (event.sender !== bar?.webContents) return;
@@ -3746,6 +3848,7 @@ async function startListening(requested, automatic, again) {
   }
   if (requested !== epoch) return;
   if (!again) {
+    called = !!wake.woken;
     request = undefined;
     // Starting by hand closes the message that was open.
     offers = [];
@@ -3813,6 +3916,7 @@ async function startListening(requested, automatic, again) {
   ui("busy", false);
   presence?.setToolTip(listeningTip());
   watchEscape();
+  settle();
   return { capture: !compositor, rate: client.rate || 24000 };
 }
 // Prepare the local CLI during typing. No microphone, frames or prompt are sent.
@@ -4133,7 +4237,9 @@ async function computerCommand(task) {
   }
 }
 ipcMain.on("naming", (event, on) => {
-  if (fromBar(event)) naming = on === true;
+  if (!fromBar(event)) return;
+  naming = on === true;
+  settle();
 });
 ipcMain.on("command", (event, input, editor) => {
   if (!fromBar(event) || typeof input !== "string") return;
@@ -4396,6 +4502,8 @@ function cleanup() {
   clearTimeout(idleTimer);
   clearTimeout(escapeTimer);
   clearTimeout(clearMarks);
+  clearTimeout(settleTimer);
+  wake.stop();
   updates.close();
   driver.close?.();
   closeLabelWorker();
@@ -4534,6 +4642,8 @@ else
               button: card.done ? card.next : card.skip,
             },
           ),
+        opened: refreshSettings,
+        closed: refreshSettings,
         focusBar: (last) => {
           if (bar.isDestroyed() || busy || voice || reviewing()) return;
           bar.show();
@@ -4564,6 +4674,12 @@ else
       });
     presence = new Presence({ state: presenceState, choose, tr });
     applyPresence();
+    for (const event of ["lock-screen", "suspend", "user-did-resign-active"])
+      powerMonitor.on(event, () => goAway(true));
+    for (const event of ["unlock-screen", "user-did-become-active"])
+      powerMonitor.on(event, () => goAway(false));
+    // A computer that wakes up is usually still locked.
+    powerMonitor.on("resume", () => goAway(screenLocked()));
     if (!waylandOnly) updates.schedule(config.automaticUpdates);
     // macOS activates the app on its first launch. That must not reveal a
     // login start; a later Dock click still opens the bar.

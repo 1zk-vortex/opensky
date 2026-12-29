@@ -429,4 +429,4 @@ class Speech {
     }
   }
 }
-module.exports = { Speech, wave, isLoud, noTranscript };
+module.exports = { Speech, Room, wave, isLoud, noTranscript };

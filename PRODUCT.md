@@ -450,6 +450,10 @@ If the bundled Whisper takes 300 ms or more to warm up or transcribe a clip, Ope
 
 When Small starts in English and gives another language more than half the probability, it restores the full window for the second reading. An accent or a noise can make Small name another language for English words, so in the shorter window English words stay English unless the other language is clear. A built-in command or Stop in the other language is taken at once, and so is a language your computer is set to. Otherwise English keeps its words when it has at least a fifth of the probability, or when the full window hears English. If Automatic picks English with less than half the probability and hears a literal “type” command, Opensky withholds those words and lets you try again. The speech still interrupts work in progress. The language estimate cannot tell you whether a name or number was heard correctly.
 
+**Starting without a hand.** Turn on **Settings → Voice → Start with “Hey Opensky”**, and those words open the bar and start listening. You can go straight on: “Hey Opensky, open Chrome”. The microphone stays on for this, and your computer shows its sign for that the whole time. The words are recognized by the speech program that comes with Opensky, also if an AI hears you directly afterwards. That AI then gets what you say from “Hey Opensky” on.
+
+It works best after a short pause and without other people talking. With a Bluetooth headset, music can sound worse while its microphone is on. Choose another microphone in your system’s settings then. With computer voices, Small heard the phrase 165 of 168 times and Base 162, a third of them in loud noise. Neither heard it in 202 everyday sounds or 70 recordings of a person’s requests. “Hey, open Skype” sounds almost the same and can open the bar too. Anybody who can be heard can use it, also a video. What they ask for then follows the same rules as anything else you say, so paying and deleting still need the number on the screen.
+
 **Stopping by voice.** When Whisper turns your speech into text locally, say “Stop” or “Stop listening” on its own. The word for it in more than 60 languages works too, such as “¡Para!” or “停止”. So do “Stop, please”, “Hey Opensky, stop” and “Stop, stop!” (CMD-2). Opensky waits for the end of the sentence so you can still say “Stop the video”. During a spoken approval, “Stop” declines that action.
 
 While Opensky works on something, “Stop” ends that work, and it keeps listening for what you want instead. Say it again to end listening. “Stop listening” does both at once. Press **Stop** to end the session immediately, including when the AI hears you directly or speech recognition misses a word.
@@ -462,7 +466,7 @@ While Opensky works on something, “Stop” ends that work, and it keeps listen
 | **VOICE-2** | If speech is turned into text here and that fails, the request ends. Your sound is never sent to an AI instead. An expired local transcript or model reply can’t start an action, even if it arrives after the deadline. |
 | **VOICE-3** | Opening the bar starts listening. Hiding it, opening Settings with the mouse or the keyboard, or opening setup stops listening and sharing the screen. You can turn the first part off. |
 | **VOICE-4** | When an AI hears you directly, opening the bar doesn’t start listening, unless you turned that on yourself. |
-| **VOICE-5** | Opening at login never turns on the microphone. |
+| **VOICE-5** | Opening at login never turns on the microphone, unless you turned on “Hey Opensky”. |
 | **VOICE-6** | Opensky never saves your voice. |
 | **VOICE-7** | If it didn’t catch what you said, it lets you try again. It doesn’t guess. A short noise without words isn’t a request, so nothing is said about it. In Arabic, Chinese, Hindi, Japanese and Korean the speech model can hear words in a cough. So a sound without a voice is read twice there, and counts only if there are similar words both times, as in a whisper. An AI gets the words as they were recognized, and is told that one of them can be misheard. |
 | **VOICE-8** | If the microphone delivers nothing for 5 seconds, for example because it was unplugged, listening ends. A quiet room is fine. |
@@ -479,6 +483,9 @@ While Opensky works on something, “Stop” ends that work, and it keeps listen
 | **VOICE-19** | Words that Small writes only after its plain list of terms aren’t a request. When Small finds it at least 5% likely that nobody spoke, the clip must have words after the punctuated list too, or nothing was said. This check can take words away. It never adds or changes any, never holds back Stop and is never made for an answer to “Allow?”. If the check can’t be made, the request fails like any reading that failed. |
 | **VOICE-20** | A sound isn’t a request in another language. On **Automatic**, when a clip was read in English first and Whisper names another language for it, the words in that language count only if the English reading shows speech. With Small it has to have words that pass VOICE-19. With Base it mustn’t be a label that comes with at least 90% probability that nobody spoke. Stop in any language is taken at once, and an answer to “Allow?” keeps its own rules. |
 | **VOICE-21** | You can go on without a hand. If a spoken request pauses, fails or isn’t allowed, the message stays open and Opensky listens again. Say the name of one of its buttons, such as “Carry on” or “Try again”, or something new. Only the whole sentence names a button, and it does the same as a click. The name of a button is recognized on your computer and never sent to an AI. Listening doesn’t start again after you pressed Stop, took over with the keyboard or the mouse or hid the bar, without a microphone, or if a connection fails before you said anything. An AI that hears you directly gets your voice again only after a pause or a question, never after a lost connection. There you say what you want next, because it can’t press the buttons. |
+| **VOICE-22** | “Hey Opensky” is off until you turn it on. Until those words, only this computer hears you. It looks at the first 2.4 seconds after a pause, keeps nothing else and sends nothing. |
+| **VOICE-23** | The microphone doesn’t wait for “Hey Opensky” while the computer is locked or asleep, during setup or with **One window only**. A computer that’s locked never starts listening because of it. |
+| **VOICE-24** | What “Hey Opensky” started also ends by itself: after 10 seconds without a word, Opensky waits for it again. A question or a message with buttons stays open. |
 
 ### Screens
 
@@ -520,7 +527,7 @@ Opensky understands many short requests by itself. They run at once, don’t nee
 | Rule | What must stay true |
 | --- | --- |
 | **CMD-1** | The whole sentence has to match. “Scroll down and then send it” isn’t a built-in command, so it goes to your AI in one piece. When Gemini Live has heard exactly “open a new tab” before the first action, it can send only the open-tab shortcut, once. The transcript alone sends no keys and the usual reviews still apply. |
-| **CMD-2** | “Hey Opensky”, “can you” and “please” are fine, but not needed. The greeting can end with a comma, a period or an exclamation mark. “Hey Opensky” doesn’t turn on the microphone. |
+| **CMD-2** | “Hey Opensky”, “can you” and “please” are fine, but not needed. The greeting can end with a comma, a period or an exclamation mark. “Hey Opensky” turns on the microphone only if you chose that (VOICE-22). On its own it isn’t a request, so Opensky goes on listening. |
 | **CMD-3** | Built-in commands that you say or type run without a question, because you asked for exactly that. |
 | **CMD-4** | What comes after `type` is typed as it is, even if it looks like a command. |
 | **CMD-5** | “A little more” only works within 15 seconds of scrolling, and it scrolls the same way. If a typed follow-up pauses, **Carry on** and **Try again** keep that direction and run locally. |
@@ -962,7 +969,7 @@ Settings open inside the bar, one page at a time. If you move the bar to a short
 | Page | What you can change | Starts as |
 | --- | --- | --- |
 | **Your AI** | The account or key, the model, the speed with ChatGPT, live conversation | What you chose in setup |
-| **Voice** | On or off, the language, who hears you, listening when the bar opens | On, automatic, on your computer, listening. On Linux, the AI hears you if it can |
+| **Voice** | On or off, the language, who hears you, listening when the bar opens, starting with “Hey Opensky” | On, automatic, on your computer, listening, without “Hey Opensky”. On Linux, the AI hears you if it can |
 | **Ask before** | [When Opensky asks](#asking-first) | Only when it matters |
 | **Access** | [Each permission](#permissions), and one test for all of them | |
 | **Shortcut** | The keys that open Opensky | Ctrl + Space |
@@ -1014,6 +1021,7 @@ Settings open inside the bar, one page at a time. If you move the bar to a short
 <tr>
 <td align="center" width="33%"><img src="design/screens/settings-window.jpg" width="280" alt="One window only"><br>One window only<br><code>settings-window</code></td>
 <td align="center" width="33%"><img src="design/screens/settings-spoken.jpg" width="280" alt="Settings by voice"><br>Settings by voice<br><code>settings-spoken</code></td>
+<td align="center" width="33%"><img src="design/screens/settings-wake.jpg" width="280" alt="Start with “Hey Opensky”"><br>Start with “Hey Opensky”<br><code>settings-wake</code></td>
 </tr>
 </table>
 
@@ -1029,10 +1037,10 @@ The shortcut is Ctrl + Space. If that isn’t free, Opensky tries Alt + Space an
 
 | Rule | What must stay true |
 | --- | --- |
-| **HOME-1** | The menu only shows what works right now. While Opensky is busy, **Stop** is at the top. If the menu window closes or its contents crash, the next click recreates it with the current choices. A late error from the old menu can’t open another one. |
+| **HOME-1** | The menu only shows what works right now. While the microphone waits for “Hey Opensky”, the menu says so. While Opensky is busy, **Stop** is at the top. If the menu window closes or its contents crash, the next click recreates it with the current choices. A late error from the old menu can’t open another one. |
 | **HOME-2** | If something is off, the way to fix it comes first. |
 | **HOME-3** | Back, Escape, Cancel, Close and a failed save keep the previous shortcut working. If another app takes those keys while you’re recording, Settings shows **Not set**. Opensky warns you about keys already in use. A shortcut uses the letter or digit on the key, on any keyboard. On a Mac whose keyboard needs Shift for digits, such as a French one, Opensky asks for another key instead of one that would never arrive. Shift as the only modifier works with F1 through F24, so typing a capital letter won’t open the bar. |
-| **HOME-4** | Opening at login is your choice. Opensky then waits quietly: no bar, no microphone, no sharing. |
+| **HOME-4** | Opening at login is your choice. Opensky then waits quietly: no bar, no sharing, and no microphone unless you turned on “Hey Opensky”. |
 | **HOME-5** | **Quit Opensky** really quits, including its speech and AI programs. |
 | **HOME-6** | There’s only ever one Opensky running. Opening it again brings back the bar. |
 | **HOME-7** | On Mac, **Dock** and **Both** show the full Opensky app icon at launch and after opening a window. **Menu bar** hides it. If the Dock can’t appear, the menu stays available. |

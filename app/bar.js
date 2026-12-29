@@ -148,6 +148,7 @@ function refresh() {
   $("go").setAttribute("aria-label", $("go").title);
   if (mode === "listening") wave.start();
   else wave.stop();
+  wait();
   // The button that had the keyboard may just have gone.
   const at = document.activeElement;
   if (
@@ -405,8 +406,11 @@ function reset() {
   clearTimeout(audioTimer);
   context?.close();
   context = null;
+  handover?.context.close();
+  handover = null;
   stream?.getTracks().forEach((t) => t.stop());
   stream = null;
+  earless = false;
   voice = audioReady = busy = waiting = false;
   if (!["idle", "done", "paused"].includes(mode)) show("idle");
   refresh();
@@ -418,22 +422,88 @@ function stopListening() {
   reset();
   sky.send("stop");
 }
+const microphone = () =>
+  navigator.mediaDevices.getUserMedia({
+    audio: {
+      channelCount: 1,
+      echoCancellation: true,
+      noiseSuppression: true,
+    },
+  });
+// Reads a microphone in blocks of 20 ms, for as long as it's still wanted.
+async function readBlocks(context, source, { receive, failed, wanted }) {
+  await context.audioWorklet.addModule("audio.js");
+  if (!wanted()) return;
+  const processor = new AudioWorkletNode(context, "pcm");
+  processor.onprocessorerror = failed;
+  processor.port.onmessage = ({ data }) => receive(data);
+  context
+    .createMediaStreamSource(source)
+    .connect(processor)
+    .connect(context.destination);
+  await context.resume();
+}
+// The microphone that waits for “Hey Opensky”, if somebody turned that on. It's
+// open only while the bar neither listens nor works. Without a microphone it
+// tries again when one is connected.
+let ear = null,
+  handover = null,
+  earless = false;
+function wait() {
+  if (starting === version) return;
+  if (!prefs?.waits) earless = false;
+  if (prefs?.waits && !voice && !busy && !lesson && !earless) {
+    if (!ear) openEar();
+  } else closeEar();
+}
+function closeEar(mine = ear) {
+  if (ear === mine) ear = null;
+  mine?.context?.close();
+  mine?.stream?.getTracks().forEach((t) => t.stop());
+}
+async function openEar() {
+  const mine = (ear = {});
+  const wanted = () => ear === mine || handover === mine;
+  function failed() {
+    if (ear !== mine) return;
+    earless = true;
+    closeEar();
+  }
+  try {
+    mine.stream = await microphone();
+    if (!wanted()) return closeEar(mine);
+    mine.stream.getAudioTracks()[0].onended = failed;
+    mine.context = new AudioContext({ sampleRate: 16000 });
+    const receive = (data) => wanted() && sky.send("wake", data);
+    await readBlocks(mine.context, mine.stream, { receive, failed, wanted });
+  } catch {
+    failed();
+  }
+}
+// Listening takes the waiting microphone over as it is, or the first words
+// after “Hey Opensky” would be lost while another one opens. Until the first
+// sound arrives the new way, it goes on the old one.
+function takeOver() {
+  if (!ear?.context) return closeEar();
+  handover = ear;
+  ear = null;
+  return handover.stream;
+}
+navigator.mediaDevices?.addEventListener?.("devicechange", () => {
+  // Another one can be the default now.
+  earless = false;
+  closeEar();
+  wait();
+});
 let silent = false;
 async function startVoice(automatic, trialId) {
   const v = version;
   const session = await sky.invoke("voice", automatic, trialId);
   if (v !== version || !session) return;
   voice = true;
+  const kept = takeOver();
   show("listening");
-  const mic = await navigator.mediaDevices
-    .getUserMedia({
-      audio: {
-        channelCount: 1,
-        echoCancellation: true,
-        noiseSuppression: true,
-      },
-    })
-    .catch(() => null);
+  const mic = kept ?? (await microphone().catch(() => null));
   if (v !== version) {
     mic?.getTracks().forEach((t) => t.stop());
     return;
@@ -469,26 +539,24 @@ async function startVoice(automatic, trialId) {
   checkAudio();
   const rate = session.rate || 24000;
   context = new AudioContext({ sampleRate: rate });
-  await context.audioWorklet.addModule("audio.js");
-  if (v !== version) return;
-  const processor = new AudioWorkletNode(context, "pcm");
-  processor.onprocessorerror = audioFailed;
-  processor.port.onmessage = ({ data }) => {
+  function receive(data) {
     if (!voice || v !== version) return;
     if (data?.byteLength !== rate / 25) return audioFailed();
     lastBlock = performance.now();
+    handover?.context.close();
+    handover = null;
     if (!audioReady) {
       audioReady = true;
       refresh();
     }
     wave.set(loudness(data));
     sky.send("audio", data);
-  };
-  context
-    .createMediaStreamSource(stream)
-    .connect(processor)
-    .connect(context.destination);
-  await context.resume();
+  }
+  await readBlocks(context, stream, {
+    receive,
+    failed: audioFailed,
+    wanted: () => v === version,
+  });
   if (v === version && session.capture) {
     try {
       await capture();

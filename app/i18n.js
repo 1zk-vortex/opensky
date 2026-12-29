@@ -578,6 +578,11 @@ const korean = {
   "Say it instead of typing": "입력하는 대신 말하세요",
   "You can still type": "계속 입력할 수 있습니다",
   "Start listening when Opensky opens": "Opensky를 열 때 듣기 시작",
+  "Start with “Hey Opensky”": "“Hey Opensky”로 시작",
+  "Say it to begin without touching anything": "손을 대지 않고 말로 시작합니다",
+  "The microphone stays on. Only {computer} listens for it.":
+    "마이크가 계속 켜져 있습니다. {computer}에서만 이 말을 듣습니다.",
+  "Waiting for “Hey Opensky”": "“Hey Opensky”를 기다리는 중",
   "{service} hears you directly while you talk.":
     "말하는 동안 {service}에서 음성을 직접 듣습니다.",
   "Turn speech into text on {computer}": "{computer}에서 음성을 텍스트로 변환",
@@ -1633,6 +1638,11 @@ const simplifiedChinese = {
   "Say it instead of typing": "用说话代替打字",
   "You can still type": "你仍可以打字",
   "Start listening when Opensky opens": "打开 Opensky 时开始聆听",
+  "Start with “Hey Opensky”": "说“Hey Opensky”开始",
+  "Say it to begin without touching anything": "不用动手，说出来就能开始",
+  "The microphone stays on. Only {computer} listens for it.":
+    "麦克风会一直开着。只有{computer}在听这句话。",
+  "Waiting for “Hey Opensky”": "正在等待“Hey Opensky”",
   "{service} hears you directly while you talk.":
     "说话时，{service} 会直接听到你的声音。",
   "Turn speech into text on {computer}": "在{computer}上把语音转成文字",
@@ -2696,6 +2706,11 @@ const traditionalChinese = {
   "Say it instead of typing": "以語音代替打字",
   "You can still type": "你仍可以打字",
   "Start listening when Opensky opens": "開啟 Opensky 時開始聆聽",
+  "Start with “Hey Opensky”": "說「Hey Opensky」開始",
+  "Say it to begin without touching anything": "不用動手，說出來就能開始",
+  "The microphone stays on. Only {computer} listens for it.":
+    "麥克風會一直開著。只有{computer}在聽這句話。",
+  "Waiting for “Hey Opensky”": "正在等待「Hey Opensky」",
   "{service} hears you directly while you talk.":
     "說話時，{service} 會直接聽到你的聲音。",
   "Turn speech into text on {computer}": "在{computer}上把語音轉成文字",

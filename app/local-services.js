@@ -1,4 +1,9 @@
-const { spokenStop, whisperLanguage } = require("./languages");
+const {
+  afterName,
+  almostName,
+  spokenStop,
+  whisperLanguage,
+} = require("./languages");
 const { cleanTranscript, local } = require("./commands");
 const { numberCommand } = require("./controls/numbers");
 const { translate, language: interfaceLanguage } = require("./i18n");
@@ -801,6 +806,48 @@ async function transcribe(wav, request, signal, language, tr, clip) {
     clip.extraMs = (extra ?? 0) + checked;
   return text;
 }
+// Reads the first two seconds of what somebody says, only to find out if it's
+// “Hey Opensky”. Returns the words after it, or undefined for anything else.
+// The text goes nowhere. Without a list of names Whisper writes what it hears.
+// With “Hey Opensky” in mind it understands the phrase in a noisy room, but also
+// hears it in “Hey, open Skype”, so that only settles what was close already.
+async function heardName(wav, request, signal) {
+  if (!packaged) return;
+  const audio = Buffer.from(wav.split(",")[1], "base64");
+  if (onlyHiss(audio)) return;
+  const url = await ready("whisper", request, signal);
+  async function read(prompt) {
+    const form = new FormData();
+    form.append("file", new Blob([audio], { type: "audio/wav" }), "name.wav");
+    const fields = {
+      // Room for five seconds. One guess, whatever it says.
+      audio_ctx: 256,
+      temperature: "0",
+      temperature_inc: "0",
+      language: "en",
+      translate: "false",
+      no_timestamps: "true",
+      no_speech_thold: "2",
+      response_format: "json",
+      ...(prompt && { prompt }),
+    };
+    for (const [name, value] of Object.entries(fields))
+      form.append(name, value);
+    const res = await request(url + "/inference", {
+      method: "POST",
+      body: form,
+      redirect: "error",
+      signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]),
+    });
+    // Whoever said it will say it again.
+    const text = res.ok && (await res.json())?.text;
+    return typeof text === "string" ? plain(text) : "";
+  }
+  const text = await read();
+  const words = afterName(text);
+  if (words !== undefined || !almostName(text)) return words;
+  return afterName(await read("Hey Opensky."));
+}
 module.exports = {
   WhisperUnavailable,
   usePackagedWhisper,
@@ -816,5 +863,6 @@ module.exports = {
   studioModel,
   verifyOllama,
   transcribe,
+  heardName,
   timeoutError,
 };

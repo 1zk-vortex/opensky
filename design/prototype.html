@@ -4312,7 +4312,7 @@
         voice() {
           return page(
             "Voice",
-            `${line("Voice", S.voice ? "Say it instead of typing" : "You can still type", sw(S.voice, "voice", "Voice"))}${link("Language", ["Automatic", "English", "日本語", "Español", "العربية"][S.set.lang || 0], "", 'data-pg="lang"')}${line("Start listening when Opensky opens", "", sw(S.set.auto !== false, "auto", "Start listening when Opensky opens"))}${
+            `${line("Voice", S.voice ? "Say it instead of typing" : "You can still type", sw(S.voice, "voice", "Voice"))}${link("Language", ["Automatic", "English", "日本語", "Español", "العربية"][S.set.lang || 0], "", 'data-pg="lang"')}${line("Start listening when Opensky opens", "", sw(S.set.auto !== false, "auto", "Start listening when Opensky opens"))}${line("Start with “Hey Opensky”", S.set.wake ? `The microphone stays on. Only ${here()} listens for it.` : "Say it to begin without touching anything", sw(S.set.wake, "wake", "Start with “Hey Opensky”"))}${
               S.ai === "ChatGPT"
                 ? line(
                     `Turn speech into text on ${here()}`,
@@ -5927,6 +5927,15 @@
               "Voice",
               "On or off, the language, and where the sound goes.",
               () => sett("voice"),
+            ],
+            [
+              "settings-wake",
+              "Start with “Hey Opensky”",
+              "Off until somebody turns it on. Says that the microphone stays on.",
+              () => {
+                S.set.wake = 1;
+                sett("voice");
+              },
             ],
             [
               "settings-spoken",

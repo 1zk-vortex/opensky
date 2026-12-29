@@ -448,6 +448,18 @@ const pages = {
           prefs.autoListen,
           attempt((on) => set("autoListen", on)),
         ),
+      prefs.voice &&
+        prefs.packagedVoice &&
+        toggles(
+          tr("Start with “Hey Opensky”"),
+          prefs.wake
+            ? tr("The microphone stays on. Only {computer} listens for it.", {
+                computer: here(),
+              })
+            : tr("Say it to begin without touching anything"),
+          prefs.wake,
+          attempt((on) => set("wake", on)),
+        ),
       ...[hearing()].flat(),
     ];
   },

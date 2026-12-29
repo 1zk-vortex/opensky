@@ -1585,3 +1585,91 @@ test("pointing at the bar shows Settings without moving the microphone", async (
   get("prompt").oninput();
   assert.equal(bar.style.width, "320px");
 });
+
+// A microphone that tells whether it's still open.
+function microphones() {
+  const opened = [];
+  const getUserMedia = async () => {
+    const track = { stopped: 0, stop: () => track.stopped++ };
+    opened.push(track);
+    return { getAudioTracks: () => [track], getTracks: () => [track] };
+  };
+  return { opened, getUserMedia };
+}
+const soon = () => new Promise((resolve) => setTimeout(resolve, 5));
+
+test("the microphone waits for “Hey Opensky” only while the bar does nothing", async () => {
+  const { opened, getUserMedia } = microphones();
+  const prefs = { waits: true };
+  const { ui, sent, processors } = loadBar({ prefs, getUserMedia });
+  await soon();
+  assert.equal(opened.length, 0);
+  ui("busy", false);
+  ui("busy", false);
+  await soon();
+  assert.equal(opened.length, 1, "one microphone, however often it's drawn");
+  const sound = new ArrayBuffer(640);
+  processors[0].port.onmessage({ data: sound });
+  assert.deepEqual(sent, [["wake", sound]]);
+  ui("busy", true);
+  assert.equal(opened[0].stopped, 1);
+  processors[0].port.onmessage({ data: sound });
+  assert.equal(sent.length, 1);
+  ui("busy", false);
+  await soon();
+  assert.equal(opened.length, 2);
+  // Turned off, or the computer was locked.
+  prefs.waits = false;
+  ui("busy", false);
+  assert.equal(opened[1].stopped, 1);
+  await soon();
+  assert.equal(opened.length, 2);
+});
+
+test("listening takes over the waiting microphone without a gap", async () => {
+  const { opened, getUserMedia } = microphones();
+  const { ui, sent, processors } = loadBar({
+    prefs: { waits: true },
+    getUserMedia,
+  });
+  ui("busy", false);
+  await soon();
+  ui("listen");
+  await soon();
+  assert.equal(opened.length, 1, "it never opens another one");
+  assert.equal(processors.length, 2);
+  const old = new ArrayBuffer(640);
+  const sound = new ArrayBuffer(960);
+  // Until the first sound comes the new way, the old way goes on.
+  processors[0].port.onmessage({ data: old });
+  processors[1].port.onmessage({ data: sound });
+  processors[0].port.onmessage({ data: old });
+  processors[1].port.onmessage({ data: sound });
+  assert.deepEqual(
+    sent.map(([name]) => name),
+    ["wake", "audio", "audio"],
+  );
+  assert.equal(opened[0].stopped, 0);
+  // Afterwards it waits again, with a new one.
+  ui("reset");
+  assert.equal(opened[0].stopped, 1);
+  await soon();
+  assert.equal(opened.length, 2);
+});
+
+test("without a microphone it doesn't keep asking for one", async () => {
+  let asked = 0;
+  const { ui, text } = loadBar({
+    prefs: { waits: true },
+    getUserMedia: async () => {
+      asked++;
+      throw Error("NotFoundError");
+    },
+  });
+  for (let i = 0; i < 5; i++) {
+    ui("busy", false);
+    await soon();
+  }
+  assert.equal(asked, 1);
+  assert.equal(text("sheet"), "", "nobody asked, so it says nothing");
+});
