@@ -408,6 +408,78 @@ test("a new key for the same service keeps the model somebody chose", async () =
   }
 });
 
+test("retrying a server check keeps the chosen model until the connection changes", async () => {
+  const root = "http://localhost:11434/v1";
+  for (const edit of ["", "address", "key", "removed"]) {
+    const tests = [];
+    let selected, choose, saved;
+    const fields = [];
+    const page = renderSetup(
+      {
+        platform: "win32",
+        onboarded: true,
+        customBaseUrl: root,
+        models: { custom: "previous" },
+      },
+      async (name, address, key, model) => {
+        if (name === "connect") return (saved = address);
+        if (name !== "inspectServer") return new Promise(() => {});
+        if (model) {
+          tests.push(model);
+          if (tests.length === 1) throw Error("No answer from this address.");
+          return { models: [{ id: model, sees: true }] };
+        }
+        const ids = ["first", "previous"];
+        // The refreshed list can put the choice past the first 40.
+        if (tests.length) for (let i = 0; i < 40; i++) ids.push("model-" + i);
+        if (!tests.length || edit !== "removed") ids.push("chosen");
+        return {
+          root: address,
+          deferred: true,
+          models: ids.map((id) => ({ id, sees: null })),
+        };
+      },
+    );
+    const element = page.h;
+    Object.assign(page, {
+      safe() {},
+      choices(_, options, value, change) {
+        assert.ok(options.some((o) => o.value === value && !o.disabled));
+        selected = value;
+        choose = change;
+      },
+      h(tag, ...args) {
+        const node = {
+          ...element(tag, ...args),
+          value: "",
+          replaceChildren() {},
+        };
+        if (tag.startsWith("input")) fields.push(node);
+        return node;
+      },
+    });
+    page.emit("go", "server");
+    await page.button.onclick();
+    choose("chosen");
+    await page.button.onclick();
+    assert.equal(page.button.textContent, "Try again");
+    assert.equal(saved, undefined);
+    if (edit === "address" || edit === "key") {
+      const field = fields[edit === "address" ? 0 : 1];
+      field.value = edit === "address" ? "http://localhost:1234/v1" : "test";
+      field.oninput();
+    }
+    await page.button.onclick();
+    const expected =
+      edit === "address" ? "first" : edit ? "previous" : "chosen";
+    assert.equal(selected, expected);
+    assert.deepEqual(tests, ["chosen"]);
+    await page.button.onclick();
+    assert.deepEqual(tests, ["chosen", expected]);
+    assert.equal(saved.model, expected);
+  }
+});
+
 test("a new key for the same server keeps the model somebody chose", async () => {
   const root = "https://gateway.example.com/v1";
   const many = Array.from({ length: 60 }, (_, i) => ({

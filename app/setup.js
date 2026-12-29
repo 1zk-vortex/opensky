@@ -905,7 +905,11 @@ const screens = {
         named.value = "";
         // The same server again doesn't change the model somebody chose.
         const had = root === prefs.customBaseUrl && prefs.models?.custom;
-        const visible = models.filter((m, i) => i < 40 || m.id === had);
+        // A retry can bring the same models back in a different order.
+        // Editing the key or address already cleared the unsaved choice.
+        const visible = models.filter(
+          (m, i) => i < 40 || m.id === had || m.id === chosen,
+        );
         function showModels() {
           const first = visible.find((m) => m.sees !== false);
           if (!first)
@@ -914,9 +918,9 @@ const screens = {
             );
           tag.replaceChildren(h("i.st.ok"), tr("Connected"));
           key.hidden = true;
-          chosen = (
-            visible.find((m) => m.id === had && m.sees !== false) || first
-          ).id;
+          const available = (id) =>
+            visible.find((m) => m.id === id && m.sees !== false);
+          chosen = (available(chosen) || available(had) || first).id;
           below.replaceChildren(
             choices(
               tr("Model"),
