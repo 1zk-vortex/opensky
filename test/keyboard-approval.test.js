@@ -1139,6 +1139,37 @@ test("X11 still allows Tab in the same window, with or without review", async ()
   }
 });
 
+test("X11 checks the original window after waiting for a spare key", async () => {
+  for (const change of ["switch", "stop", "same"]) {
+    const desk = desktop("linux", null, { x11: true });
+    const native = linux(
+      { DISPLAY: ":7" },
+      async (file, args, text) => {
+        assert.equal(file, "xdotool");
+        if (args[0] === "getwindowfocus") return desk.focus;
+        assert.equal(args[0], "type");
+        desk.keys.push([desk.focus, text]);
+      },
+      async (_, send) => {
+        if (change === "switch") desk.focus = "99";
+        if (change === "stop") desk.stop();
+        await send(true);
+      },
+    );
+    desk.focus = "42";
+    desk.driver.keyboardTarget = native.keyboardTarget;
+    desk.driver.type = native.type;
+    const pending = desk.act([{ action: "type", text: "…" }], true);
+    if (change === "same") await pending;
+    else
+      await assert.rejects(
+        pending,
+        change === "stop" ? /aborted|Cancelled/ : /target changed/,
+      );
+    assert.deepEqual(desk.keys, change === "same" ? [["42", "…"]] : []);
+  }
+});
+
 test("X11 checks for Stop, another window and a stale screen between characters", async () => {
   for (const [why, error] of [
     ["switched", /target changed/],

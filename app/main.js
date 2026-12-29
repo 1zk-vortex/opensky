@@ -3206,7 +3206,14 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
           const start = performance.now();
           await checkKeys();
           signal.throwIfAborted();
-          await driver.type(character, signal, target, check);
+          // On X11, assigning a spare key can outlast the focus check above.
+          // Hyprland already checks the target after its callback.
+          await driver.type(
+            character,
+            signal,
+            target,
+            driver.x11 ? checkKeys : check,
+          );
           if (!localOnly && token === epoch)
             live?.typingPause?.(performance.now() - start + gap);
           await delay(gap);
