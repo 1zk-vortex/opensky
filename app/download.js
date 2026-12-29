@@ -71,7 +71,7 @@ async function attempt(item, file, { signal, progress, request = fetch } = {}) {
       clearTimeout(timer);
       timer = setTimeout(() => stalled.abort(), 30000);
     };
-    const handle = await fs.promises.open(part, "a");
+    let handle = await fs.promises.open(part, "a");
     try {
       signal?.throwIfAborted();
       alive();
@@ -83,7 +83,11 @@ async function attempt(item, file, { signal, progress, request = fetch } = {}) {
       if (new URL(response.url || url).protocol !== "https:")
         throw new DownloadError("failed");
       if (have && response.status === 200) {
-        await handle.truncate(0);
+        // Windows can't truncate an append-only handle. Write from the start
+        // without losing the saved tail if the connection drops again.
+        await handle.close();
+        handle = await fs.promises.open(part, "r+");
+        signal?.throwIfAborted();
         have = 0;
       } else if (response.status !== (have ? 206 : 200))
         throw new DownloadError(

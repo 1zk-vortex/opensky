@@ -827,6 +827,50 @@ test("a cancelled resume keeps its partial file if the server ignores the range"
   assert.deepEqual(fs.readFileSync(file + ".part"), first);
 });
 
+for (const interruption of ["cancel", "disconnect", "short body"]) {
+  test(`a server restarting from zero keeps saved progress on ${interruption}`, async (t) => {
+    const file = path.join(folder(t), "model");
+    const partial = body.subarray(0, 100);
+    fs.writeFileSync(file + ".part", partial);
+    const controller = new AbortController();
+    const ranges = [];
+    let started = false;
+    async function* restarted() {
+      started = true;
+      if (interruption === "cancel") controller.abort();
+      if (interruption === "disconnect") throw Error("offline");
+      yield body.subarray(0, 30);
+    }
+    await assert.rejects(
+      download(item, file, {
+        signal: controller.signal,
+        request: async (_, { headers }) => {
+          ranges.push(headers.Range);
+          return { status: 200, body: restarted() };
+        },
+      }),
+      { kind: interruption === "cancel" ? "cancelled" : "stopped" },
+    );
+    assert.ok(started);
+    assert.deepEqual(fs.readFileSync(file + ".part"), partial);
+    await download(item, file, {
+      request: async (_, { headers }) => {
+        ranges.push(headers.Range);
+        return reply(body.subarray(100), 206);
+      },
+    });
+    assert.deepEqual(ranges, ["bytes=100-", "bytes=100-"]);
+    assert.deepEqual(fs.readFileSync(file), body);
+  });
+}
+
+test("a full restart replaces the old prefix when the server ignores the range", async (t) => {
+  const file = path.join(folder(t), "model");
+  fs.writeFileSync(file + ".part", Buffer.alloc(100));
+  await download(item, file, { request: async () => reply(body) });
+  assert.deepEqual(fs.readFileSync(file), body);
+});
+
 test("an oversized response discards the partial model before a clean retry", async (t) => {
   for (const resumed of [false, true]) {
     const file = path.join(folder(t), "model");
