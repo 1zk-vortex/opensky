@@ -978,6 +978,26 @@ for (const platform of ["win32", "darwin", "linux"]) {
   );
 }
 
+test("Stop during a Hyprland double-click prevents the second click", async () => {
+  const { desk } = hyprland();
+  const started = Promise.withResolvers();
+  const done = Promise.withResolvers();
+  desk.driver.click = linux(
+    { HYPRLAND_INSTANCE_SIGNATURE: "test" },
+    async (file, args) => {
+      desk.clicks.push([file, ...args]);
+      started.resolve();
+      await done.promise;
+    },
+  ).click;
+  const pending = desk.act([{ ...click, action: "double_click" }]);
+  await Promise.race([started.promise, pending]);
+  desk.stop();
+  done.resolve();
+  await assert.rejects(pending, /aborted|Cancelled/);
+  assert.deepEqual(desk.clicks, [["wlrctl", "pointer", "click", "left"]]);
+});
+
 test("Hyprland keeps native typing bound to the reviewed client between characters", async () => {
   for (const changed of ["xwayland", "owner", "focus", "none"]) {
     const desk = desktop("linux");
@@ -1136,6 +1156,37 @@ test("X11 still allows Tab in the same window, with or without review", async ()
     ]);
     // Tab is navigation. Only the model's typing needs a question.
     assert.deepEqual(desk.approvals, local ? [] : ["type"]);
+  }
+});
+
+test("X11 checks the original window after waiting for a spare key", async () => {
+  for (const change of ["switch", "stop", "same"]) {
+    const desk = desktop("linux", null, { x11: true });
+    const native = linux(
+      { DISPLAY: ":7" },
+      async (file, args, text) => {
+        assert.equal(file, "xdotool");
+        if (args[0] === "getwindowfocus") return desk.focus;
+        assert.equal(args[0], "type");
+        desk.keys.push([desk.focus, text]);
+      },
+      async (_, send) => {
+        if (change === "switch") desk.focus = "99";
+        if (change === "stop") desk.stop();
+        await send(true);
+      },
+    );
+    desk.focus = "42";
+    desk.driver.keyboardTarget = native.keyboardTarget;
+    desk.driver.type = native.type;
+    const pending = desk.act([{ action: "type", text: "…" }], true);
+    if (change === "same") await pending;
+    else
+      await assert.rejects(
+        pending,
+        change === "stop" ? /aborted|Cancelled/ : /target changed/,
+      );
+    assert.deepEqual(desk.keys, change === "same" ? [["42", "…"]] : []);
   }
 });
 

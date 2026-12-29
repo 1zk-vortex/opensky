@@ -243,6 +243,12 @@ function windows() {
     const name = Buffer.alloc(128);
     return name.toString("utf16le", 0, classOf(window, name, 64) * 2);
   };
+  // The taskbar can have the keyboard while it moves between apps. Hidden
+  // icons open in a separate window that belongs to the taskbar too.
+  const taskbar = (name) =>
+    /^(?:Shell_(?:Secondary)?TrayWnd|NotifyIconOverflowWindow|TopLevelWindowForOverflowXamlIsland)$/.test(
+      name,
+    );
   const rectangle = (buffer, at = 0) => {
     const [left, top, right, bottom] = [0, 4, 8, 12].map((n) =>
       buffer.readInt32LE(at + n),
@@ -300,12 +306,7 @@ function windows() {
   return {
     active,
     focus,
-    // The taskbar has the keyboard for a moment while it moves between apps.
-    // The icons that don't fit on it open in a window of their own.
-    passing: (window) =>
-      /^(?:Shell_(?:Secondary)?TrayWnd|NotifyIconOverflowWindow|TopLevelWindowForOverflowXamlIsland)$/.test(
-        className(window),
-      ),
+    passing: (window) => taskbar(className(window)),
     standing,
     cloaked,
     // The app window people see on top, which is the one they used last. Null
@@ -316,10 +317,10 @@ function windows() {
         if (!standing(window)) continue;
         // Topmost, tool window, or one that never takes the keyboard.
         if (long(window, -20) & (8 | 0x80 | 0x08000000)) continue;
+        const name = className(window);
         if (
-          /^(?:Progman|WorkerW|Windows\.UI\.Core\.CoreWindow)$/.test(
-            className(window),
-          )
+          taskbar(name) ||
+          /^(?:Progman|WorkerW|Windows\.UI\.Core\.CoreWindow)$/.test(name)
         )
           continue;
         const pid = Buffer.alloc(4);
@@ -471,7 +472,18 @@ function windows() {
           throw Error("Paused · The target changed. Ask again.");
       }
       const size = events.length / 40;
-      if (send(size, events, 40) !== size) throw Error(blocked);
+      const accepted = send(size, events, 40);
+      if (accepted !== size) {
+        // A move followed by down/up pairs stops on a press at 2 or 4.
+        // Try just its release before the pointer goes back.
+        if (accepted > 0 && accepted < size && accepted % 2 === 0) {
+          const at = accepted * 40;
+          try {
+            send(1, events.subarray(at, at + 40), 40);
+          } catch {}
+        }
+        throw Error(blocked);
+      }
       // Windows reports the button itself, whichever way they are swapped.
       if (count > 1) held.twice(flag === 8 ? 2 : 1);
     },

@@ -131,6 +131,7 @@ const modelId = /^[^\p{Cc}]{1,256}$/u;
 class Busy extends Refused {}
 
 async function serverRequest(root, path, key, request, data, ms = 8000) {
+  const signal = AbortSignal.timeout(ms);
   const response = await request(root + path, {
     ...(data ? { method: "POST", body: JSON.stringify(data) } : {}),
     headers: {
@@ -138,7 +139,7 @@ async function serverRequest(root, path, key, request, data, ms = 8000) {
       ...(data ? { "Content-Type": "application/json" } : {}),
     },
     redirect: "error",
-    signal: AbortSignal.timeout(ms),
+    signal,
   });
   if (response.status === 401 || response.status === 403)
     throw new Refused(
@@ -146,7 +147,7 @@ async function serverRequest(root, path, key, request, data, ms = 8000) {
     );
   // Not 500. Some servers answer that when a model can’t take pictures.
   const limit = response.status === 402 || response.status === 429;
-  if (data && (limit || response.status > 501))
+  if (data && (limit || response.status === 408 || response.status > 501))
     throw new Busy(
       key && limit
         ? "{service} accepted the key, but the account is out of credit or over its limit."
@@ -157,9 +158,15 @@ async function serverRequest(root, path, key, request, data, ms = 8000) {
     throw Object.assign(Error("The server returned " + response.status), {
       status: response.status,
     });
-  return response.json().catch(() => {
-    throw new Unusable();
-  });
+  // The deadline covers the whole reply. Reading the body can report a
+  // generic AbortError even when the request timed out.
+  return response
+    .json()
+    .catch((error) => {
+      if (error?.name === "TimeoutError") throw error;
+      throw new Unusable();
+    })
+    .finally(() => signal.throwIfAborted());
 }
 async function look(root, model, key, request) {
   const ask = (limit) =>
@@ -291,7 +298,8 @@ async function inspectServer(address, key, request = fetch, name = "") {
       (sees) => ({ sees }),
       (error) => {
         // Setup tests this one again before it replaces a connection.
-        if (error instanceof Busy) return { sees: null, busy: true };
+        if (error instanceof Busy || error?.name === "TimeoutError")
+          return { sees: null, busy: true };
         if (error instanceof Refused) refused.push(error);
         return { sees: false };
       },

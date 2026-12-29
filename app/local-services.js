@@ -577,13 +577,19 @@ async function transcribe(wav, request, signal, language, tr, clip) {
     }).catch((error) => {
       if (error.message !== "fetch failed") throw timeout(error);
       if (requestSignal.aborted) throw timeout(requestSignal.reason);
-      if (server?.crowded) throw Error(memoryFull);
+      // While memory is full, it may only need a moment. The second time in a
+      // row it takes no connections any more, and a new one has to.
+      if (server?.crowded && server.lost !== url) {
+        server.lost = url;
+        throw Error(memoryFull);
+      }
       // Our own program can still be running when nobody answers there.
       throw failed(
         "Local Whisper disconnected. Restart whisper-server and try again.",
       );
     });
     if (requestSignal.aborted) throw timeout(requestSignal.reason);
+    if (server) server.lost = null;
     if (!res.ok)
       throw failed("Local speech recognition failed. Check whisper-server.");
     const data = await res.json().catch((error) => {
