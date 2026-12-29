@@ -308,6 +308,44 @@ test("one listed model that refuses the key doesn't hide the others", async () =
   // that the key is wrong.
   await assert.rejects(inspect(listed), /needs a key, or didn’t accept/);
 });
+test("a limit inside the picture reply keeps the model available for another check", async () => {
+  const inspect = (reply, name, key = "synthetic") =>
+    inspectServer(
+      "https://gateway.example.com/v1",
+      key,
+      async (url) =>
+        Response.json(
+          url.endsWith("/models") ? { data: [{ id: "vision" }] } : reply,
+        ),
+      name,
+    );
+  const limited =
+    "gateway.example.com accepted the key, but the account is out of credit or over its limit.";
+  const down = "gateway.example.com isn’t answering. Try again soon.";
+  for (const [code, message] of [
+    [402, limited],
+    ["429", limited],
+    ["rate_limit_exceeded", limited],
+    ["insufficient_quota", limited],
+    [503, down],
+  ]) {
+    const error = { code, message: "private" };
+    for (const reply of [{ error }, { choices: [{ error }] }]) {
+      assert.deepEqual((await inspect(reply)).models, [
+        { id: "vision", sees: null, busy: true },
+      ]);
+      await assert.rejects(inspect(reply, "vision"), { message });
+      await assert.rejects(inspect(reply, "vision", ""), { message: down });
+    }
+  }
+  for (const code of [500, 501, 600, "unsupported", "server_error"]) {
+    const reply = { error: { code } };
+    assert.deepEqual((await inspect(reply)).models, [
+      { id: "vision", sees: false },
+    ]);
+    await assert.rejects(inspect(reply, "vision"), /usable answer/);
+  }
+});
 test("a busy server or an empty account says nothing about a model", async () => {
   const listed = ["a-vl", "b-vl", "c-text"];
   const inspect = (status, failing, name, key = "synthetic") =>
