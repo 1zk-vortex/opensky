@@ -46,7 +46,7 @@ Shakira amavugurura muri tray cyangwa muri **Settings → More → Updates**. Op
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Ijwi ririmo kuri Mac na Windows. Aho, ibyo uvuga bisanzwe bihinduka inyandiko kuri mudasobwa yawe. Mu kiganiro cy’ako kanya, ijwi ryawe rijya kuri iyo AI. ChatGPT na yo irakumva mu buryo butaziguye iyo **Turn speech into text on this computer** izimije, nk’uko biba bimeze mu ntangiriro kuri Linux. Reba **Settings → Voice** mbere yo kuvuga. Niba mikoro izimije, fungura **Settings → Access**.
+Ijwi ririmo kuri Mac, Windows na Linux. Aho, ibyo uvuga bisanzwe bihinduka inyandiko kuri mudasobwa yawe. Mu kiganiro cy’ako kanya, ijwi ryawe rijya kuri iyo AI. ChatGPT na yo irakumva mu buryo butaziguye iyo **Turn speech into text on this computer** izimije. Reba **Settings → Voice** mbere yo kuvuga. Niba mikoro izimije, fungura **Settings → Access**.
 
 ### Koresha ururimi rwawe
 
@@ -142,7 +142,7 @@ Muri videwo Opensky yabonye Instax Mini 13 y’iroza kuri JB Hi-Fi, ifungura ibi
 ## Moderi zikora kuri mudasobwa
 
 - **Keep it on this Mac** / **this PC** — Ni ibanga kandi ni ubuntu nyuma yo gukurura 1.9 GB inshuro imwe.
-- **Connect your own server** — Kuri Linux, cyangwa kuri moderi yawe bwite, tangiza seriveri wandike aderesi yayo. Ijwi kuri Linux rikenera Whisper.
+- **Connect your own server** — Kuri Linux, cyangwa kuri moderi yawe bwite, tangiza seriveri wandike aderesi yayo.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -196,7 +196,7 @@ Opensky ni ubuntu. Amabwiriza na moderi bya mudasobwa nta kiguzi cya API. ChatGP
 
 ## Gukemura ibibazo
 
-Ijwi ririmo kuri Mac na Windows. Aho, ibyo uvuga bisanzwe bihinduka inyandiko kuri mudasobwa yawe. Mu kiganiro cy’ako kanya, ijwi ryawe rijya kuri iyo AI. ChatGPT na yo irakumva mu buryo butaziguye iyo **Turn speech into text on this computer** izimije, nk’uko biba bimeze mu ntangiriro kuri Linux. Reba **Settings → Voice** mbere yo kuvuga. Niba mikoro izimije, fungura **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Ijwi ririmo kuri Mac, Windows na Linux. Aho, ibyo uvuga bisanzwe bihinduka inyandiko kuri mudasobwa yawe. Mu kiganiro cy’ako kanya, ijwi ryawe rijya kuri iyo AI. ChatGPT na yo irakumva mu buryo butaziguye iyo **Turn speech into text on this computer** izimije. Reba **Settings → Voice** mbere yo kuvuga. Niba mikoro izimije, fungura **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

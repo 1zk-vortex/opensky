@@ -58,7 +58,7 @@ Demonstrācijā Opensky atrod rozā Instax Mini 13 veikalā JB Hi-Fi, atver atsa
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Balss ir iekļauta Mac un Windows versijās. Tur runa pēc noklusējuma tiek pārvērsta tekstā jūsu datorā. Tiešajā sarunā jūsu balss nonāk pie attiecīgā MI. Arī ChatGPT dzird jūs tieši, ja **Turn speech into text on this computer** ir izslēgts, kā tas sākumā ir Linux. Pirms runājat, apskatiet **Settings → Voice**. Ja mikrofons ir izslēgts, atveriet **Settings → Access**.
+Balss ir iekļauta Mac, Windows un Linux versijās. Tur runa pēc noklusējuma tiek pārvērsta tekstā jūsu datorā. Tiešajā sarunā jūsu balss nonāk pie attiecīgā MI. Arī ChatGPT dzird jūs tieši, ja **Turn speech into text on this computer** ir izslēgts. Pirms runājat, apskatiet **Settings → Voice**. Ja mikrofons ir izslēgts, atveriet **Settings → Access**.
 
 > [!IMPORTANT]
 > Poga **Stop** beidz sesiju. Ja darbojas globālie īsinājumtaustiņi, divreiz nospiežot <kbd>Esc</kbd> vienas sekundes laikā, paslēpsiet arī joslu.
@@ -144,7 +144,7 @@ Izmēģiniet arī šīs komandas angļu valodā. [`open downloads` · `next tab`
 ## Darbs bezsaistē
 
 - **Keep it on this Mac** / **this PC** — Privāti un bez maksas pēc vienas 1.9 GB lejupielādes.
-- **Connect your own server** — Linux sistēmā vai savam modelim palaidiet serveri un ievadiet tā adresi. Balsij Linux sistēmā vajag Whisper.
+- **Connect your own server** — Linux sistēmā vai savam modelim palaidiet serveri un ievadiet tā adresi.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

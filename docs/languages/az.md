@@ -46,7 +46,7 @@ Yeniləmələri sistem panelində və ya **Settings → More → Updates** bölm
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Səs Mac və Windows-a daxildir. Orada danışığınız standart olaraq kompüterinizdə mətnə çevrilir. Canlı söhbətdə səsiniz həmin süni intellektə gedir. **Turn speech into text on this computer** söndürülübsə, ChatGPT də sizi birbaşa eşidir. Linux-da əvvəlcə belədir. Danışmazdan əvvəl **Settings → Voice** bölməsinə baxın. Mikrofon söndürülübsə, **Settings → Access** açın.
+Səs Mac, Windows və Linux-a daxildir. Orada danışığınız standart olaraq kompüterinizdə mətnə çevrilir. Canlı söhbətdə səsiniz həmin süni intellektə gedir. **Turn speech into text on this computer** söndürülübsə, ChatGPT də sizi birbaşa eşidir. Danışmazdan əvvəl **Settings → Voice** bölməsinə baxın. Mikrofon söndürülübsə, **Settings → Access** açın.
 
 ### Öz dilinizdə istifadə
 
@@ -142,7 +142,7 @@ Nümayişdə Opensky JB Hi-Fi-də çəhrayı Instax Mini 13 tapır, rəyləri a�
 ## Yerli modellər
 
 - **Keep it on this Mac** / **this PC** — Bir dəfəlik 1.9 GB yükləmədən sonra məxfi və pulsuzdur.
-- **Connect your own server** — Linux-da və ya öz modeliniz üçün server başladın və ünvanını daxil edin. Linux-da səs üçün Whisper lazımdır.
+- **Connect your own server** — Linux-da və ya öz modeliniz üçün server başladın və ünvanını daxil edin.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -196,7 +196,7 @@ Opensky pulsuzdur, yerli model və əmrlərdə API xərci yoxdur. ChatGPT Codex 
 
 ## Nasazlıqlar
 
-Səs Mac və Windows-a daxildir. Orada danışığınız standart olaraq kompüterinizdə mətnə çevrilir. Canlı söhbətdə səsiniz həmin süni intellektə gedir. **Turn speech into text on this computer** söndürülübsə, ChatGPT də sizi birbaşa eşidir. Linux-da əvvəlcə belədir. Danışmazdan əvvəl **Settings → Voice** bölməsinə baxın. Mikrofon söndürülübsə, **Settings → Access** açın. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Səs Mac, Windows və Linux-a daxildir. Orada danışığınız standart olaraq kompüterinizdə mətnə çevrilir. Canlı söhbətdə səsiniz həmin süni intellektə gedir. **Turn speech into text on this computer** söndürülübsə, ChatGPT də sizi birbaşa eşidir. Danışmazdan əvvəl **Settings → Voice** bölməsinə baxın. Mikrofon söndürülübsə, **Settings → Access** açın. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

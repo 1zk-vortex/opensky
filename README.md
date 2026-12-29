@@ -4,7 +4,7 @@
 
 # The best open-source alternative to OpenAI Skydive
 
-**Opensky is a free AI desktop agent for macOS, Windows and Linux.** Tell it what to do by voice or text. It can open apps, point to buttons, click, scroll and type across windows. Sign in with ChatGPT, use your own API key, or [keep everything on your computer](docs/local.md). Voice works as soon as you install it on Mac and Windows.
+**Opensky is a free AI desktop agent for macOS, Windows and Linux.** Tell it what to do by voice or text. It can open apps, point to buttons, click, scroll and type across windows. Sign in with ChatGPT, use your own API key, or [keep everything on your computer](docs/local.md). Voice works as soon as you install it.
 
 **[Download Opensky](#download)** · [33-second demo](https://saadkamal.github.io/opensky/#demo) · [Quick start](#quick-start) · [Compare with Skydive](#opensky-vs-openai-skydive) · [FAQ](#frequently-asked-questions) · [74 languages](docs/languages/README.md)
 
@@ -43,7 +43,7 @@
 
 **Try it without an account or API key.** When setup asks you to choose an AI, press **Decide later** and finish. Type `label Hello` in the bar and press Enter. A label appears on your screen. Next, type `open downloads` to open your Downloads folder. Both commands run on your computer.
 
-**Voice is included on Mac and Windows.** Setup asks for your microphone and tries it with you. By default, speech becomes text on your computer. With a live conversation, your voice goes to the AI you chose. **Settings → Voice** shows who hears you, so check it before you speak. If you said no to the microphone, open **Settings → Access → Microphone**. On Linux, [add Whisper yourself](docs/local.md#add-voice-with-whisper) or let an AI that understands speech hear you.
+**Voice is included.** Setup asks for your microphone and tries it with you. By default, speech becomes text on your computer. With a live conversation, your voice goes to the AI you chose. **Settings → Voice** shows who hears you, so check it before you speak. If you said no to the microphone, open **Settings → Access → Microphone**.
 
 **Using Omarchy?** Follow the [Hyprland guide](docs/linux.md) to float the bar and bind shortcuts to show and stop it. Use one active display on Hyprland. X11 uses `xdotool`.
 
@@ -85,7 +85,7 @@ To have Opensky ready when you sign in, turn on **Settings → Open at login**. 
 After quitting, open Opensky from the Windows Start menu or the Mac Applications folder. On Linux, set up a [launcher shortcut](docs/linux.md#4-open-opensky-from-a-launcher). The [Omarchy shortcuts](docs/linux.md#3-set-up-shortcuts-on-omarchy) let you start Opensky with **Super + Alt + O**.
 
 > [!IMPORTANT]
-> Press **Stop** to end what Opensky is doing. With local speech recognition, you can also say **Stop** on its own. On Mac and Windows, Opensky turns speech into text locally by default and starts listening when you open the bar. Hiding it stops listening. When the AI hears you directly, press the microphone to start or turn on **Settings → Voice → Start listening when Opensky opens**. **A live conversation shares your mic and the selected screen with your AI provider while listening, even when you’re silent.** Close private windows and watch each action. [What leaves your computer?](SECURITY.md)
+> Press **Stop** to end what Opensky is doing. With local speech recognition, you can also say **Stop** on its own. Opensky turns speech into text locally by default and starts listening when you open the bar. Hiding it stops listening. When the AI hears you directly, press the microphone to start or turn on **Settings → Voice → Start listening when Opensky opens**. **A live conversation shares your mic and the selected screen with your AI provider while listening, even when you’re silent.** Close private windows and watch each action. [What leaves your computer?](SECURITY.md)
 
 Where global shortcuts work, press <kbd>Esc</kbd> during a task to stop. Press it again within a second to hide the bar. On Hyprland, use the [stop shortcut](packaging/omarchy/opensky.lua) or run `opensky --stop`.
 
@@ -132,7 +132,7 @@ Does a sentence sound awkward in your language? [Suggest a correction in a comme
 
 Open **Settings → Voice → Language**. Leave it on **Automatic** to switch languages, or pick one for short voice commands and replies.
 
-Try typing `Desplázate hacia abajo`, `مرر للأسفل`, `Sogeza chini` or `向下滚动` in Automatic mode. All four scroll down locally. More complex requests depend on your model. The speech model in the Mac and Windows apps understands many languages. [See which commands it recognized and how long they took](docs/benchmarks/whisper.md).
+Try typing `Desplázate hacia abajo`, `مرر للأسفل`, `Sogeza chini` or `向下滚动` in Automatic mode. All four scroll down locally. More complex requests depend on your model. The speech model in the app understands many languages. [See which commands it recognized and how long they took](docs/benchmarks/whisper.md).
 
 ## Opensky vs. OpenAI Skydive
 
@@ -243,7 +243,7 @@ Choose an AI in setup, or change it later under **Settings → Your AI**. The on
 
 | In setup | How it works | What you need |
 | --- | --- | --- |
-| Use ChatGPT | On Mac and Windows, speech becomes text on your computer by default, and exact navigation and screenshot commands stay there. Other requests send the text and a screenshot. If [speech to text is off](#who-hears-my-voice), as it is at first on Linux, ChatGPT gets your voice clip instead. | A ChatGPT account. Opensky gets OpenAI’s sign-in program for you if you don’t have Codex or yours is too old. |
+| Use ChatGPT | Speech becomes text on your computer by default, and exact navigation and screenshot commands stay there. Other requests send the text and a screenshot. If [speech to text is off](#who-hears-my-voice), ChatGPT gets your voice clip instead. | A ChatGPT account. Opensky gets OpenAI’s sign-in program for you if you don’t have Codex or yours is too old. |
 | Keep it on this Mac or this PC | Qwen3-VL 2B and speech recognition both run on your computer. | A 1.9 GB download, once. Mac and Windows. |
 | API key · OpenAI | Sends text and a screenshot on demand, with storage turned off. Starts with `gpt-6.1-terra`. **Live conversation** uses `gpt-realtime-2.1`. | [OpenAI API key](https://platform.openai.com/api-keys). Billed separately from ChatGPT. |
 | API key · Google | Starts with Gemini 4 Live, which streams your voice and screen while you talk. Turn off **Live conversation** to send text and a screenshot on demand with `gemini-4-neon`. | [Google Gemini API key](https://aistudio.google.com/apikey) |
@@ -252,8 +252,6 @@ Choose an AI in setup, or change it later under **Settings → Your AI**. The on
 | API key · DeepSeek | Sends text and a screenshot on demand. Starts with `deepseek-flash`, with thinking off. | [DeepSeek API key](https://platform.deepseek.com/api_keys) |
 | API key · TrustedRouter | Sends text and a screenshot on demand. Starts with `anthropic/claude-haiku-5.5`. | [TrustedRouter key](https://trustedrouter.com/console/api-keys) |
 | Connect your own server | Sends text and screenshots to your address, and nowhere else. | An address, a model that can see pictures and use tools, and a key if your server needs one. [Ollama and MonstarX Studio](docs/local.md) work this way. |
-
-On Linux, the app doesn’t include speech recognition yet. [Add Whisper](docs/local.md#add-voice-with-whisper), use a live conversation, or let ChatGPT hear you if its model understands speech.
 
 <details>
 <summary>Signing in, changing models and tuning voice speed</summary>
@@ -323,8 +321,8 @@ Open **Settings → Voice** before you speak. It shows where your voice goes wit
 
 - **Your computer.** This is the default on Mac and Windows, and the only way with your own server, DeepSeek, Vercel or TrustedRouter. Your AI gets the text.
 - **A live conversation.** Your voice goes to that AI while you talk.
-- **ChatGPT.** If **Turn speech into text on this computer** is off, ChatGPT gets a voice clip of each request, provided the model understands speech. If it doesn’t, **Settings → Voice** says so and names a model that does. The switch starts off on Linux. If you turned it off in an earlier version, it stays off after an update. Turn it on to keep the sound on your computer. Linux also needs [Whisper](docs/local.md#add-voice-with-whisper) for that. Starting Whisper doesn’t turn it on for you.
-- **OpenRouter on Linux.** If the model you picked understands speech, OpenRouter and that model’s provider get a voice clip of each request. On Mac and Windows they get the text.
+- **ChatGPT.** If **Turn speech into text on this computer** is off, ChatGPT gets a voice clip of each request, provided the model understands speech. If it doesn’t, **Settings → Voice** says so and names a model that does. If it was off in an earlier version, it stays off after an update. On Linux it started off up to 0.9.20. Turn it on to keep the sound on your computer.
+- **OpenRouter on Linux, if you connected it in 0.9.20 or earlier.** If the model you picked understands speech, OpenRouter and that model’s provider get a voice clip of each request. Choose the model again to send them the text instead.
 
 If speech recognition on your computer fails, voice stops. Opensky never sends the sound somewhere else instead.
 
@@ -334,7 +332,7 @@ It has no voice yet. Answers appear as text in the bar, also in a live conversat
 
 ### Does my own server hear my voice?
 
-No. Opensky turns speech into text on your computer, even when your model accepts audio. On Linux, [start Whisper](docs/local.md#add-voice-with-whisper) first.
+No. Opensky turns speech into text on your computer, even when your model accepts audio.
 
 If the transcript matches a built-in command like `scroll down`, Opensky runs it locally. For requests that need the model, Opensky sends the text and any required screenshots to your server. [What leaves your computer?](SECURITY.md#what-leaves-your-computer)
 

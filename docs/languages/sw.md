@@ -46,7 +46,7 @@ Tafuta masasisho kwenye trei au katika **Settings → More → Updates**. Opensk
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Sauti imejumuishwa kwenye Mac na Windows. Huko, kwa kawaida maneno yako hubadilishwa kuwa maandishi kwenye kompyuta yako. Katika mazungumzo ya moja kwa moja, sauti yako huenda kwa AI hiyo. ChatGPT pia hukusikia moja kwa moja ikiwa **Turn speech into text on this computer** imezimwa, kama ilivyo mwanzoni kwenye Linux. Angalia **Settings → Voice** kabla ya kuzungumza. Ikiwa maikrofoni imezimwa, fungua **Settings → Access**.
+Sauti imejumuishwa kwenye Mac, Windows na Linux. Huko, kwa kawaida maneno yako hubadilishwa kuwa maandishi kwenye kompyuta yako. Katika mazungumzo ya moja kwa moja, sauti yako huenda kwa AI hiyo. ChatGPT pia hukusikia moja kwa moja ikiwa **Turn speech into text on this computer** imezimwa. Angalia **Settings → Voice** kabla ya kuzungumza. Ikiwa maikrofoni imezimwa, fungua **Settings → Access**.
 
 ### Tumia lugha yako
 
@@ -142,7 +142,7 @@ Katika onyesho, Opensky ilipata Instax Mini 13 ya waridi kwenye JB Hi-Fi, ikafun
 ## Endesha modeli ndani ya kompyuta
 
 - **Keep it on this Mac** / **this PC** — Ya faragha na bila malipo baada ya kupakua GB 1.9 mara moja.
-- **Connect your own server** — Kwenye Linux, au kwa modeli yako mwenyewe, anzisha seva na uweke anwani yake. Sauti kwenye Linux inahitaji Whisper.
+- **Connect your own server** — Kwenye Linux, au kwa modeli yako mwenyewe, anzisha seva na uweke anwani yake.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -196,7 +196,7 @@ Opensky ni bure. Amri na modeli za ndani hazina ada za API. ChatGPT hutumia mgao
 
 ## Utatuzi wa matatizo
 
-Sauti imejumuishwa kwenye Mac na Windows. Huko, kwa kawaida maneno yako hubadilishwa kuwa maandishi kwenye kompyuta yako. Katika mazungumzo ya moja kwa moja, sauti yako huenda kwa AI hiyo. ChatGPT pia hukusikia moja kwa moja ikiwa **Turn speech into text on this computer** imezimwa, kama ilivyo mwanzoni kwenye Linux. Angalia **Settings → Voice** kabla ya kuzungumza. Ikiwa maikrofoni imezimwa, fungua **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Sauti imejumuishwa kwenye Mac, Windows na Linux. Huko, kwa kawaida maneno yako hubadilishwa kuwa maandishi kwenye kompyuta yako. Katika mazungumzo ya moja kwa moja, sauti yako huenda kwa AI hiyo. ChatGPT pia hukusikia moja kwa moja ikiwa **Turn speech into text on this computer** imezimwa. Angalia **Settings → Voice** kabla ya kuzungumza. Ikiwa maikrofoni imezimwa, fungua **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

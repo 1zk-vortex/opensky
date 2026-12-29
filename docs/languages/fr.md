@@ -58,7 +58,7 @@ Dans la démonstration, Opensky trouve un Instax Mini 13 rose chez JB Hi-Fi, ouv
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-La voix est incluse sur Mac et Windows. Par défaut, vos paroles y sont converties en texte sur votre ordinateur. Lors d’une conversation en direct, votre voix est envoyée à l’IA choisie. ChatGPT vous entend aussi directement si **Turn speech into text on this computer** est désactivé, ce qui est le cas au départ sous Linux. Consultez **Settings → Voice** avant de parler. Si le micro est désactivé, ouvrez **Settings → Access**.
+La voix est incluse sur Mac, Windows et Linux. Par défaut, vos paroles y sont converties en texte sur votre ordinateur. Lors d’une conversation en direct, votre voix est envoyée à l’IA choisie. ChatGPT vous entend aussi directement si **Turn speech into text on this computer** est désactivé. Consultez **Settings → Voice** avant de parler. Si le micro est désactivé, ouvrez **Settings → Access**.
 
 > [!IMPORTANT]
 > **Stop** termine la session. Avec les raccourcis globaux, deux pressions sur <kbd>Esc</kbd> en une seconde masquent aussi la barre.
@@ -144,7 +144,7 @@ Essayez aussi ces commandes en anglais. [`open downloads` · `next tab` · `zoom
 ## Utilisation hors ligne
 
 - **Keep it on this Mac** / **this PC** — Privé et gratuit après un seul téléchargement de 1.9 GB.
-- **Connect your own server** — Sous Linux, ou pour votre propre modèle, lancez un serveur et saisissez son adresse. Sous Linux, la voix a besoin de Whisper.
+- **Connect your own server** — Sous Linux, ou pour votre propre modèle, lancez un serveur et saisissez son adresse.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

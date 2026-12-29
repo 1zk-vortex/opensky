@@ -56,7 +56,7 @@ I demonstrasjonen finner Opensky et rosa Instax Mini 13 hos JB Hi-Fi, åpner en 
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Stemme følger med på Mac og Windows. Der blir tale som standard til tekst på datamaskinen din. I en direktesamtale går stemmen din til den KI-en. ChatGPT hører deg også direkte hvis **Turn speech into text on this computer** er av, slik det er fra start på Linux. Se under **Settings → Voice** før du snakker. Er mikrofonen av, åpner du **Settings → Access**.
+Stemme følger med på Mac, Windows og Linux. Der blir tale som standard til tekst på datamaskinen din. I en direktesamtale går stemmen din til den KI-en. ChatGPT hører deg også direkte hvis **Turn speech into text on this computer** er av. Se under **Settings → Voice** før du snakker. Er mikrofonen av, åpner du **Settings → Access**.
 
 > [!IMPORTANT]
 > **Stop** — Avslutt økten fra linjen eller menyen i systemstatusfeltet. Gemini Live og MiniCPM Live deler mikrofonlyd og hovedskjermen selv når du er stille. MiniCPM behandler strømmen lokalt. **Start listening when Opensky opens** — Med denne innstillingen starter delingen med en gang du åpner Opensky. Lukk private vinduer og følg med på handlingene. [Personvern og datastrømme](../../SECURITY.md)
@@ -141,7 +141,7 @@ Langere forespørsler avhenger av modellen. For offline tale bruk flerspråklig 
 ## Lokale modeller
 
 - **Keep it on this Mac** / **this PC** — Privat og gratis etter én nedlasting på 1.9 GB.
-- **Connect your own server** — På Linux, eller for din egen modell, starter du en server og skriver inn adressen. Stemme på Linux krever Whisper.
+- **Connect your own server** — På Linux, eller for din egen modell, starter du en server og skriver inn adressen.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

@@ -56,7 +56,7 @@ Na demonstração, o Opensky encontra uma Instax Mini 13 cor-de-rosa na JB Hi-Fi
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-A voz está incluída no Mac e no Windows. Aí, por predefinição, o que diz é convertido em texto no seu computador. Numa conversa em direto, a sua voz vai para essa IA. O ChatGPT também o ouve diretamente se **Turn speech into text on this computer** estiver desligado, como acontece de início no Linux. Veja **Settings → Voice** antes de falar. Se o microfone estiver desligado, abra **Settings → Access**.
+A voz está incluída no Mac, no Windows e no Linux. Aí, por predefinição, o que diz é convertido em texto no seu computador. Numa conversa em direto, a sua voz vai para essa IA. O ChatGPT também o ouve diretamente se **Turn speech into text on this computer** estiver desligado. Veja **Settings → Voice** antes de falar. Se o microfone estiver desligado, abra **Settings → Access**.
 
 > [!IMPORTANT]
 > **Stop** — Termina a sessão na barra ou no menu da área de notificação. O Gemini Live e o MiniCPM Live partilham o áudio do microfone e o ecrã principal mesmo em silêncio. O MiniCPM processa a transmissão localmente. **Start listening when Opensky opens** — Com esta opção ativa, a partilha começa assim que abres o Opensky. Fecha as janelas privadas e acompanha as ações. [Privacidade e fluxos de dados](../../SECURITY.md)
@@ -141,7 +141,7 @@ Os pedidos mais longos dependem do modelo. Para a fala offline use Whisper multi
 ## Modelos locais
 
 - **Keep it on this Mac** / **this PC** — Privado e gratuito após uma única transferência de 1.9 GB.
-- **Connect your own server** — No Linux, ou para usar o seu próprio modelo, inicie um servidor e introduza o endereço. A voz no Linux precisa do Whisper.
+- **Connect your own server** — No Linux, ou para usar o seu próprio modelo, inicie um servidor e introduza o endereço.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

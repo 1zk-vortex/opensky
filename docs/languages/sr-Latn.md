@@ -56,7 +56,7 @@ Na demonstraciji Opensky pronalazi roze Instax Mini 13 u prodavnici JB Hi-Fi, ot
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Glas je uključen na Macu i Windowsu. Tamo se govor podrazumevano pretvara u tekst na vašem računaru. U razgovoru uživo vaš glas ide toj AI. I ChatGPT vas čuje direktno ako je **Turn speech into text on this computer** isključeno, kao što je u početku na Linuxu. Pre nego što progovorite, pogledajte **Settings → Voice**. Ako je mikrofon isključen, otvorite **Settings → Access**.
+Glas je uključen na Macu, Windowsu i Linuxu. Tamo se govor podrazumevano pretvara u tekst na vašem računaru. U razgovoru uživo vaš glas ide toj AI. I ChatGPT vas čuje direktno ako je **Turn speech into text on this computer** isključeno. Pre nego što progovorite, pogledajte **Settings → Voice**. Ako je mikrofon isključen, otvorite **Settings → Access**.
 
 > [!IMPORTANT]
 > **Stop** — Završi sesiju na traci ili u meniju na sistemskoj traci. Gemini Live i MiniCPM Live dele zvuk mikrofona i sliku glavnog ekrana čak i dok ćutiš. MiniCPM obrađuje prenos lokalno. **Start listening when Opensky opens** — Uz ovu postavku deljenje počinje čim otvoriš Opensky. Zatvori prozore s privatnim sadržajem i prati radnje. [Konfidencialnost i potoci podataka](../../SECURITY.md)
@@ -141,7 +141,7 @@ Duži zahtevi zavise od modela. Za oflajn govor koristite višejezični Visper k
 ## Lokalni modeli
 
 - **Keep it on this Mac** / **this PC** — Privatno i besplatno posle jednog preuzimanja od 1.9 GB.
-- **Connect your own server** — Na Linuxu ili za sopstveni model pokrenite server i unesite njegovu adresu. Glas na Linuxu zahteva Whisper.
+- **Connect your own server** — Na Linuxu ili za sopstveni model pokrenite server i unesite njegovu adresu.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

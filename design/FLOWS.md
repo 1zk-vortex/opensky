@@ -42,7 +42,7 @@ Nothing is asked for, installed or sent on this screen.
 | They turn it on there | Opensky notices within a second and continues by itself | `voice-try` |
 | Windows blocks the microphone | The same page says so, before or after they press the button. **Open Microphone Settings** opens the switch, and turning it on continues by itself | `off-mic` |
 | They choose **Continue without voice** or **Type instead** | Setup carries on, and every later step says “type” instead of “say” | `ai` |
-| They’re on Linux | Opensky checks for local Whisper. When it’s ready, they can turn on the microphone. Otherwise they can open the guide or type. Coming back from the guide checks again | `linux-voice`, `mic` |
+| They’re on Linux, with a copy that was built without speech | Opensky checks for local Whisper. When it’s ready, they can turn on the microphone. Otherwise they can open the guide or type. Coming back from the guide checks again | `linux-voice`, `mic` |
 | Nothing is heard for 8 seconds | The sentence under the heading suggests checking the right microphone is selected. **Skip** stays | `voice-try` |
 
 ### 3. Choose your AI

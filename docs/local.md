@@ -40,9 +40,11 @@ This applies to your own server, Vercel AI Gateway, OpenRouter and TrustedRouter
 
 Once you’re listening with Whisper, you can say “Stop” or “Stop listening” on its own to end the session. “Stop, please”, “停止” and “중지” also work. Wait for the normal pause at the end of your sentence. To stop immediately, or when a live model hears you directly, press **Stop**. During a spoken approval, “Stop” declines the pending action.
 
-**The Mac and Windows apps include Whisper.** There’s nothing to install or start. Opensky runs it when you first use voice and stops it when you quit. While it’s in use, your audio stays on this computer. A live conversation sends your voice to that AI instead. Check **Settings → Voice** before you speak. It shows who hears you.
+**The app includes Whisper.** There’s nothing to install or start. Opensky runs it when you first use voice and stops it when you quit. While it’s in use, your audio stays on this computer. A live conversation sends your voice to that AI instead. Check **Settings → Voice** before you speak. It shows who hears you.
 
-The rest of this section is for Linux, or for running your own speech server. Set `OPENSKY_WHISPER_PORT` to use your server in place of the included one, for example to try the larger `small` model.
+The rest of this section is for running your own speech server, for example to try the larger `small` model. Set `OPENSKY_WHISPER_PORT` to use it in place of the included one.
+
+**If you set up Opensky on Linux in 0.9.20 or earlier**, your own server on port 8178 goes on as before while it’s running. Stop it to use the included one.
 
 **If non-English speech comes out as English with your own Whisper server**, check which model file the server loaded. `ggml-base.en.bin` is English-only. Use the multilingual `ggml-base.bin` instead and restart the server. Choose the language you’re speaking under **Settings → Voice → Language** to check recognition before trying **Automatic** again.
 
@@ -73,7 +75,7 @@ Start with `base` for faster transcription, especially on a CPU. If Whisper ofte
 
 To switch, stop the server, run `npm run setup:opensky -- whisper --small`, then restart it with `npm run opensky -- whisper`. Repeat without `--small` to switch back.
 
-Leave the server running and return to Opensky. On Linux, if setup offers **Turn on microphone**, choose it to try Whisper locally. If you chose **Type for now** or use a build that only offers typing, turn on **Settings → Voice → Voice**.
+Leave the server running, set `OPENSKY_WHISPER_PORT=8178` and open Opensky again. If you chose to type during setup, turn on **Settings → Voice → Voice**.
 
 **If you use ChatGPT, check Settings → Voice → Turn speech into text on this computer.** While it’s off, ChatGPT can receive your voice clips even with Whisper running. Set your language under **Settings → Voice → Language**, or use **Automatic**. If Whisper doesn’t know your language, type instead or use a live conversation.
 
@@ -93,7 +95,7 @@ On Windows, if the bar keeps focus when voice starts, Opensky briefly hides it a
 
 ### Using Whisper with a ChatGPT subscription
 
-Choose **Use ChatGPT** in setup and sign in. Then look at **Settings → Voice → Turn speech into text on this computer**. While it’s on, the sound stays with you. While it’s off, ChatGPT gets a voice clip of each request, if the model understands speech. Mac and Windows start with it on. If you turned it off in an earlier version, it’s still off. On Linux, choosing **Turn on microphone** during setup with Whisper running turns this option on. Otherwise, start Whisper and turn it on here. Try “scroll down”, “a little more” or “new tab”. These run on your computer without sending a screenshot. Try “what does this error mean?” and ChatGPT receives the text and a screenshot. Your usual plan limits apply.
+Choose **Use ChatGPT** in setup and sign in. Then look at **Settings → Voice → Turn speech into text on this computer**. While it’s on, the sound stays with you. While it’s off, ChatGPT gets a voice clip of each request, if the model understands speech. It starts on. If it was off in an earlier version, it’s still off. On Linux it started off up to 0.9.20. Try “scroll down”, “a little more” or “new tab”. These run on your computer without sending a screenshot. Try “what does this error mean?” and ChatGPT receives the text and a screenshot. Your usual plan limits apply.
 
 Whisper can start on a short command during the pause at the end. If you keep talking, Opensky discards that attempt. Press Escape to stop. If Whisper goes offline, you can still type.
 

@@ -185,11 +185,11 @@
 
 <img src="screens/access-done.jpg" width="500" alt="Both on" />
 
-### Linux: voice
+### Linux: a copy without speech
 
-`linux-voice` · Linux · Honest about what isn’t built in yet.
+`linux-voice` · Linux · Only if it was built without it, or your own server is off.
 
-<img src="screens/linux-voice.jpg" width="500" alt="Linux: voice" />
+<img src="screens/linux-voice.jpg" width="500" alt="Linux: a copy without speech" />
 
 ### Linux: share your screen
 
