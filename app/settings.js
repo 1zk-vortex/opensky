@@ -865,7 +865,7 @@ async function recordShortcut() {
 // Draw a page under its title. The main page keeps the bar on top instead.
 function draw1(title, back, ...nodes) {
   const main = !title;
-  paged = !main;
+  setPaged(!main);
   $("settings").replaceChildren(
     ...(main
       ? []
@@ -936,7 +936,7 @@ function closeSettings() {
   aloud = false;
   $("settings").hidden = true;
   $("settings").replaceChildren();
-  paged = false;
+  setPaged(false);
   page = "";
   refresh();
   input.focus();

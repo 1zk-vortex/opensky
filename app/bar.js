@@ -85,6 +85,11 @@ screen.addEventListener?.("change", fit);
 function announce(text) {
   if ($("live").textContent !== text) $("live").textContent = text;
 }
+// Stop and the wave stay in sight while the microphone is on.
+function setPaged(open) {
+  paged = open;
+  panel.classList.toggle("paged", paged && !voice);
+}
 function refresh() {
   const typed = !!input.value.trim();
   const idle = mode === "idle";
@@ -121,8 +126,7 @@ function refresh() {
   const open = !$("settings").hidden;
   // While somebody speaks, a hint can take its place next to Stop.
   $("gear").hidden = !idle || !!prefs?.wayland || (open && voice);
-  // Stop and the wave stay in sight while the microphone is on.
-  panel.classList.toggle("paged", paged && !voice);
+  setPaged(paged);
   $("gear").replaceChildren(draw(open ? "close" : "gear"));
   $("gear").title = tr(open ? "Close" : "Settings");
   $("gear").setAttribute("aria-label", $("gear").title);
