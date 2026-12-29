@@ -329,6 +329,7 @@ test("a busy server or an empty account says nothing about a model", async () =>
   const down = "gateway.example.com isn’t answering. Try again soon.";
   for (const [status, message] of [
     [402, limit],
+    [408, down],
     [429, limit],
     [502, down],
     [503, down],
@@ -354,6 +355,50 @@ test("a busy server or an empty account says nothing about a model", async () =>
   const { models } = await inspect(500, ["a-vl"]);
   assert.equal(models.find((m) => m.id === "a-vl").sees, false);
   await assert.rejects(inspect(500, listed, "a-vl"), /usable answer/);
+});
+test("a timed-out picture check leaves the model available for a new check", async (t) => {
+  const root = "https://gateway.example.com/v1";
+  const timeout = new DOMException("Deadline", "TimeoutError");
+  let deadline;
+  t.mock.method(AbortSignal, "timeout", () => {
+    deadline = new AbortController();
+    return deadline.signal;
+  });
+  const reply = { choices: [{ message: { content: "Red, blue" } }] };
+  const request = async (url, init) => {
+    if (url.endsWith("/models"))
+      return Response.json({
+        data: ["before", "during", "late", "malformed"].map((id) => ({ id })),
+      });
+    const { model } = JSON.parse(init.body);
+    if (model === "before") throw timeout;
+    if (model === "malformed") return new Response("{");
+    // A deadline during the body read can surface as an AbortError, or
+    // race a seemingly complete answer.
+    return {
+      ok: true,
+      status: 200,
+      async json() {
+        if (model === "body") throw timeout;
+        deadline.abort(timeout);
+        if (model === "during") throw new DOMException("Aborted", "AbortError");
+        return reply;
+      },
+    };
+  };
+  const { models } = await inspectServer(root, "", request);
+  assert.deepEqual(models, [
+    { id: "before", sees: null, busy: true },
+    { id: "during", sees: null, busy: true },
+    { id: "late", sees: null, busy: true },
+    { id: "malformed", sees: false },
+  ]);
+  for (const id of ["before", "body", "during", "late"])
+    await assert.rejects(inspectServer(root, "", request, id), /No answer/);
+  await assert.rejects(
+    inspectServer(root, "", request, "malformed"),
+    /usable answer/,
+  );
 });
 test("a public server’s likely models are checked with a test picture", async () => {
   const asked = [];

@@ -252,6 +252,8 @@ Opensky doesn’t have an AI of its own. You choose one, and you can change it w
 
 **From before 0.9.** If someone connected Ollama, MonstarX Studio or MiniCPM Live in 0.8, it keeps working. New connections to Ollama and Studio go through **Connect your own server**. MiniCPM Live can’t be chosen any more.
 
+**A slow server.** If a picture check times out while setup lists the models on your server, the model stays available. **Continue** checks it again before replacing your connection.
+
 ### Rules
 
 | Rule | What must stay true |
