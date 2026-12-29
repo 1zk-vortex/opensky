@@ -316,6 +316,17 @@ function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
       ? { pid, address, xwayland, frame: { x, y, width, height } }
       : null;
   }
+  // Whether a window of another app is open. If Hyprland doesn't tell, it may be.
+  async function othersOpen(signal) {
+    try {
+      const all = JSON.parse(
+        await exec("hyprctl", ["-j", "clients"], undefined, signal),
+      );
+      return all.some(({ pid }) => pid !== process.pid);
+    } catch {
+      return true;
+    }
+  }
   function target(window) {
     return window && window.pid !== process.pid
       ? window.pid + ":" + window.address
@@ -439,15 +450,20 @@ function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
       return window && { pid: window.pid, address: window.address };
     },
     // Without a window, the one before Opensky's gets the keyboard. A window
-    // comes from activeWindow, which checks its address.
+    // comes from activeWindow, which checks its address. Resolves to false if
+    // no other window is open. Hyprland rejects that, whatever its version.
     async release(signal, window) {
-      if (hypr)
-        await script(
-          giveBack(
-            window ? `window = "address:${window.address}"` : "last = true",
-          ),
-          signal,
-        );
+      if (!hypr) return;
+      const to = window
+        ? `window = "address:${window.address}"`
+        : "last = true";
+      try {
+        await script(giveBack(to), signal);
+      } catch (error) {
+        signal?.throwIfAborted();
+        if (window || (await othersOpen(signal))) throw error;
+        return false;
+      }
     },
     ...(hypr && {
       steady: () => script(barRules),

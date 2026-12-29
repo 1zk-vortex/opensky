@@ -393,6 +393,22 @@ test("meta maps to logo for wtype on Hyprland and stays super for xdotool on X11
   ]);
 });
 
+test("Hyprland says when no other window can take the keyboard", async () => {
+  const window = { pid: process.pid + 1, address: "0x12" };
+  const release = (clients, ...options) =>
+    linux(hypr, async (_, [command]) =>
+      command === "eval" ? "info: History too short" : clients,
+    ).release(...options);
+  const own = JSON.stringify([{ pid: process.pid }]);
+  assert.equal(await release(own), false);
+  assert.equal(await release("[]"), false);
+  // Anything else is still an error, such as an older version.
+  for (const clients of [JSON.stringify([window]), "{}", "unknown request"])
+    await assert.rejects(release(clients), /rejected the action/);
+  await assert.rejects(release(own, undefined, window), /rejected the action/);
+  await assert.rejects(release(own, AbortSignal.abort()), /abort/i);
+});
+
 test("Hyprland rechecks the native target after a slow final guard", async () => {
   const { signal } = new AbortController();
   const native = { pid: process.pid + 32, address: "0x123", xwayland: false };
