@@ -232,6 +232,8 @@ Opensky doesn’t have an AI of its own. You choose one, and you can change it w
 | **Use an API key** | Paste a key. Opensky recognizes whose it is | You pay that company |
 | **Connect your own server** | Ollama, MonstarX Studio, LM Studio, vLLM, Azure OpenAI or anything else that speaks the OpenAI API | Up to you |
 
+**Cancelling the local model download.** If you press **Cancel** during the final write to disk, Opensky keeps the file for **Resume**. It checks the saved file again before using it, without downloading another copy.
+
 **Which model you start with**
 
 | Key from | Starts with | Live conversation |
