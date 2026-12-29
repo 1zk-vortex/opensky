@@ -348,7 +348,11 @@ const pages = {
         find.oninput = () => {
           const query = find.value.trim().toLowerCase();
           const shown = models
-            .filter((m) => m.id.toLowerCase().includes(query))
+            .filter(
+              (m) =>
+                m.id.toLowerCase().includes(query) ||
+                modelName(m.id).toLowerCase().includes(query),
+            )
             .slice(0, 60);
           list.replaceChildren(
             shown.length
