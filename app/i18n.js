@@ -726,8 +726,8 @@ const korean = {
     "원하는 것을 말하거나 입력하세요. Opensky가 화면을 보고 대신 클릭합니다.",
   "Set up Opensky": "Opensky 설정하기",
   "Voice needs one more step": "음성을 쓰려면 한 단계가 더 필요합니다",
-  "The built-in voice isn’t in the Linux app yet. You can add it with a short guide, or type for now.":
-    "Linux 앱에는 아직 내장 음성 기능이 없습니다. 짧은 안내를 따라 추가하거나 지금은 입력하세요.",
+  "This copy of Opensky came without speech. You can add it with a short guide, or type for now.":
+    "이 Opensky에는 음성 기능이 들어 있지 않습니다. 짧은 안내를 따라 추가하거나 지금은 입력하세요.",
   "Open the guide": "안내 열기",
   "Type for now": "지금은 입력하기",
   "The microphone is off": "마이크가 꺼져 있습니다",
@@ -1770,8 +1770,8 @@ const simplifiedChinese = {
     "说出或输入你的需求。Opensky 会查看屏幕并替你点按。",
   "Set up Opensky": "设置 Opensky",
   "Voice needs one more step": "语音还需要一步",
-  "The built-in voice isn’t in the Linux app yet. You can add it with a short guide, or type for now.":
-    "Linux 应用尚未内置语音。你可以按简短指南添加，或者先用打字。",
+  "This copy of Opensky came without speech. You can add it with a short guide, or type for now.":
+    "这份 Opensky 没有内置语音。你可以按简短指南添加，或者先用打字。",
   "Open the guide": "打开指南",
   "Type for now": "先用打字",
   "The microphone is off": "麦克风已关闭",
@@ -2833,8 +2833,8 @@ const traditionalChinese = {
     "說出或輸入你的需求。Opensky 會查看螢幕並替你點按。",
   "Set up Opensky": "設定 Opensky",
   "Voice needs one more step": "語音還需要一步",
-  "The built-in voice isn’t in the Linux app yet. You can add it with a short guide, or type for now.":
-    "Linux 應用程式尚未內建語音。你可以依簡短指南加入，或先用打字。",
+  "This copy of Opensky came without speech. You can add it with a short guide, or type for now.":
+    "這份 Opensky 沒有內建語音。你可以依簡短指南加入，或先用打字。",
   "Open the guide": "開啟指南",
   "Type for now": "先改用打字",
   "The microphone is off": "麥克風已關閉",
