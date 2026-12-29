@@ -249,9 +249,9 @@ Opensky doesn’t have an AI of its own. You choose one, and you can change it w
 
 **Follow-up questions.** With an API key, ChatGPT or your own server, Opensky remembers the conversation while the connection is open. With a key or your own server, that’s the last four questions and answers. A request you interrupt counts too, so “No, make it green” still makes sense. If you ask in English about something it just said, it can answer from memory without another picture of your screen.
 
-**A slow server.** If a picture check times out while setup lists the models on your server, the model stays available. **Continue** checks it again before replacing your connection.
-
 **From before 0.9.** If someone connected Ollama, MonstarX Studio or MiniCPM Live in 0.8, it keeps working. New connections to Ollama and Studio go through **Connect your own server**. MiniCPM Live can’t be chosen any more.
+
+**A slow server.** If a picture check times out while setup lists the models on your server, the model stays available. **Continue** checks it again before replacing your connection.
 
 ### Rules
 
