@@ -235,6 +235,8 @@ Opensky doesn’t have an AI of its own. You choose one, and you can change it w
 
 **Which model you start with**
 
+On your own server, choosing a model from the list clears any name you typed, even if you pick the highlighted row again. **Continue** uses the model you picked.
+
 | Key from | Starts with | Live conversation |
 | --- | --- | --- |
 | OpenAI | GPT-6.1 Terra | GPT Realtime 2.1 |
