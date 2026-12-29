@@ -52,7 +52,7 @@ Mac 同 Windows 嘅下載檔都有簽署。Apple 已經公證 Mac 應用程式�
 
 1. 打開 Opensky，跟住設定行。佢會試你個咪高峰、幫你揀 AI，再問你攞需要嘅權限。
 2. 冇帳戶？揀 **Decide later**，完成埋設定。然後喺條列度輸入 `label 你好`，再撳 <kbd>Enter</kbd>，畫面會短暫出現一個標籤。[`open downloads`](../commands.md) 會打開你嘅下載資料夾。
-3. Opensky 喺傳送、購買、刪除、移動或者錄影之前都會問你。撳或者講 **Allow**。付款同刪除一定要用滑鼠撳或者撳鍵。
+3. Opensky 喺傳送、購買、刪除、移動或者錄影之前都會問你。撳或者講 **Allow**。
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

@@ -42,7 +42,7 @@ Hwehwɛ nkɔso foforo wɔ tray no mu anaa **Settings → More → Updates**. Ope
 
 1. Bue Opensky na di nhyehyɛe no akyi. Ɛsɔ wo microphone hwɛ, ɛboa wo ma wopaw AI, na ɛsrɛ kwan a ehia.
 2. Wunni akawnt? Paw **Decide later** na wie nhyehyɛe no. Afei kyerɛw `label Akwaaba` wɔ bar no mu na mia <kbd>Enter</kbd>. Nkyerɛwee bi bɛda adi kakra. [`open downloads`](../commands.md) bue wo Downloads folda.
-3. Opensky bisa wo ansa na akɔmena, atɔ, apopa, atu anaa akyere biribi. Mia anaa ka **Allow**. Sɛ wutua ka anaa wopopa biribi a, ɛsɛ sɛ woklik anaa womia safoa no.
+3. Opensky bisa wo ansa na akɔmena, atɔ, apopa, atu anaa akyere biribi. Mia anaa ka **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

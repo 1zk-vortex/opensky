@@ -42,7 +42,7 @@ Tadiavo ao amin’ny tray na **Settings → More → Updates** ny fanavaozana. M
 
 1. Sokafy ny Opensky ary araho ny fandrindrana. Mizaha ny mikrô izy, manampy anao hisafidy AI ary mangataka ny alalana ilainy.
 2. Tsy manana kaonty? Safidio ny **Decide later** ary vitao ny fandrindrana. Avy eo soraty ao amin’ny bara ny `label Salama` dia tsindrio ny <kbd>Enter</kbd>. Hisy marika hiseho vetivety. Manokatra ny lahatahiry Downloads ny [`open downloads`](../commands.md).
-3. Manontany ny Opensky alohan’ny handefasana, hividianana, hamafana, hamindrana na handraisana zavatra. Tsindrio na lazao ny **Allow**. Mila manindry amin’ny totozy na amin’ny fanalahidy ianao raha handoa na hamafa.
+3. Manontany ny Opensky alohan’ny handefasana, hividianana, hamafana, hamindrana na handraisana zavatra. Tsindrio na lazao ny **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

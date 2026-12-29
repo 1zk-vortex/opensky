@@ -116,7 +116,7 @@ flowchart TD
   N --> S
 ```
 
-**An example.** You say “Scroll down”. That’s a built-in command, so the page moves and nothing leaves your computer. Then you say “Tell Sam we’re over budget”. That isn’t built in, so your words and a picture of the screen go to your AI. It answers with steps: click the message box, type the words, press Return. Opensky checks the steps, clicks and types. Return would send the message, so it stops and shows you the exact words. You say “Allow”. It checks that you’re still in the same window, presses Return once, and looks at the screen again to see whether it worked.
+**An example.** You say “Scroll down”. That’s a built-in command, so the page moves and nothing leaves your computer. Then you say “Tell Sam we’re over budget”. That isn’t built in, so your words and a picture of the screen go to your AI. It answers with steps: click the message box, type the words, press Return. Opensky checks the steps, clicks and types. Return would send the message, so it stops and shows you the exact words. You say “Allow 47”, with the number in the question. It checks that you’re still in the same window, presses Return once, and looks at the screen again to see whether it worked.
 
 **A live conversation is different.** With Gemini Live or OpenAI Realtime, the AI hears you directly. Gemini Live also gets your screen about once a second while it listens. Google is asked to look at those pictures closely, because small buttons and text would be too blurry otherwise. After each step it gets the new picture in full detail. If Google sends back nothing at all, Opensky looks again and asks up to twice more. It never says “Done” because of a missing answer. The answers are shown as text. Opensky has no voice of its own, and the AI is told so. The checks, the questions and Stop are the same. If Google supplies matching written text, the finished reply can restore missing spaces between transcription fragments. This never changes a command.
 
@@ -541,7 +541,7 @@ Type `open browser https://example.org/` to open a site in its own window. Type 
 | --- | --- |
 | **WEB-1** | Only the bar accepts these typed commands. They end any live session and stay out of model requests and retries. The website receives the visit and any information you submit. |
 | **WEB-2** | One HTTPS origin per temporary session. The window has no access to your regular profile, desktop input, app bridge, downloads or new windows. |
-| **WEB-3** | Each click, field replacement or drop-down choice needs one visible, stable, enabled control and fresh approval by hand. Show the site, control, any named group and a preview or exact words. Recheck the same page, dialog, group, control and option before acting, and that the page around the control still looks the same. The control itself can look different, because the mouse leaves it for the question, and a cursor can blink nearby. Refusal, takeover or a changed target ends the attempt. |
+| **WEB-3** | Each click, field replacement or drop-down choice needs one visible, stable, enabled control and fresh approval. By voice, that takes the number of the question. Show the site, control, any named group and a preview or exact words. Recheck the same page, dialog, group, control and option before acting, and that the page around the control still looks the same. The control itself can look different, because the mouse leaves it for the question, and a cursor can blink nearby. Refusal, takeover or a changed target ends the attempt. |
 | **WEB-4** | Stop cancels pending work. It leaves the page open. Neither the pointer nor the system keyboard is needed to perform the action. A site may ignore it or execute its own code. |
 | **WEB-5** | Wait up to 1.5 seconds for readiness without acting. A named row or group must be unique. Stay inside the active modal dialog. Check selections, checkboxes, radio buttons and reported expansion changes locally. Tell the person if the result is unclear. Once the page got the action, it may change its address or open another page of the site. That’s no reason to ask for the action again. Never repeat an action automatically. |
 
@@ -703,18 +703,20 @@ On a Mac, the part of Opensky that checks where keys go starts when the bar open
 
 This is how Opensky earns trust. It doesn’t ask about every click, because people stop reading questions they see all day. It asks when a mistake would cost you something.
 
-| What it’s about to do | Does it ask? | Can you say “Allow”? |
+| What it’s about to do | Does it ask? | What can you say? |
 | --- | --- | --- |
 | Open, scroll, read, point | No | |
 | Click and type along the way | No | |
-| Send, post or share | Yes | Yes |
-| Move or rename | Yes | Yes |
-| Record the screen | Yes | Yes |
-| Install something or accept terms | Yes | Yes |
-| **Pay, order or book** | Yes | No, use a click or the keys |
-| **Delete** | Yes | No, use a click or the keys |
-| **Run a command** | Yes | No, use a click or the keys |
-| **Click something it can’t read** | Yes, unless the AI says it’s harmless | Yes, unless it pays, deletes or runs something |
+| Send, post or share | Yes | “Allow 47” or “Allow” |
+| Move or rename | Yes | “Allow 47” or “Allow” |
+| Record the screen | Yes | “Allow 47” or “Allow” |
+| Install something or accept terms | Yes | “Allow 47” or “Allow” |
+| **Pay, order or book** | Yes | “Allow 47”, only with the number |
+| **Delete** | Yes | “Allow 47”, only with the number |
+| **Run a command** | Yes | “Allow 47”, only with the number |
+| **Click something it can’t read** | Yes, unless the AI says it’s harmless | “Allow 47”. “Allow” is enough unless it pays, deletes or runs something |
+
+The number is on the screen, in the question. Each question has a new one. You never need a keyboard or a mouse to answer.
 
 **How it decides.** Opensky looks at the name of the button, in 16 languages, at the app in front and at the key. It knows what buttons such as “Delete”, “Don’t Save”, “Send”, “Replace”, “Install”, “Accept” and “Place your order” are called in all of them, with the words that macOS, Windows and large shops use. Return runs a command in a terminal and sends a message in a chat, for example. An editor with a terminal, such as VS Code, Rider or Android Studio, counts as one, because Opensky can’t tell which part of it has the keys. The AI also has to say what each step causes. If Opensky can’t tell, it asks. Answering a cookie notice isn’t accepting terms, so it doesn’t ask about that. If a button says just “Accept” or “Agree”, a button near it such as “Cookie settings” or “Reject all” tells Opensky that it’s a cookie notice. In Spanish and Arabic, the usual word for “Accept” is also on every OK button. Alone it doesn’t count there. A headline or a search result that mentions deleting or paying isn’t a button, and an order history doesn’t order anything. If the AI calls opening them harmless, there’s no question.
 
@@ -731,15 +733,16 @@ This is how Opensky earns trust. It doesn’t ask about every click, because peo
 | Rule | What must stay true |
 | --- | --- |
 | **ASK-1** | Only a person can approve. Time running out, an AI’s answer or something on a page never can. |
-| **ASK-2** | No answer within 24 seconds means no. The question comes up just as fast while another app keeps the computer busy. |
+| **ASK-2** | No answer within 24 seconds means no. In a long text, turning a page starts them again. The question comes up just as fast while another app keeps the computer busy. |
 | **ASK-3** | “Allow” covers one action. The next one asks again. |
 | **ASK-4** | The question names the button or key and the app, and shows the exact words with hidden characters made visible. Key names such as “Page Up” and “Page Down” keep both words, including after a modifier, and the Windows key is called “Super” on Linux. The question never shows the AI’s own description of its plan. |
-| **ASK-5** | Saying “Allow” counts only if it’s the whole sentence and was said after the question appeared. It’s always recognized on your computer, and never sent to an AI. When Automatic reads the same answer in two languages, both readings must allow. A refusal in either reading declines the action. An unclear answer without a refusal leaves the question open. |
-| **ASK-5a** | The question’s voice indicator measures only the current microphone block. Only complete 20 ms blocks count toward the quiet period before a spoken answer. Closing the question discards late answers. |
-| **ASK-6** | Paying, deleting, running a command and a shortcut Opensky doesn’t know need a click or the keys. A video playing on your computer could say “Allow” too. If Opensky can’t read a button, the question shows a picture of it, and you can answer by voice. |
+| **ASK-5** | Every question can be answered by voice while voice is on. “Allow 47” counts only if it’s the whole sentence, has the number of this question and was said after the question appeared. If you pause before the number for up to 3 seconds, both halves count together. It’s always recognized on your computer, in the language of the question, and never sent to an AI. An unclear answer leaves the question open. |
+| **ASK-5a** | The question’s voice indicator measures only the current microphone block. Only complete 20 ms blocks count toward the quiet period before a spoken answer. Quiet means no louder than the room, so a fan doesn’t get in the way. Closing the question discards late answers. |
+| **ASK-5b** | Each question gets a new random number from 22 to 99, without tens. It’s never the one before. Whisper is told what an answer looks like, with 21 and 35 as examples, which are never the number of a question. It’s never told the number itself, because a noise can turn into the words it was told. For the same reason, “Allow” on its own never counts in that reading. Three wrong numbers mean no. |
+| **ASK-6** | Paying, deleting, running a command, a shortcut Opensky doesn’t know and any change in [the separate browser](#separate-browser-window) need the number, a click or the keys. A video playing on your computer could say “Allow”, but it can’t know the number. For everything else, “Allow” is enough, if Whisper hears it without having been told what to expect. When Automatic reads it in two languages, both readings must allow, and a refusal in either one declines the action. If Opensky can’t read a button, the question shows a picture of it. |
 | **ASK-7** | Saying no is easier than saying yes. “No”, “Stop”, “Cancel” and the words on the other button all work, also with “please” or said more than once, and so does “stop” in another language. |
 | **ASK-8** | The effect the AI declares for a step can add a question. It can’t take away one that Opensky has its own reason for. Changing the order of modifier keys or repeating one can’t skip a question. |
-| **ASK-9** | A click in the first 400 milliseconds is ignored, because it was probably meant for something else. Long text has to be scrolled to the end first. The keys that allow an action turn its pages, so this works without a mouse. Holding them down never allows anything. |
+| **ASK-9** | A click in the first 400 milliseconds is ignored, because it was probably meant for something else. Long text has to be scrolled to the end first. The keys that allow an action turn its pages, so this works without a mouse. Holding them down never allows anything. Saying “Scroll down” or “Scroll up” turns them too. |
 | **ASK-10** | After “Allow”, Opensky checks the app and the target once more. For typing and keys, the target is the box that gets them. If they changed, it doesn’t act. Something moving elsewhere on the screen doesn’t count. On a Mac, a click on “Allow” brings Opensky forward, so it first gives the keyboard back to the app you were in. |
 | **ASK-11** | Clicking a number always asks, and so do the sensitive steps of a workflow, even with **Never**. |
 | **ASK-12** | If you say no or don’t answer, nothing is done, and you can ask for it again with one button. |
@@ -769,7 +772,7 @@ This is how Opensky earns trust. It doesn’t ask about every click, because peo
 </tr>
 </table>
 
-**Code and tests.** [cost.js](app/controls/cost.js) decides whether a step matters, and [question.js](app/controls/question.js) writes the question. [review.js](app/controls/review.js) shows it in [its own window](app/controls/review.html), and [answer.js](app/controls/answer.js) listens for “Allow”, while [wave-view.js](app/controls/wave-view.js) shows that it hears you. Tests: [approval](test/approval.test.js), [control guard](test/control-guard.test.js), [keyboard approval](test/keyboard-approval.test.js).
+**Code and tests.** [cost.js](app/controls/cost.js) decides whether a step matters, and [question.js](app/controls/question.js) writes the question. [review.js](app/controls/review.js) shows it in [its own window](app/controls/review.html), and [answer.js](app/controls/answer.js) listens for “Allow 47”, while [wave-view.js](app/controls/wave-view.js) shows that it hears you. Tests: [approval](test/approval.test.js), [control guard](test/control-guard.test.js), [keyboard approval](test/keyboard-approval.test.js).
 
 ## Stopping and taking over
 
@@ -841,7 +844,7 @@ If you name a button exactly, Opensky looks for it on your computer first. It ca
 
 ## Numbers
 
-A way to click by voice without describing anything. Say “Show numbers” and the visible buttons Opensky recognizes in the target window get numbers. Say “Click 7”, check the picture and allow it. It doesn’t need an AI.
+A way to click by voice without describing anything. Say “Show numbers” and the visible buttons Opensky recognizes in the target window get numbers. Say “Click 7”, check the picture and say “Allow” with the number in the question. It doesn’t need an AI.
 
 ### Rules
 

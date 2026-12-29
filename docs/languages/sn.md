@@ -42,7 +42,7 @@ Tsvaga zvitsva mutray kana pa **Settings → More → Updates**. Opensky inotora
 
 1. Vhura Opensky wotevera kugadzirisa. Inoyedza maikorofoni yako, inokubatsira kusarudza AI, uye inokumbira mvumo yainoda.
 2. Hauna account? Sarudza **Decide later** wopedza kugadzirisa. Wobva wanyora `label Mhoro` mubhaa wodzvanya <kbd>Enter</kbd>. Chiratidzo chinoonekwa kwenguva pfupi. [`open downloads`](../commands.md) inovhura folda yeDownloads.
-3. Opensky inobvunza isati yatumira, yatenga, yadzima, yafambisa kana kurekodha chinhu. Dzvanya kana kuti taura **Allow**. Kuti ubhadhare kana kudzima, unofanira kudzvanya nembeva kana makiyi.
+3. Opensky inobvunza isati yatumira, yatenga, yadzima, yafambisa kana kurekodha chinhu. Dzvanya kana kuti taura **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

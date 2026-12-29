@@ -52,7 +52,7 @@ Opensky’dan JB Hi-Fi saytida pushti Instax Mini 13 kamerani topishni, sharhlar
 
 1. Opensky’ni oching va sozlashga amal qiling. U mikrofonni sinaydi, AI tanlashga yordam beradi va kerakli ruxsatni so‘raydi.
 2. Hisobingiz yo‘qmi? **Decide later** ni tanlang va sozlashni tugating. Keyin panelga `label Salom` deb yozing va <kbd>Enter</kbd>’ni bosing. Yorliq qisqa vaqt ko‘rinadi. [`open downloads`](../commands.md) yuklamalar jildini ochadi.
-3. Opensky biror narsani yuborish, sotib olish, o‘chirish, ko‘chirish yoki yozib olishdan oldin so‘raydi. **Allow** ni bosing yoki ayting. To‘lash yoki o‘chirish uchun sichqonchani yoki tugmalarni bosish kerak.
+3. Opensky biror narsani yuborish, sotib olish, o‘chirish, ko‘chirish yoki yozib olishdan oldin so‘raydi. **Allow** ni bosing yoki ayting.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

@@ -52,7 +52,7 @@ A bemutatóban az Opensky talál egy rózsaszín Instax Mini 13 fényképezőgé
 
 1. Nyissa meg az Openskyt, és kövesse a beállítást. Kipróbálja a mikrofont, segít MI-t választani, és kéri a szükséges hozzáférést.
 2. Nincs fiókja? Válassza ezt: **Decide later**, és fejezze be a beállítást. Ezután írja be a sávba: `label Szia`, majd nyomja meg az <kbd>Enter</kbd>t. Rövid időre megjelenik egy címke. Az [`open downloads`](../commands.md) megnyitja a Letöltések mappát.
-3. Az Opensky kérdez, mielőtt bármit elküld, megvesz, töröl, áthelyez vagy rögzít. Nyomja meg vagy mondja ki: **Allow**. Fizetéshez és törléshez kattintani kell, vagy a billentyűket használni.
+3. Az Opensky kérdez, mielőtt bármit elküld, megvesz, töröl, áthelyez vagy rögzít. Nyomja meg vagy mondja ki: **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

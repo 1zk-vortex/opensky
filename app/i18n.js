@@ -800,11 +800,10 @@ const korean = {
     "권한을 주거나 약관에 동의하게 될 수 있습니다.",
   "Click here?": "여기를 클릭할까요?",
   Allow: "허용",
-  "Click Allow or press {keys}. Voice can’t approve this.":
-    "‘허용’을 클릭하거나 {keys} 키를 누르세요. 이 작업은 음성으로 승인할 수 없습니다.",
-  "Click Allow to continue. Voice can’t approve this.":
-    "계속하려면 ‘허용’을 클릭하세요. 이 작업은 음성으로 승인할 수 없습니다.",
-  "Say “Allow” or “{no}”": "“허용” 또는 “{no}”이라고 말하세요",
+  "Allow {number}": "허용 {number}",
+  "Say “{yes}” or “{no}”": "“{yes}” 또는 “{no}”이라고 말하세요",
+  "Say “Scroll down” to read on":
+    "계속 읽으려면 “아래로 스크롤”이라고 말하세요",
   "{keys} allows. Esc cancels.": "{keys} 키로 허용하고 Esc 키로 취소합니다.",
   "Waiting for you": "응답을 기다리는 중",
   "Scroll to the end first": "먼저 끝까지 스크롤하세요",
@@ -1841,11 +1840,9 @@ const simplifiedChinese = {
   "This can give access or accept terms.": "这可能会授予权限或接受条款。",
   "Click here?": "点按这里？",
   Allow: "允许",
-  "Click Allow or press {keys}. Voice can’t approve this.":
-    "点按“允许”或按下 {keys}。此操作无法用语音批准。",
-  "Click Allow to continue. Voice can’t approve this.":
-    "点按“允许”以继续。此操作无法用语音批准。",
-  "Say “Allow” or “{no}”": "说“允许”或“{no}”",
+  "Allow {number}": "允许{number}",
+  "Say “{yes}” or “{no}”": "说“{yes}”或“{no}”",
+  "Say “Scroll down” to read on": "说“向下滚动”继续阅读",
   "{keys} allows. Esc cancels.": "按 {keys} 允许，按 Esc 取消。",
   "Waiting for you": "等待你的回应",
   "Scroll to the end first": "请先滚动到末尾",
@@ -2904,11 +2901,9 @@ const traditionalChinese = {
   "This can give access or accept terms.": "這可能會授予權限或接受條款。",
   "Click here?": "要按一下這裡嗎？",
   Allow: "允許",
-  "Click Allow or press {keys}. Voice can’t approve this.":
-    "按一下「允許」或按下 {keys}。這項操作無法用語音核准。",
-  "Click Allow to continue. Voice can’t approve this.":
-    "按一下「允許」以繼續。這項操作無法用語音核准。",
-  "Say “Allow” or “{no}”": "說「允許」或「{no}」",
+  "Allow {number}": "允許{number}",
+  "Say “{yes}” or “{no}”": "說「{yes}」或「{no}」",
+  "Say “Scroll down” to read on": "說「向下捲動」繼續閱讀",
   "{keys} allows. Esc cancels.": "按 {keys} 允許，按 Esc 取消。",
   "Waiting for you": "正在等你回應",
   "Scroll to the end first": "請先捲動到最後",

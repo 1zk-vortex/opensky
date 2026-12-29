@@ -52,7 +52,7 @@ U demonstraciji Opensky pronalazi ružičasti Instax Mini 13 u trgovini JB Hi-Fi
 
 1. Otvorite Opensky i slijedite postavljanje. Isprobat će mikrofon, pomoći vam odabrati AI i zatražiti potreban pristup.
 2. Nemate račun? Odaberite **Decide later** i dovršite postavljanje. Zatim u traku upišite `label Bok` i pritisnite <kbd>Enter</kbd>. Nakratko se pojavi oznaka. [`open downloads`](../commands.md) otvara mapu s preuzimanjima.
-3. Opensky pita prije nego što nešto pošalje, kupi, izbriše, premjesti ili snimi. Pritisnite ili recite **Allow**. Za plaćanje ili brisanje morate kliknuti ili pritisnuti tipke.
+3. Opensky pita prije nego što nešto pošalje, kupi, izbriše, premjesti ili snimi. Pritisnite ili recite **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

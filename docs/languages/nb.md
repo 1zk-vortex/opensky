@@ -52,7 +52,7 @@ I demonstrasjonen finner Opensky et rosa Instax Mini 13 hos JB Hi-Fi, åpner en 
 
 1. Åpne Opensky og følg oppsettet. Det prøver mikrofonen, hjelper deg å velge en KI og ber om tilgangen det trenger.
 2. Ingen konto? Velg **Decide later** og fullfør oppsettet. Skriv deretter `label Hei` i linjen og trykk <kbd>Enter</kbd>. En etikett vises et øyeblikk. [`open downloads`](../commands.md) åpner nedlastingsmappen.
-3. Opensky spør før det sender, kjøper, sletter, flytter eller tar opp noe. Trykk eller si **Allow**. Betaling og sletting krever et klikk eller tastene.
+3. Opensky spør før det sender, kjøper, sletter, flytter eller tar opp noe. Trykk eller si **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

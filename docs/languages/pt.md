@@ -52,7 +52,7 @@ Na demonstração, o Opensky encontra uma Instax Mini 13 cor-de-rosa na JB Hi-Fi
 
 1. Abra o Opensky e siga a configuração. Esta experimenta o microfone, ajuda-o a escolher uma IA e pede o acesso necessário.
 2. Não tem conta? Escolha **Decide later** e conclua a configuração. Depois escreva `label Olá` na barra e prima <kbd>Enter</kbd>. Uma etiqueta aparece por instantes. [`open downloads`](../commands.md) abre a sua pasta de transferências.
-3. O Opensky pergunta antes de enviar, comprar, eliminar, mover ou gravar algo. Prima ou diga **Allow**. Para pagar ou eliminar, é preciso clicar ou usar as teclas.
+3. O Opensky pergunta antes de enviar, comprar, eliminar, mover ou gravar algo. Prima ou diga **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

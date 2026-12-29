@@ -42,7 +42,7 @@ Tafuta masasisho kwenye trei au katika **Settings → More → Updates**. Opensk
 
 1. Fungua Opensky na ufuate hatua za usanidi. Hujaribu maikrofoni, hukusaidia kuchagua AI, na huomba ruhusa inazohitaji.
 2. Huna akaunti? Chagua **Decide later** na ukamilishe usanidi. Kisha andika `label Habari` kwenye upau na ubonyeze <kbd>Enter</kbd>. Lebo itaonekana kwa muda mfupi. [`open downloads`](../commands.md) hufungua folda ya vipakuliwa.
-3. Opensky huuliza kabla ya kutuma, kununua, kufuta, kuhamisha au kurekodi kitu. Bonyeza au sema **Allow**. Kulipa au kufuta kunahitaji kubofya au kubonyeza vitufe.
+3. Opensky huuliza kabla ya kutuma, kununua, kufuta, kuhamisha au kurekodi kitu. Bonyeza au sema **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

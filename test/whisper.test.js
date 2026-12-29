@@ -1664,6 +1664,46 @@ test("words that Small only hears after its plain list are not a request", async
   assert.deepEqual(failed.asked, checked);
 });
 
+test("the answer to a question is read once, with its own hint and in its language", async (t) => {
+  const { wave } = require("../app/speech");
+  const { server } = fixture({ platform: "darwin", arch: "arm64" });
+  t.after(() => {
+    server.close();
+    usePackagedWhisper(null);
+    expectLanguages([]);
+  });
+  usePackagedWhisper(server);
+  expectLanguages(["en"]);
+  await server.start();
+  const hear = async (heard, hint, language) => {
+    const asked = [];
+    const text = await transcribe(
+      wave(Buffer.alloc(640 * 100, 1), 16000),
+      async (_, { body }) => {
+        asked.push([body.get("language"), body.get("prompt")]);
+        return { ok: true, json: async () => ({ text: heard }) };
+      },
+      new AbortController().signal,
+      language,
+      undefined,
+      { hint },
+    );
+    return { text, asked };
+  };
+  const english = "Allow 21. Allow 35.";
+  assert.deepEqual(await hear("Allow 47.", english, "en"), {
+    text: "Allow 47",
+    asked: [["en", english]],
+  });
+  const chinese = "允许21。允许35。";
+  assert.deepEqual(await hear("允许47", chinese, "zh-Hans"), {
+    text: "允许47",
+    asked: [["zh", chinese]],
+  });
+  // The hint coming back as a whole is no answer.
+  assert.equal((await hear(english, english, "en")).text, "");
+});
+
 test("a sound that English has no words for is not a request in another language", async (t) => {
   const { wave } = require("../app/speech");
   const { server } = fixture({ platform: "darwin", arch: "arm64" });

@@ -42,7 +42,7 @@ Soek opdaterings in die stelselbalk of onder **Settings → More → Updates**. 
 
 1. Maak Opensky oop en volg die opstelling. Dit toets jou mikrofoon, help jou om ’n KI te kies en vra vir die toegang wat dit nodig het.
 2. Geen rekening nie? Kies **Decide later** en voltooi die opstelling. Tik dan `label Hallo` in die balk en druk <kbd>Enter</kbd>. ’n Etiket verskyn kortliks. [`open downloads`](../commands.md) maak jou aflaaigids oop.
-3. Opensky vra voordat dit iets stuur, koop, uitvee, skuif of opneem. Druk of sê **Allow**. Om te betaal of uit te vee, moet jy klik of die sleutels druk.
+3. Opensky vra voordat dit iets stuur, koop, uitvee, skuif of opneem. Druk of sê **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

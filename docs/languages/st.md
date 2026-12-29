@@ -42,7 +42,7 @@ Batla dintlafatso ho tray kapa ho **Settings → More → Updates**. Opensky e n
 
 1. Bula Opensky o latele tlhophiso. E leka maekrofouno ya hao, e o thusa ho kgetha AI, mme e kopa tumello eo e e hlokang.
 2. Ha o na akhaonto? Kgetha **Decide later** mme o qete tlhophiso. Ebe o ngola `label Lumela` bareng mme o tobetse <kbd>Enter</kbd>. Leibole e hlaha nakwana. [`open downloads`](../commands.md) e bula foldara ya Downloads.
-3. Opensky e a botsa pele e romela, e reka, e hlakola, e tsamaisa kapa e rekota ntho. Tobetsa kapa o re **Allow**. Ho lefa kapa ho hlakola, o tlameha ho tlelika kapa ho tobetsa dikonopo.
+3. Opensky e a botsa pele e romela, e reka, e hlakola, e tsamaisa kapa e rekota ntho. Tobetsa kapa o re **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

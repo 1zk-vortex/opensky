@@ -52,7 +52,7 @@ Demonstracijoje „Opensky“ randa rožinį „Instax Mini 13“ parduotuvėje 
 
 1. Atidarykite Opensky ir sekite sąranką. Ji išbando mikrofoną, padeda pasirinkti DI ir paprašo reikalingos prieigos.
 2. Neturite paskyros? Pasirinkite **Decide later** ir užbaikite sąranką. Tada juostoje įveskite `label Labas` ir paspauskite <kbd>Enter</kbd>. Trumpam pasirodys etiketė. [`open downloads`](../commands.md) atidaro atsisiuntimų aplanką.
-3. Opensky paklausia prieš ką nors išsiųsdama, pirkdama, ištrindama, perkeldama ar įrašydama. Paspauskite arba pasakykite **Allow**. Norint mokėti ar ištrinti, reikia spustelėti arba paspausti klavišus.
+3. Opensky paklausia prieš ką nors išsiųsdama, pirkdama, ištrindama, perkeldama ar įrašydama. Paspauskite arba pasakykite **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

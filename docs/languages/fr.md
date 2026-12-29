@@ -54,7 +54,7 @@ Dans la démonstration, Opensky trouve un Instax Mini 13 rose chez JB Hi-Fi, ouv
 
 1. Ouvrez Opensky et suivez la configuration. Elle essaie votre micro, vous aide à choisir une IA et demande les accès nécessaires.
 2. Pas de compte ? Choisissez **Decide later** et terminez la configuration. Tapez ensuite `label Bonjour` dans la barre et appuyez sur Entrée. Une étiquette s’affiche un instant. [`open downloads`](../commands.md) ouvre votre dossier de téléchargements.
-3. Opensky demande avant d’envoyer, d’acheter, de supprimer, de déplacer ou d’enregistrer quoi que ce soit. Appuyez sur **Allow** ou dites-le. Pour payer ou supprimer, il faut cliquer ou utiliser les touches.
+3. Opensky demande avant d’envoyer, d’acheter, de supprimer, de déplacer ou d’enregistrer quoi que ce soit. Appuyez sur **Allow** ou dites-le.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

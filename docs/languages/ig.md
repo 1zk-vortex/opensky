@@ -42,7 +42,7 @@ Chọọ mmelite na tray ma ọ bụ na **Settings → More → Updates**. Opens
 
 1. Mepee Opensky ma soro nhazi ahụ. Ọ na-anwale maikrofon gị, na-enyere gị aka ịhọrọ AI, ma na-arịọ ikike ọ chọrọ.
 2. Ị nweghị akaụntụ? Họrọ **Decide later** ma mechaa nhazi. Mgbe ahụ dee `label Ndewo` na ogwe ahụ ma pịa <kbd>Enter</kbd>. Akara ga-apụta nwa oge. [`open downloads`](../commands.md) na-emepe folda Downloads gị.
-3. Opensky na-ajụ tupu o zipụ, zụta, hichapụ, bugharịa ma ọ bụ dekọọ ihe. Pịa ma ọ bụ kwuo **Allow**. Iji kwụọ ụgwọ ma ọ bụ hichapụ, ị ga-apị ya na òké ma ọ bụ pịa igodo.
+3. Opensky na-ajụ tupu o zipụ, zụta, hichapụ, bugharịa ma ọ bụ dekọọ ihe. Pịa ma ọ bụ kwuo **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

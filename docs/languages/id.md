@@ -52,7 +52,7 @@ Saya meminta Opensky mencari Instax Mini 13 merah muda di JB Hi-Fi, membuka ulas
 
 1. Buka Opensky dan ikuti penyiapannya. Mikrofon dicoba, Anda dibantu memilih AI, lalu akses yang diperlukan diminta.
 2. Tidak punya akun? Pilih **Decide later** dan selesaikan penyiapan. Lalu ketik `label Halo` di bilah dan tekan <kbd>Enter</kbd>. Sebuah label muncul sebentar. [`open downloads`](../commands.md) membuka folder Unduhan.
-3. Opensky bertanya sebelum mengirim, membeli, menghapus, memindahkan, atau merekam sesuatu. Tekan atau ucapkan **Allow**. Untuk membayar atau menghapus, Anda harus mengeklik atau menekan tombolnya.
+3. Opensky bertanya sebelum mengirim, membeli, menghapus, memindahkan, atau merekam sesuatu. Tekan atau ucapkan **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

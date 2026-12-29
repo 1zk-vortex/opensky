@@ -52,7 +52,7 @@ Hiniling ko sa Opensky na hanapin ang pink na Instax Mini 13 sa JB Hi-Fi, buksan
 
 1. Buksan ang Opensky at sundan ang setup. Susubukan nito ang mikropono, tutulungan kang pumili ng AI, at hihingin ang access na kailangan.
 2. Walang account? Piliin ang **Decide later** at tapusin ang setup. Pagkatapos, i-type ang `label Kumusta` sa bar at pindutin ang <kbd>Enter</kbd>. Lalabas sandali ang isang label. Binubuksan ng [`open downloads`](../commands.md) ang Downloads folder mo.
-3. Nagtatanong ang Opensky bago magpadala, bumili, magbura, maglipat, o mag-record. Pindutin o sabihin ang **Allow**. Para magbayad o magbura, kailangang mag-click o pindutin ang mga key.
+3. Nagtatanong ang Opensky bago magpadala, bumili, magbura, maglipat, o mag-record. Pindutin o sabihin ang **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

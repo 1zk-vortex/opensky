@@ -42,7 +42,7 @@ Güncellemeleri sistem tepsisinden veya **Settings → More → Updates** bölü
 
 1. Opensky’yi açın ve kurulumu izleyin. Mikrofonunuzu dener, yapay zekâ seçmenize yardım eder ve gereken erişimi ister.
 2. Hesabınız yok mu? **Decide later** seçeneğini seçin ve kurulumu bitirin. Sonra çubuğa `label Merhaba` yazıp <kbd>Enter</kbd>’a basın. Kısa süre bir etiket görünür. [`open downloads`](../commands.md) İndirilenler klasörünü açar.
-3. Opensky bir şeyi göndermeden, satın almadan, silmeden, taşımadan veya kaydetmeden önce sorar. **Allow** düğmesine basın ya da söyleyin. Ödeme ve silme için tıklamanız veya tuşlara basmanız gerekir.
+3. Opensky bir şeyi göndermeden, satın almadan, silmeden, taşımadan veya kaydetmeden önce sorar. **Allow** düğmesine basın ya da söyleyin.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

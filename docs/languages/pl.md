@@ -52,7 +52,7 @@ W demonstracji Opensky znajduje różowy aparat Instax Mini 13 w sklepie JB Hi-F
 
 1. Otwórz Opensky i przejdź przez konfigurację. Wypróbuje mikrofon, pomoże wybrać AI i poprosi o potrzebny dostęp.
 2. Nie masz konta? Wybierz **Decide later** i dokończ konfigurację. Potem wpisz na pasku `label Cześć` i naciśnij <kbd>Enter</kbd>. Na chwilę pojawi się etykieta. [`open downloads`](../commands.md) otwiera folder pobranych plików.
-3. Opensky pyta, zanim coś wyśle, kupi, usunie, przeniesie lub nagra. Naciśnij **Allow** lub powiedz to. Płatność i usuwanie wymagają kliknięcia lub użycia klawiszy.
+3. Opensky pyta, zanim coś wyśle, kupi, usunie, przeniesie lub nagra. Naciśnij **Allow** lub powiedz to.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

@@ -319,13 +319,13 @@
 
 ### Pay
 
-`ask-pay` · Amount first. Needs a click or a key, so a video can’t say yes.
+`ask-pay` · Amount first. The number is new each time, so a video can’t say yes.
 
 <img src="screens/ask-pay.jpg" width="500" alt="Pay" />
 
 ### Delete
 
-`ask-delete` · Names the files. Needs a click or a key too.
+`ask-delete` · Names the files. By voice, it needs the number too.
 
 <img src="screens/ask-delete.jpg" width="500" alt="Delete" />
 

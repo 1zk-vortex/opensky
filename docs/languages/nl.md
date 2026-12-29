@@ -52,7 +52,7 @@ In de demo vindt Opensky een roze Instax Mini 13 bij JB Hi-Fi, opent het een rec
 
 1. Open Opensky en volg de installatie. Die probeert je microfoon, helpt je een AI te kiezen en vraagt om de nodige toegang.
 2. Geen account? Kies **Decide later** en rond de installatie af. Typ daarna `label Hallo` in de balk en druk op <kbd>Enter</kbd>. Er verschijnt even een label. [`open downloads`](../commands.md) opent je downloadmap.
-3. Opensky vraagt het eerst voordat het iets verstuurt, koopt, verwijdert, verplaatst of opneemt. Druk op **Allow** of zeg het. Voor betalen of verwijderen moet je klikken of de toetsen gebruiken.
+3. Opensky vraagt het eerst voordat het iets verstuurt, koopt, verwijdert, verplaatst of opneemt. Druk op **Allow** of zeg het.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

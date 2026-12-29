@@ -42,7 +42,7 @@ Shakira amavugurura muri tray cyangwa muri **Settings → More → Updates**. Op
 
 1. Fungura Opensky ukurikize igenamiterere. Igerageza mikoro yawe, igufasha guhitamo AI, kandi isaba uburenganzira ikeneye.
 2. Nta konti ufite? Hitamo **Decide later** urangize igenamiterere. Hanyuma wandike `label Muraho` mu murongo ukande <kbd>Enter</kbd>. Akarango kagaragara akanya gato. [`open downloads`](../commands.md) ifungura ububiko bwa Downloads.
-3. Opensky ibaza mbere yo kohereza, kugura, gusiba, kwimura cyangwa gufata amashusho y’ikintu. Kanda cyangwa uvuge **Allow**. Kwishyura cyangwa gusiba bisaba gukanda n’imbeba cyangwa ku mfunguzo.
+3. Opensky ibaza mbere yo kohereza, kugura, gusiba, kwimura cyangwa gufata amashusho y’ikintu. Kanda cyangwa uvuge **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

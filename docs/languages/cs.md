@@ -52,7 +52,7 @@ V ukázce Opensky našel růžový fotoaparát Instax Mini 13 v obchodě JB Hi-F
 
 1. Otevřete Opensky a projděte nastavením. Vyzkouší mikrofon, pomůže vybrat AI a požádá o potřebný přístup.
 2. Nemáte účet? Zvolte **Decide later** a dokončete nastavení. Potom do lišty napište `label Ahoj` a stiskněte <kbd>Enter</kbd>. Krátce se zobrazí popisek. [`open downloads`](../commands.md) otevře složku Stažené soubory.
-3. Opensky se zeptá, než něco odešle, koupí, smaže, přesune nebo nahraje. Stiskněte nebo řekněte **Allow**. Platbu a mazání musíte potvrdit kliknutím nebo klávesami.
+3. Opensky se zeptá, než něco odešle, koupí, smaže, přesune nebo nahraje. Stiskněte nebo řekněte **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

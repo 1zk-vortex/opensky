@@ -42,7 +42,7 @@ Ka raadi cusboonaysiinta tray-ga ama **Settings → More → Updates**. Opensky 
 
 1. Fur Opensky oo raac habaynta. Waxay tijaabisaa makarafoonka, kaa caawisaa inaad doorato AI, oo weydiisataa oggolaanshaha ay u baahan tahay.
 2. Akoon ma lihid? Dooro **Decide later** oo dhammaystir habaynta. Kadib qor `label Salaan` baarka oo riix <kbd>Enter</kbd>. Calaamad ayaa muddo kooban soo muuqata. [`open downloads`](../commands.md) wuxuu furaa galka Downloads.
-3. Opensky wuu ku weydiiyaa ka hor inta uusan wax dirin, iibsan, tirtirin, dhaqaajin ama duubin. Riix ama dheh **Allow**. Si aad wax u bixiso ama u tirtirto waa inaad gujiso ama riixdo furayaasha.
+3. Opensky wuu ku weydiiyaa ka hor inta uusan wax dirin, iibsan, tirtirin, dhaqaajin ama duubin. Riix ama dheh **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

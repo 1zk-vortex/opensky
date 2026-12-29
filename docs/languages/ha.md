@@ -42,7 +42,7 @@ Nemi sabuntawa a tray ko a **Settings → More → Updates**. Opensky na ɗauko 
 
 1. Buɗe Opensky ka bi matakan saitawa. Zai gwada makirufo, ya taimaka maka zaɓar AI, ya kuma nemi izinin da yake buƙata.
 2. Ba ka da asusu? Zaɓi **Decide later** ka kammala saitawa. Sannan rubuta `label Sannu` a sandar ka danna <kbd>Enter</kbd>. Wata alama za ta bayyana na ɗan lokaci. [`open downloads`](../commands.md) yana buɗe babban fayil ɗin Downloads.
-3. Opensky yana tambaya kafin ya aika, saya, goge, matsar ko ya naɗi wani abu. Danna ko ka ce **Allow**. Don biya ko gogewa, sai ka danna da linzami ko ka danna maɓallai.
+3. Opensky yana tambaya kafin ya aika, saya, goge, matsar ko ya naɗi wani abu. Danna ko ka ce **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

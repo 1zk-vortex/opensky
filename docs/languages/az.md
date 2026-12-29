@@ -42,7 +42,7 @@ Yeniləmələri sistem panelində və ya **Settings → More → Updates** bölm
 
 1. Opensky-ni açın və quraşdırmanı izləyin. Mikrofonunuzu yoxlayır, süni intellekt seçməyə kömək edir və lazım olan icazələri istəyir.
 2. Hesabınız yoxdur? **Decide later** seçin və quraşdırmanı bitirin. Sonra paneldə `label Salam` yazın və <kbd>Enter</kbd> basın. Qısa müddətə etiket görünür. [`open downloads`](../commands.md) Endirmələr qovluğunu açır.
-3. Opensky nəyisə göndərməzdən, almazdan, silməzdən, köçürməzdən və ya yazmazdan əvvəl soruşur. **Allow** basın və ya deyin. Ödəmək və ya silmək üçün klikləyin və ya düymələri basın.
+3. Opensky nəyisə göndərməzdən, almazdan, silməzdən, köçürməzdən və ya yazmazdan əvvəl soruşur. **Allow** basın və ya deyin.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

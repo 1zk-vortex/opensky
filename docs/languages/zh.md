@@ -56,7 +56,7 @@ Mac 和 Windows 下载文件均已签名，Apple 已对 Mac 应用和磁盘映�
 
 1. 打开 Opensky，按照设置步骤操作。它会试用麦克风、帮你选择 AI，并请求所需的权限。
 2. 没有账号？选择 **稍后决定（Decide later）**，按提示完成设置。然后在指令栏输入 `label 你好`，按 <kbd>Enter</kbd>，屏幕上会短暂显示“你好”。再输入 [`open downloads`](../commands.md) 即可打开下载文件夹。
-3. 发送、购买、删除、移动或录像之前，Opensky 会先询问你。点击 **允许**（Allow）即可。提示可以语音确认时，也可以单独说“允许”。付款和删除必须用鼠标点击或按键确认。
+3. 发送、购买、删除、移动或录像之前，Opensky 会先询问你。点击 **允许**（Allow）即可。也可以说“允许”和提示中的数字。
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

@@ -719,26 +719,30 @@ function reviewMode() {
 }
 // The answer to a question is always recognized on this computer. Without a
 // speech server here, people click or use the keys. It never goes to an AI.
+// Opensky's own server may still be starting, for example after a live model
+// did the listening. What people say waits for it.
 let answer, answered;
 async function canHearAnswer(signal) {
-  if (!voice || !whisperLanguage(config.language)) return false;
+  if (!voice) return false;
   return Promise.race([
     ready("whisper", fetch, signal).then(
       () => true,
       () => false,
     ),
-    delay(600).then(() => false),
+    delay(600).then(() => !!whisper),
   ]);
 }
 function listenForAnswer({ words, answer: reply, level }) {
   const language = languageCode(config.language);
   const heard = new Answer({
     rate: live?.rate || 24000,
+    room: live?.speech?.room,
     words,
     level,
     answer: reply,
+    // The answer is in the language of the question, whatever else they speak.
     transcribe: (audio, signal, clip) =>
-      transcribe(audio, fetch, signal, language, tr, clip),
+      transcribe(audio, fetch, signal, clip.hint ? locale : language, tr, clip),
   });
   answer = heard;
   return {

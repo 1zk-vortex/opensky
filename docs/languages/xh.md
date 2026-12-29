@@ -42,7 +42,7 @@ Khangela uhlaziyo kwi-tray okanye ku-**Settings → More → Updates**. I-Opensk
 
 1. Vula i-Opensky ulandele ukuseta. Ivavanya imakrofoni yakho, ikuncede ukhethe i-AI, ize icele imvume eyifunayo.
 2. Awunayo iakhawunti? Khetha **Decide later** uze ugqibe ukuseta. Emva koko chwetheza `label Molo` kwibha ucofe u-<kbd>Enter</kbd>. Ileyibhile ivela okomzuzwana. [`open downloads`](../commands.md) ivula ifolda yeDownloads.
-3. I-Opensky iyabuza phambi kokuba ithumele, ithenge, icime, ihambise okanye irekhode into. Cofa okanye uthi **Allow**. Ukuhlawula okanye ukucima kufuna ucofe ngemouse okanye izitshixo.
+3. I-Opensky iyabuza phambi kokuba ithumele, ithenge, icime, ihambise okanye irekhode into. Cofa okanye uthi **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

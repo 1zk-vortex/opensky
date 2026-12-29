@@ -52,7 +52,7 @@ Fișierele pentru macOS și Windows sunt semnate digital. Apple a verificat apli
 
 1. Deschide Opensky și urmează configurarea. Îți încearcă microfonul, te ajută să alegi un AI și cere accesul necesar.
 2. Nu ai cont? Alege **Decide later** și termină configurarea. Apoi scrie `label Salut` în bară și apasă <kbd>Enter</kbd>. O etichetă apare pentru scurt timp. [`open downloads`](../commands.md) îți deschide dosarul cu descărcări.
-3. Opensky întreabă înainte să trimită, să cumpere, să șteargă, să mute sau să înregistreze ceva. Apasă sau spune **Allow**. Pentru plată sau ștergere trebuie să dai clic sau să apeși tastele.
+3. Opensky întreabă înainte să trimită, să cumpere, să șteargă, să mute sau să înregistreze ceva. Apasă sau spune **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

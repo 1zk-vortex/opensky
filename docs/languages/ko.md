@@ -52,7 +52,7 @@ Mac과 Windows 다운로드 파일은 서명되었습니다. Apple은 Mac 앱과
 
 1. Opensky를 열고 설정을 따라 하세요. 마이크를 시험하고, AI 선택을 돕고, 필요한 권한을 요청합니다.
 2. 계정이 없나요? **Decide later**를 선택하고 설정을 마치세요. 그런 다음 바에 `label 안녕하세요`를 입력하고 <kbd>Enter</kbd>를 누르면 레이블이 잠깐 나타납니다. [`open downloads`](../commands.md)는 다운로드 폴더를 엽니다.
-3. Opensky는 무언가를 보내거나, 사거나, 지우거나, 옮기거나, 녹화하기 전에 물어봅니다. **Allow**를 누르거나 말하세요. 결제와 삭제는 클릭하거나 키를 눌러야 합니다.
+3. Opensky는 무언가를 보내거나, 사거나, 지우거나, 옮기거나, 녹화하기 전에 물어봅니다. **Allow**를 누르거나 말하세요.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

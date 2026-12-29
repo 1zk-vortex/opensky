@@ -54,7 +54,7 @@ Demonstrācijā Opensky atrod rozā Instax Mini 13 veikalā JB Hi-Fi, atver atsa
 
 1. Atveriet Opensky un sekojiet iestatīšanai. Tā izmēģina mikrofonu, palīdz izvēlēties MI un lūdz vajadzīgo piekļuvi.
 2. Nav konta? Izvēlieties **Decide later** un pabeidziet iestatīšanu. Pēc tam joslā ierakstiet `label Sveiki` un nospiediet <kbd>Enter</kbd>. Uz brīdi parādās uzraksts. [`open downloads`](../commands.md) atver lejupielāžu mapi.
-3. Opensky pajautā, pirms kaut ko nosūta, nopērk, izdzēš, pārvieto vai ieraksta. Nospiediet vai sakiet **Allow**. Lai maksātu vai dzēstu, jānoklikšķina vai jānospiež taustiņi.
+3. Opensky pajautā, pirms kaut ko nosūta, nopērk, izdzēš, pārvieto vai ieraksta. Nospiediet vai sakiet **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

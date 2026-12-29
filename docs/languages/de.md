@@ -54,7 +54,7 @@ In der Demo findet Opensky eine rosa Instax Mini 13 bei JB Hi-Fi, öffnet eine R
 
 1. Öffne Opensky und folge der Einrichtung. Sie testet dein Mikrofon, hilft dir bei der Wahl einer KI und bittet um die nötigen Zugriffe.
 2. Kein Konto? Wähle **Decide later** und schließe die Einrichtung ab. Tippe dann `label Hallo` in die Leiste und drücke <kbd>Enter</kbd>. Kurz erscheint eine Beschriftung. [`open downloads`](../commands.md) öffnet deinen Download-Ordner.
-3. Opensky fragt, bevor es etwas sendet, kauft, löscht, verschiebt oder aufnimmt. Drücke oder sage **Allow**. Zum Bezahlen oder Löschen musst du klicken oder die Tasten drücken.
+3. Opensky fragt, bevor es etwas sendet, kauft, löscht, verschiebt oder aufnimmt. Drücke oder sage **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

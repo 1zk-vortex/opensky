@@ -52,7 +52,7 @@ A la demostració, l’Opensky troba una Instax Mini 13 rosa a JB Hi-Fi, obre un
 
 1. Obre Opensky i segueix la configuració. Prova el micròfon, t’ajuda a triar una IA i demana l’accés que necessita.
 2. No tens compte? Tria **Decide later** i acaba la configuració. Després escriu `label Hola` a la barra i prem <kbd>Enter</kbd>. Apareix una etiqueta un moment. [`open downloads`](../commands.md) obre la carpeta de baixades.
-3. Opensky pregunta abans d’enviar, comprar, esborrar, moure o gravar res. Prem o digues **Allow**. Per pagar o esborrar, cal fer clic o prémer les tecles.
+3. Opensky pregunta abans d’enviar, comprar, esborrar, moure o gravar res. Prem o digues **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

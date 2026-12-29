@@ -52,7 +52,7 @@ V predstavitvi Opensky v trgovini JB Hi-Fi najde rožnati Instax Mini 13, odpre 
 
 1. Odprite Opensky in sledite nastavitvi. Preizkusi mikrofon, pomaga izbrati UI in zaprosi za potreben dostop.
 2. Nimate računa? Izberite **Decide later** in dokončajte nastavitev. Nato v vrstico vnesite `label Živjo` in pritisnite <kbd>Enter</kbd>. Za kratek čas se prikaže oznaka. [`open downloads`](../commands.md) odpre mapo s prenosi.
-3. Opensky vpraša, preden kaj pošlje, kupi, izbriše, premakne ali posname. Pritisnite ali recite **Allow**. Za plačilo ali brisanje morate klikniti ali pritisniti tipki.
+3. Opensky vpraša, preden kaj pošlje, kupi, izbriše, premakne ali posname. Pritisnite ali recite **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

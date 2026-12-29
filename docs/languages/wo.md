@@ -42,7 +42,7 @@ Seetal yeesal yi ci tray bi walla ci **Settings → More → Updates**. Opensky 
 
 1. Ubbil Opensky te topp tëral gi. Dafay natt sa mikro, jàppale la nga tànn AI, te laaj ndigal yi mu soxla.
 2. Amuloo kont? Tànnal **Decide later** te nga mottali tëral gi. Ginnaaw ga bindal `label Salaam` ci bar bi te bësal <kbd>Enter</kbd>. Benn etiket dina feeñ ab diir bu gàtt. [`open downloads`](../commands.md) dafay ubbi dosiye Downloads.
-3. Opensky dafay laaj laataa muy yónnee, jënd, far, toxal walla enregistrer dara. Bësal walla nga wax **Allow**. Ngir fay walla far, danga wara klike walla bës caabi yi.
+3. Opensky dafay laaj laataa muy yónnee, jënd, far, toxal walla enregistrer dara. Bësal walla nga wax **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 

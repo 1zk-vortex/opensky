@@ -3997,7 +3997,6 @@
                   "Don’t pay",
                   "",
                   "Paid",
-                  "Click Allow to pay. Voice can’t approve this.",
                 ),
               ),
             adelete: () =>
@@ -4010,7 +4009,6 @@
                   "Keep them",
                   "",
                   "Moved to " + (mac() ? "Trash" : "the Recycle Bin"),
-                  "Click Allow to delete. Voice can’t approve this.",
                 ),
               ),
             label: () => {
@@ -4055,13 +4053,13 @@
         );
       const b1 = (l, a) => `<button class="btn sec" ${a}>${l}</button>`,
         b2 = (l, a) => `<button class="btn pri" ${a}>${l}</button>`;
-      const approval = (h, p, no = "Cancel", pic = "", hand = "") =>
+      const approval = (h, p, no = "Cancel", pic = "") =>
         sheet(
           bar("wait", "Waiting for you"),
-          `<b class="sh">${h}</b><p class="sp2">${p}</p>${pic}<div class="two"><button class="btn sec" id="no">${no}</button><button class="btn pri" id="yes">Allow</button></div>${hand ? `<div class="hear">${hand}</div>` : S.voice ? `<div class="hear">${I.mic}Say “Allow” or “${no}”</div><button class="proto" id="said" style="margin-top:10px">Mock: say “Allow”</button>` : ""}`,
+          `<b class="sh">${h}</b><p class="sp2">${p}</p>${pic}<div class="two"><button class="btn sec" id="no">${no}</button><button class="btn pri" id="yes">Allow</button></div>${S.voice ? `<div class="hear">${I.mic}Say “Allow 47” or “${no}”</div><button class="proto" id="said" style="margin-top:10px">Mock: say “Allow 47”</button>` : ""}`,
         );
-      function ask(h, p, no, pic, hand) {
-        dock(approval(h, p, no, pic, hand));
+      function ask(h, p, no, pic) {
+        dock(approval(h, p, no, pic));
         const t = tok;
         return new Promise((res, j) => {
           const f = (v) => (e) => {
@@ -4077,7 +4075,7 @@
               go(async () => {
                 const x = $("#dock .t");
                 x.className = "t caret";
-                await say("Allow", (w) => (x.textContent = w));
+                await say("Allow 47", (w) => (x.textContent = w));
                 $("#yes")?.classList.add("hit");
                 await sleep(260);
                 f(true)();
@@ -4166,9 +4164,9 @@
             ? "31px"
             : (b.top - z.top) / scale - m.offsetHeight - 12 + "px";
       }
-      async function yesno(h, p, no, pic, done, hand) {
+      async function yesno(h, p, no, pic, done) {
         const m = S.mode,
-          ok = await ask(h, p, no, pic, hand);
+          ok = await ask(h, p, no, pic);
         if (S.mode !== m) return;
         if (ok) {
           dock(bar("ok", done, { w: 270 }));
@@ -5835,13 +5833,13 @@
             [
               "ask-pay",
               "Pay",
-              "Amount first. Needs a click or a key, so a video can’t say yes.",
+              "Amount first. The number is new each time, so a video can’t say yes.",
               () => mode("apay"),
             ],
             [
               "ask-delete",
               "Delete",
-              "Names the files. Needs a click or a key too.",
+              "Names the files. By voice, it needs the number too.",
               () => mode("adelete"),
             ],
             [

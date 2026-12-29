@@ -505,11 +505,12 @@ async function transcribe(wav, request, signal, language, tr, clip) {
       ? punctuated
       : bare
         ? null
-        : server?.smallModel && spoken === "en"
-          ? frames < 40
-            ? shortEnglish
-            : smallEnglish
-          : hintFor(spoken, language);
+        : (clip?.hint ??
+          (server?.smallModel && spoken === "en"
+            ? frames < 40
+              ? shortEnglish
+              : smallEnglish
+            : hintFor(spoken, language)));
     // Words read after the plain list come with Small's probability that
     // nobody spoke.
     const figure = !!source && hint === smallEnglish;
@@ -642,12 +643,13 @@ async function transcribe(wav, request, signal, language, tr, clip) {
   let heard = first;
   let spoken = guess;
   // Nobody waits for the words shown while somebody speaks, and an answer to
-  // “Allow?” has rules of its own. Everything else can be read once more, on
-  // a computer that is fast enough for it.
+  // “Allow?” has rules and a hint of its own. Everything else can be read once
+  // more, on a computer that is fast enough for it.
   const patient =
     short &&
     !clip?.preview &&
     !clip?.useFirstReading &&
+    !clip?.hint &&
     ((performance.now() - started) * fullWindow) / shortWindow < secondReading;
   // The same clip in English with the full window, once at most, and how
   // long that took. Without an answer in time, or with a failure, the words
@@ -763,10 +765,12 @@ async function transcribe(wav, request, signal, language, tr, clip) {
       text = again.text;
   }
   // A sound without a voice may still be a whisper, so it has to be heard twice.
+  // The number of a question is proof enough.
   const script = Object.hasOwn(misled, spoken) && misled[spoken];
   if (
     text &&
     script &&
+    !clip?.hint &&
     hintFor(spoken, language) &&
     ourSound(audio) &&
     !voiced(audio.subarray(44))

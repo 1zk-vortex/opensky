@@ -185,12 +185,12 @@ Stop works from every state and goes straight to Idle.
 | Open, scroll, find, read, point | No | | |
 | Click and type along the way | No | | |
 | Move or rename files | Yes | How many, and where they go | `practice-3` |
-| Delete anything | Yes, and not by voice | What, and whether it can be undone | `ask-delete` |
+| Delete anything | Yes. By voice only with the number | What, and whether it can be undone | `ask-delete` |
 | Send, post or share | Yes | To whom, and the exact words | `ask-send`, `ask-click` |
-| Pay, order or book | Yes, and not by voice | The amount first, then who and from what | `ask-pay` |
+| Pay, order or book | Yes. By voice only with the number | The amount first, then who and from what | `ask-pay` |
 | Record the screen | Yes | How long, and that there’s no sound | `ask-record` |
 | Type words for someone else to read | Yes, or always with “Every click and keystroke” | The exact words and where | `ask-type` |
-| Replace text, choose an option or click a control in the separate browser | Always, by hand | Site, control and any named group with the replacement text, chosen option or a local click preview. Cancel leaves the page alone. A changed target or unconfirmed result returns to the bar. | `ask-type`, `ask-click`, `bar-reply` |
+| Replace text, choose an option or click a control in the separate browser | Always. By voice only with the number | Site, control and any named group with the replacement text, chosen option or a local click preview. Cancel leaves the page alone. A changed target or unconfirmed result returns to the bar. | `ask-type`, `ask-click`, `bar-reply` |
 
 | Answer | Then | Screen |
 | --- | --- | --- |
@@ -199,7 +199,7 @@ Stop works from every state and goes straight to Idle.
 | Nothing for 24 seconds | Cancels, says nothing was sent | `ask-timeout` |
 | Moving the mouse somewhere else | Nothing. The question stays until it’s answered or times out | |
 
-“Allow” counts only when it’s the whole sentence and it was said after the question appeared. Paying and deleting need a click or a key, because a video playing on the computer could say it too. Saying the other button always works.
+“Allow 47” counts only when it’s the whole sentence and it was said after the question appeared. The number is new for each question. Without it, “Allow” is enough for less serious questions, but not for paying and deleting, because a video playing on the computer could say it too. Three wrong numbers mean no. Saying the other button always works.
 
 ### Marks on the screen
 

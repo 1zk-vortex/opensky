@@ -52,7 +52,7 @@ Na demonstraciji Opensky pronalazi roze Instax Mini 13 u prodavnici JB Hi-Fi, ot
 
 1. Otvorite Opensky i pratite podešavanje. Isprobaće mikrofon, pomoći vam da izaberete AI i zatražiti potreban pristup.
 2. Nemate nalog? Izaberite **Decide later** i dovršite podešavanje. Zatim u traku ukucajte `label Zdravo` i pritisnite <kbd>Enter</kbd>. Nakratko se pojavi oznaka. [`open downloads`](../commands.md) otvara fasciklu sa preuzimanjima.
-3. Opensky pita pre nego što nešto pošalje, kupi, obriše, premesti ili snimi. Pritisnite ili recite **Allow**. Za plaćanje ili brisanje morate da kliknete ili pritisnete tastere.
+3. Opensky pita pre nego što nešto pošalje, kupi, obriše, premesti ili snimi. Pritisnite ili recite **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
