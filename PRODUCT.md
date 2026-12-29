@@ -432,6 +432,8 @@ On Linux, setup checks for Whisper on this computer. It checks again when you re
 
 **Changing your mind while it works.** Say what you want instead. When speech is turned into text on your computer, Opensky stops the earlier request as soon as it recognizes a word, not at the first sound. A door, a cough or a keyboard doesn’t interrupt it. Until it knows what a sound was, it doesn’t start the next step.
 
+If Opensky recognizes a newer request first, words from an earlier request can’t interrupt it, even a late “Stop”. A later sound without words leaves the earlier request alone.
+
 **In a noisy room.** A fan or a hissing headset never goes quiet. After three seconds Opensky knows how loud the room is, from the quietest moments in that time, and waits for quiet compared with that. If the room alone was too quiet to start the recording, Opensky keeps the opening words even when they were soft, such as “do not” before “scroll down”. It keeps only loudness levels, in memory. Other people’s voices still count as speech.
 
 When detecting the start of a local request, Opensky limits how much a short noise like a key tap counts. Before asking Small for words, it checks for clips that sound like silence or pure hiss throughout. Those count as no words. If even 40 ms passes the check, Small receives the entire clip unchanged. Very faint words under a loud hiss can still be missed.
