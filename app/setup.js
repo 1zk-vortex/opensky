@@ -941,9 +941,11 @@ const screens = {
               })),
               chosen,
               (id) => {
-                if (id === chosen) return;
+                if (id === chosen && !named.value) return;
                 attempt++;
                 chosen = id;
+                named.value = "";
+                step();
                 tag.replaceChildren(h("i.st.ok"), tr("Connected"));
                 next.disabled = false;
               },

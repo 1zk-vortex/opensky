@@ -468,6 +468,59 @@ test("a new key for the same server keeps the model somebody chose", async () =>
   }
 });
 
+for (const model of ["small", "large"])
+  test(
+    "choosing the listed " + model + " model replaces a typed name",
+    async () => {
+      const root = "http://localhost:11434/v1";
+      const prefs = { platform: "win32", onboarded: true, customBaseUrl: root };
+      const tested = [];
+      let field, select, saved;
+      const page = renderSetup(prefs, async (name, value, key, id) => {
+        if (name === "inspectServer") {
+          if (!id)
+            return {
+              root,
+              deferred: true,
+              models: [{ id: "small" }, { id: "large" }],
+            };
+          tested.push(id);
+          return { root, models: [{ id, sees: true }] };
+        }
+        if (name === "connect") {
+          saved = value.model;
+          return prefs;
+        }
+        return new Promise(() => {});
+      });
+      const element = page.h;
+      Object.assign(page, {
+        safe() {},
+        choices: (_, options, current, change) => (select = change),
+        h(tag, props, ...children) {
+          const node = element(tag, props, ...children);
+          node.replaceChildren = () => {};
+          if (tag.startsWith("input")) node.value = "";
+          if (props?.["aria-label"] === "Model name, if it isn’t listed")
+            field = node;
+          return node;
+        },
+      });
+      page.emit("go", "server");
+      await page.button.onclick();
+      field.value = "unlisted";
+      field.oninput();
+      assert.equal(page.button.textContent, "Connect");
+      select(model);
+      assert.equal(field.value, "");
+      assert.equal(page.button.textContent, "Continue");
+      assert.deepEqual(tested, []);
+      await page.button.onclick();
+      assert.deepEqual(tested, [model]);
+      assert.equal(saved, model);
+    },
+  );
+
 // Every step that Back leads to, starting from the given one. The step itself
 // decides whether there is a Back at all.
 function backFrom(platform, onboarded, first, { fail } = {}) {
