@@ -947,7 +947,7 @@ npm run cli -- "open the downloads folder"
 
 | Rule | What must stay true |
 | --- | --- |
-| **CLI-1** | It uses the same commands and the same checks as the app. Built-in commands still run when the CLI detects a custom gateway without a model. Explicit provider and model options are checked before any command runs. The CLI rejects workflows, numbered controls and commands for the app’s browser locally. You can still open your default browser. |
+| **CLI-1** | It uses the same commands and the same checks as the app. Built-in commands still run if automatic selection finds no provider or detects a custom gateway without a model. The CLI checks explicit `--provider` and `--model` options before running any command. Each needs a nonblank ID, and a model needs a configured provider. The CLI rejects workflows, numbered controls and commands for the app’s browser locally. You can still open your default browser. |
 | **CLI-2** | It asks in your terminal, with a new four-digit code each time. No answer within 24 seconds means no. The question makes hidden characters visible, including line separators and Hangul fillers. A script can’t answer, so piping `yes` into it approves nothing. |
 | **CLI-3** | Where it can’t ask or can’t tell which window is in front, it does nothing. It never types into the terminal that asks. On Linux you can answer over SSH from another computer. Then the window in front may get the text, unless it could show a terminal too. |
 | **CLI-4** | Keys come from the environment. It never reads the ones saved in the app. |
