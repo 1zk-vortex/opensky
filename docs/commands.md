@@ -31,7 +31,11 @@ This needs a window the system can identify on Mac, Windows or X11 at 100% scale
 
 ## Check my computer
 
-Type `check my computer` to open **Settings → Access**. Choose **Check my computer** to run the local checks, then **Check again** after fixing a problem. The results show display size and scale, capture, focus, pointer and voice readiness separately. No clicks, typing or audio recordings are involved. The test picture is discarded. Screen capture is skipped in One window only.
+Type or say `check my computer` to open **Settings → Access**. Choose **Check my computer** to run the local checks, then **Check again** after fixing a problem. The results show display size and scale, capture, focus, pointer and voice readiness separately. No clicks, typing or audio recordings are involved. The test picture is discarded. Screen capture is skipped in One window only.
+
+## Change Opensky’s settings
+
+Type or say `open your settings` or `opensky settings`. After you say it, Opensky keeps listening, so say the name of what you see: “Voice”, “Language”, “Turn on Slower mouse”, “Back” or “Close”. `open settings` opens your computer’s settings instead. Voice works here when speech is turned into text on your computer.
 
 ## Use a separate browser window
 

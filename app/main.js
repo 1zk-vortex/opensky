@@ -54,6 +54,8 @@ const {
   languageCatalog,
   languageCode,
   languageInstructions,
+  quickCommand,
+  settingsCommand,
   spokenStop,
   stopsListening,
   whisperLanguage,
@@ -322,7 +324,9 @@ const status = (text) => {
   ui("status", text);
 };
 // The buttons of the message that is open, for somebody who says their names.
-let offers = [];
+let offers = [],
+  // Whether they opened Settings by voice. The names there are the bar's.
+  naming = false;
 // Show how a request ended: “done”, “reply”, “paused”, “missed” or “notice”.
 function end(kind, data) {
   // On a desktop that Opensky doesn't support, its own dialogs look like the
@@ -3440,14 +3444,19 @@ function connect() {
         acted = true;
         return tr("Stopped");
       }
-      const button = spokenButton(text, offers);
-      if (button >= 0) {
-        // The bar presses it, so it does the same as a click. This turn is over.
-        ui("press", button);
+      // The bar does the rest, the same as after a click. This turn is over.
+      const inBar = (name, data) => {
         offers = [];
         finish("", "missed");
+        ui(name, data);
         return new Promise(() => {});
-      }
+      };
+      const button = spokenButton(text, offers);
+      if (button >= 0) return inBar("press", button);
+      if (settingsCommand(text)) return inBar("pages", "main");
+      if (desktopCommand(text) === "check") return inBar("pages", "access");
+      if (naming)
+        return inBar("say", { text, dy: quickCommand(text, "auto")?.dy });
       if (learningCommand(text)) {
         request = null;
         return tr("Type workflow learning commands in the bar.");
@@ -3707,7 +3716,7 @@ async function startListening(requested, automatic, again) {
       end("note", tr("Type your request while One window only is on."));
     return;
   }
-  if (lesson) return;
+  if (lesson || (again && setup?.active)) return;
   if (waylandOnly) throw Error(localOnlyMessage);
   if (config.voice === false) return;
   if (!configured()) {
@@ -4117,10 +4126,14 @@ async function computerCommand(task) {
     }
   }
 }
+ipcMain.on("naming", (event, on) => {
+  if (fromBar(event)) naming = on === true;
+});
 ipcMain.on("command", (event, input, editor) => {
   if (!fromBar(event) || typeof input !== "string") return;
   if (!input.trim()) return;
   if (waylandOnly) return waylandCommand(event, input);
+  if (settingsCommand(input)) return choose("settings");
   const handled = manageLearning(input, editor);
   if (handled) return handled;
   const task = desktopCommand(input);

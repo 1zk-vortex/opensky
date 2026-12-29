@@ -458,7 +458,7 @@ While Opensky works on something, “Stop” ends that work, and it keeps listen
 | --- | --- |
 | **VOICE-1** | **Settings → Voice** always says who hears you. If it isn’t only your computer, Opensky names the company. If nobody can, because the ChatGPT model you chose doesn’t take sound, it says that and names a model that does. |
 | **VOICE-2** | If speech is turned into text here and that fails, the request ends. Your sound is never sent to an AI instead. An expired local transcript or model reply can’t start an action, even if it arrives after the deadline. |
-| **VOICE-3** | Opening the bar starts listening. Hiding it, opening Settings or opening setup stops listening and sharing the screen. You can turn the first part off. |
+| **VOICE-3** | Opening the bar starts listening. Hiding it, opening Settings with the mouse or the keyboard, or opening setup stops listening and sharing the screen. You can turn the first part off. |
 | **VOICE-4** | When an AI hears you directly, opening the bar doesn’t start listening, unless you turned that on yourself. |
 | **VOICE-5** | Opening at login never turns on the microphone. |
 | **VOICE-6** | Opensky never saves your voice. |
@@ -955,6 +955,8 @@ On X11 it sends a picture of all your displays, not only the main one. There’s
 
 Settings open inside the bar, one page at a time. If you move the bar to a shorter screen, open pages and replies adjust to fit. You can scroll to the last row and **Back** takes you to the row you left. If the screen size changes, only the list scrolls to keep that row in view. The command bar stays in reach. With Reduce Motion on, the new page appears in place immediately. There’s no Save button, except for your instructions. Changes count right away.
 
+**By voice.** Say “Open your settings” or “Opensky settings”, then the name of what you see: “Voice”, “Language”, “Korean”, “Turn on Slower mouse”, “Back” or “Close”. “Scroll down” and “Scroll up” move a long page. On a page with a search field, any other words go into it, and under **Instructions** they become part of the text until you say “Save” or “Back”. This works when speech is turned into text on your computer. Setup, which you need to connect another AI, and a new shortcut still need the mouse or the keyboard.
+
 | Page | What you can change | Starts as |
 | --- | --- | --- |
 | **Your AI** | The account or key, the model, the speed with ChatGPT, live conversation | What you chose in setup |
@@ -984,6 +986,7 @@ Settings open inside the bar, one page at a time. If you move the bar to a short
 | **SET-4** | Anything that changes who gets your voice, screen or words says so on the same page. |
 | **SET-5** | An update never changes something you chose, unless it tells you. |
 | **SET-6** | One window only remembers the restriction across restarts. Each new selection needs a typed command and a unique native window. Stop forgets the selection. A missing or ambiguous source, a move or a change of focus cannot authorize a display or another window. |
+| **SET-7** | A name you say in Settings does the same as a click on it. Only the whole sentence counts, and only after you opened Settings by voice. If a word was misheard, the closest name on the page counts when no other is near. A language, an AI, **Never** and **Set up again** need their exact name, and turning voice off needs “Turn off”. Nothing you say there goes to an AI or does anything on the desktop. “Turn on” never turns something off. The wave and Stop stay in sight while Opensky listens. If a change ends listening, it goes on afterwards, but never with an AI that hears you directly. |
 
 ### Screens
 
@@ -1008,6 +1011,7 @@ Settings open inside the bar, one page at a time. If you move the bar to a short
 </tr>
 <tr>
 <td align="center" width="33%"><img src="design/screens/settings-window.jpg" width="280" alt="One window only"><br>One window only<br><code>settings-window</code></td>
+<td align="center" width="33%"><img src="design/screens/settings-spoken.jpg" width="280" alt="Settings by voice"><br>Settings by voice<br><code>settings-spoken</code></td>
 </tr>
 </table>
 

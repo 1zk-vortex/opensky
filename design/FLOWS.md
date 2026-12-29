@@ -239,7 +239,7 @@ flowchart LR
   settings-more --> settings-updates
 ```
 
-Settings opens inside the bar, one page at a time. The × on every page closes it, and so does a click anywhere else. Changes apply at once, so there’s no Save, except for instructions.
+Settings opens inside the bar, one page at a time. The × on every page closes it, and so does a click anywhere else. Opened by voice (`settings-spoken`), it keeps the listening bar on top of every page and stays open until somebody says “Close”. Changes apply at once, so there’s no Save, except for instructions.
 
 | Page | Contains | Screen |
 | --- | --- | --- |

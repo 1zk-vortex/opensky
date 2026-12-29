@@ -29,7 +29,9 @@ let prefs,
   display,
   opening,
   displayVersion = 0,
-  version = 0;
+  version = 0,
+  // Whether a page of Settings is open. It takes the bar's place.
+  paged = false;
 const video = document.createElement("video");
 video.muted = true;
 
@@ -116,8 +118,11 @@ function refresh() {
   $("words").textContent = said;
   $("rec").hidden = !recording;
   $("wave").hidden = mode !== "listening";
-  $("gear").hidden = !idle || !!prefs?.wayland;
   const open = !$("settings").hidden;
+  // While somebody speaks, a hint can take its place next to Stop.
+  $("gear").hidden = !idle || !!prefs?.wayland || (open && voice);
+  // Stop and the wave stay in sight while the microphone is on.
+  panel.classList.toggle("paged", paged && !voice);
   $("gear").replaceChildren(draw(open ? "close" : "gear"));
   $("gear").title = tr(open ? "Close" : "Settings");
   $("gear").setAttribute("aria-label", $("gear").title);
@@ -164,7 +169,9 @@ let updateRequest,
   // The button of a pause that Enter in the empty bar presses.
   carryOn,
   // The buttons of the open message, in order.
-  buttons = [];
+  buttons = [],
+  // Whether somebody just said the name of one.
+  named = false;
 function answerUpdate(action = "dismiss") {
   if (updateRequest === undefined) return;
   sky.send("next", action, updateRequest);
@@ -288,7 +295,7 @@ function notice({
       closeSheet();
       refresh();
       if (request !== undefined) return;
-      if (b.act === "settings") openSettings(b.page);
+      if (b.act === "settings") openSettings(b.page, named);
       else if (b.act === "mic") sky.invoke("permissions", "mic").catch(fail);
       else sky.send("next", b.act);
     });
@@ -914,7 +921,18 @@ sky.on("ui", async (name, data) => {
     case "press":
       // Somebody said the name of a button.
       if (mode === "paused") $("carry").onclick();
-      else buttons[data]?.onclick();
+      else {
+        named = true;
+        buttons[data]?.onclick();
+        named = false;
+      }
+      break;
+    case "pages":
+      closeSheet();
+      openSettings(data, true);
+      break;
+    case "say":
+      say(data);
       break;
     case "review":
       // The question has its own window, right on top of the bar.

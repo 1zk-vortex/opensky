@@ -445,6 +445,9 @@ const korean = {
   "Any keys": "모든 키",
   "Where you’re typing": "입력 중인 곳",
   "Then “Click 6”": "그런 다음 “Click 6”",
+  "Then the name of a row": "그런 다음 항목 이름",
+  "Say a name you see, or “Close”.": "보이는 이름이나 “닫기”를 말하세요.",
+  "Say “Turn off” and the name.": "이름 뒤에 “꺼 줘”라고 말하세요.",
   "To the clipboard": "클립보드로",
   "Seconds of video": "초 길이의 영상",
   "The local model isn’t part of this version of Opensky.":
@@ -1508,6 +1511,9 @@ const simplifiedChinese = {
   "Any keys": "任意按键",
   "Where you’re typing": "你正在输入的位置",
   "Then “Click 6”": "然后说“Click 6”",
+  "Then the name of a row": "然后说选项名称",
+  "Say a name you see, or “Close”.": "请说出这里的名称，或说“关闭”。",
+  "Say “Turn off” and the name.": "请说“关闭”，再说名称。",
   "To the clipboard": "复制到剪贴板",
   "Seconds of video": "秒视频",
   "The local model isn’t part of this version of Opensky.":
@@ -2568,6 +2574,9 @@ const traditionalChinese = {
   "Any keys": "任意按鍵",
   "Where you’re typing": "你正在輸入的位置",
   "Then “Click 6”": "然後說「Click 6」",
+  "Then the name of a row": "然後說選項名稱",
+  "Say a name you see, or “Close”.": "請說出這裡的名稱，或說「關閉」。",
+  "Say “Turn off” and the name.": "請說「關閉」，再說名稱。",
   "To the clipboard": "複製到剪貼簿",
   "Seconds of video": "錄影秒數",
   "The local model isn’t part of this version of Opensky.":

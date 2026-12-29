@@ -4240,7 +4240,7 @@
       const seg = (k, l, now) =>
         `<span class="where" role="group">${l.map(([v, t]) => `<button data-seg="${k}:${v}" aria-pressed="${now === v}">${t}</button>`).join("")}</span>`;
       const page = (t, body, back = "main") =>
-        `<div class="glass sheet"><div class="ph2"><button data-pg="${back}" aria-label="Back">${I.back}</button>${t}<button class="x" data-m="idle" aria-label="Close">${I.close}</button></div><div class="set in">${body}</div></div>`;
+        `<div class="glass sheet">${S.aloud ? bar("listen") : ""}<div class="ph2"><button data-pg="${back}" aria-label="Back">${I.back}</button>${t}<button class="x" data-m="idle" aria-label="Close">${I.close}</button></div><div class="set in">${body}</div></div>`;
       const PAGES = {
         main() {
           const bad = off("mic") || off("ctl") || off("scr");
@@ -4446,6 +4446,7 @@
               ["“Press Command A”", "Any keys"],
               ["“Type Hello”", "Where you’re typing"],
               ["“Show numbers”", "Then “Click 6”"],
+              ["“Open your settings”", "Then the name of a row"],
               ["“Point to the Search button”", ""],
               ["“Take a screenshot”", "To the clipboard"],
               ["“Record 10”", "Seconds of video"],
@@ -5928,6 +5929,15 @@
               () => sett("voice"),
             ],
             [
+              "settings-spoken",
+              "Settings by voice",
+              "Say “Open your settings”, then the name of a row. The wave and Stop stay.",
+              () => {
+                S.aloud = true;
+                sett("voice");
+              },
+            ],
+            [
               "settings-voice-chatgpt",
               "Voice heard by ChatGPT",
               "Only with ChatGPT. On Linux it starts this way.",
@@ -6362,6 +6372,7 @@
           sv: 0,
           mode: "idle",
           heard: false,
+          aloud: false,
           set: {},
           page: "main",
         });

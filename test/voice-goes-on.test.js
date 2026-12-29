@@ -104,6 +104,8 @@ async function talk({ direct = false } = {}) {
     seen,
     // What the bar's button does.
     press: (act) => ipcMain.emit("next", event, act),
+    // The bar says whether Settings is open for somebody who speaks.
+    naming: (on) => ipcMain.emit("naming", event, on),
     // Somebody speaks, and their words arrive.
     say(text) {
       client().status("Listening…");
@@ -231,4 +233,29 @@ test("an AI that hears people directly gets no sound after a lost connection", a
     client().error(message);
     assert.deepEqual(seen("again"), again, message);
   }
+});
+
+test("Opensky's settings open by voice, and the names there never reach an AI", async () => {
+  const { say, seen, naming, listening, client } = await talk();
+  say("Opensky settings");
+  assert.deepEqual(seen("pages"), ["main"]);
+  naming(true);
+  for (const text of ["Voice.", "Book a table for two"]) {
+    say(text);
+    assert.deepEqual(seen("say"), [{ text, dy: undefined }]);
+  }
+  say("Scroll down");
+  assert(seen("say")[0].dy > 0);
+  assert.deepEqual(client().asked, []);
+  assert.equal(listening(), true);
+  // Back on the desktop, the same words are a request again.
+  naming(false);
+  assert.equal(say("Book a table for two"), undefined);
+  assert.deepEqual(seen("say"), []);
+  say("Check my computer");
+  assert.deepEqual(seen("pages"), ["access"]);
+  // Stop always means Stop.
+  naming(true);
+  say("Stop");
+  assert.equal(listening(), false);
 });
