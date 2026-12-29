@@ -5,6 +5,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { EventEmitter } = require("node:events");
 const { createRunner } = require("../app/headless/runner");
+const { bindTarget } = require("../app/headless/target");
 const {
   createOpen,
   linuxFolder,
@@ -487,6 +488,49 @@ test("Windows rechecks keyboard focus after the final asynchronous verification"
   }
 });
 
+test("Linux sends no key if focus moves during the last pointer read", async () => {
+  for (const builtin of [true, false]) {
+    for (const step of [
+      { action: "press", text: "enter" },
+      { action: "type", text: "a" },
+    ]) {
+      const d = desk();
+      let window = "editor";
+      let checks = 0;
+      d.driver.keyboardTarget = d.screen.focus = async () => {
+        checks++;
+        return window;
+      };
+      // The first look binds the window. The second verifies the step.
+      d.state.drift = (point) => {
+        if (checks === 2) window = "other";
+        return point;
+      };
+      const steps = [step];
+      const options = builtin ? {} : await bindTarget(steps, d.screen);
+      await assert.rejects(runner(d).act(steps, options), /target changed/);
+      assert.deepEqual(d.log, []);
+    }
+  }
+});
+
+test("Stop during the Linux focus recheck prevents the key", async () => {
+  const d = desk();
+  const control = new AbortController();
+  let checks = 0;
+  d.driver.keyboardTarget = async () => {
+    if (++checks === 3) control.abort();
+    return "editor";
+  };
+  await assert.rejects(
+    runner(d).act([{ action: "press", text: "enter" }], {
+      signal: control.signal,
+    }),
+    /Cancelled/,
+  );
+  assert.deepEqual(d.log, []);
+});
+
 test("Linux keys stop as soon as another window has the keyboard", async () => {
   const text = "private note";
   for (const [keys, step] of [
@@ -517,10 +561,11 @@ test("Linux keys stop as soon as another window has the keyboard", async () => {
   }
   // The driver looks once more itself, after it had to wait for a new key.
   const d = desk();
-  const windows = ["one", "one"];
-  d.driver.keyboardTarget = async () => windows.shift() ?? "two";
+  let window = "one";
+  d.driver.keyboardTarget = async () => window;
   d.driver.type = async (value, signal, expected, check) => {
     assert.equal(expected, "one");
+    window = "two";
     await check();
     assert.fail("typed after the check");
   };
