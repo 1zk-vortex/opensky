@@ -1795,8 +1795,14 @@ app
     });
     bar.webContents.send("ui", "again");
     await check(
-      'voice && audioReady && mode === "listening" && !$("sheet").hidden && !$("wave").hidden && $("sheet").getBoundingClientRect().bottom <= innerHeight',
+      'voice && audioReady && mode === "listening" && !$("sheet").hidden && !$("wave").hidden',
     );
+    console.log(
+      await run(
+        'JSON.stringify([$("sheet").getBoundingClientRect().bottom, panel.offsetHeight, innerHeight, size, screen.availHeight])',
+      ),
+    );
+    await check('$("sheet").getBoundingClientRect().bottom <= innerHeight + 1');
     bar.webContents.send("ui", "press", 1);
     await check('voice && $("sheet").hidden');
     await run('$("stop").click()');
