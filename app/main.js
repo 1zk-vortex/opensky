@@ -3730,7 +3730,11 @@ async function startListening(requested, automatic, again) {
     throw Error("Voice stopped. Check your microphone and try again.");
   }
   if (requested !== epoch) return;
-  if (!again) request = undefined;
+  if (!again) {
+    request = undefined;
+    // Starting by hand closes the message that was open.
+    offers = [];
+  }
   heard = false;
   driver.beginInput?.();
   guard.access.warm?.();

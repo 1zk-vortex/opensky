@@ -1435,13 +1435,10 @@ app
           };
           try {
             driver.press = (key) => keys.push(key);
-            let transcribing = false;
-            const ready = async (url) => {
-              if (url.endsWith("/health"))
-                return Response.json({ status: "ok" });
-              transcribing = true;
-              return transcript.promise;
-            };
+            const ready = async (url) =>
+              url.endsWith("/health")
+                ? Response.json({ status: "ok" })
+                : transcript.promise;
             global.fetch = ready;
             target.focus();
             assert(target.isFocused());
@@ -1503,9 +1500,7 @@ app
             driver.typing = () => false;
             screen.getCursorScreenPoint = () => ({ x: 1, y: 1 });
             speak();
-            await until(() => transcribing, "the words");
-            // They could still turn out to be the name of a button.
-            assert(await run('!$("sheet").hidden && mode === "listening"'));
+            await check('said === "Working"');
             secondLaunch([], false);
             assert(bar.isFocused());
             await check(

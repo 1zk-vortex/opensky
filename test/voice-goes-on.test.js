@@ -139,6 +139,19 @@ test("after a problem, listening goes on and “Carry on” resumes the request"
   assert.equal(listening(), true);
 });
 
+test("starting by hand closes the message, so its buttons can't be said any more", async () => {
+  const { say, seen, listen, client } = await talk();
+  say("Book a table for two");
+  client().error("Paused · The target changed. Ask again.");
+  assert(await listen());
+  seen();
+  client().status("Listening…");
+  client().status("Transcribing locally…");
+  assert.deepEqual(seen("status"), ["Working"]);
+  assert.equal(client().workflow("Carry on."), undefined);
+  assert.deepEqual(seen("press"), []);
+});
+
 test("words that name no button are a new request", async () => {
   const { say, seen, listen, client } = await talk();
   say("Book a table for two");
