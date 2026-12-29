@@ -543,9 +543,9 @@ Opensky understands many short requests by itself. They run at once, don’t nee
 
 ## Separate browser window
 
-The command `browser click Find` also recognizes a button drawn with `<input type="submit" value="Find">`. Submit, reset and ordinary input buttons can use their caption when they have no other label. If two visible buttons match, Opensky asks for a unique name.
-
 Type `open browser https://example.org/` to open a site in its own window. Type `close browser` or close the window to clear its session. The shorter `open browser` still launches your usual browser, also in another language, such as “Browser öffnen”. A site can act on what you enter immediately. Keep private links, passwords and payment information out of these commands. [Examples and limitations](docs/browser.md)
+
+The command `browser click Find` also recognizes a button drawn with `<input type="submit" value="Find">`. Submit, reset and ordinary input buttons can use their caption when they have no other label. If two visible buttons match, Opensky asks for a unique name.
 
 | Rule | What must stay true |
 | --- | --- |
