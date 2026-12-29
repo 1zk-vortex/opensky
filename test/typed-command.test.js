@@ -913,6 +913,60 @@ test("a different window or nested frame cannot submit a typed or browser comman
   assert.deepEqual(attempted, ["Describe the second screen"]);
 });
 
+test("retrying a paused scroll follow-up keeps its direction and stays local", async (t) => {
+  const asked = [];
+  const scrolls = [];
+  let pause = false;
+  class Client {
+    constructor(_, callbacks) {
+      this.done = callbacks.done;
+      this.interrupt = callbacks.cancel;
+    }
+    async ask(text) {
+      asked.push(text);
+      this.done("ok");
+    }
+    close() {}
+  }
+  const driver = {
+    active: () => "editor",
+    typing: () => false,
+    enterHeld: () => pause,
+    async waitForEnterRelease() {
+      throw Error("Paused · The target changed. Ask again.");
+    },
+    scroll: (dy) => scrolls.push(dy),
+  };
+  const submit = loadCommand(t, Client, driver, () => ({ x: 0, y: 0 }));
+  t.after(submit.stop);
+  for (const [direction, sign, button] of [
+    ["up", -1, "carry"],
+    ["down", 1, "retry"],
+  ]) {
+    await submit({}, "scroll " + direction);
+    pause = true;
+    await submit({}, "a little more");
+    assert.equal(submit.last().notice?.right.act, "carry");
+    // Carrying on must still wait for the key to be released.
+    await submit.next(button);
+    assert.equal(submit.last().notice?.right.act, "carry");
+    assert.deepEqual(scrolls, [sign * 600]);
+    pause = false;
+    await submit.next(button);
+    assert.deepEqual(asked, []);
+    assert.deepEqual(scrolls, [sign * 600, sign * 200]);
+    scrolls.length = 0;
+  }
+  // The same words submitted afresh cannot reuse the interrupted scroll.
+  pause = true;
+  await submit({}, "a little more");
+  pause = false;
+  await submit({}, "a little more");
+  await submit.next("retry");
+  assert.deepEqual(asked, ["a little more", "a little more"]);
+  assert.deepEqual(scrolls, []);
+});
+
 test("retrying a numbered command stays local after its badges disappear", async (t) => {
   const asked = [],
     prompts = [],

@@ -4101,12 +4101,13 @@ ipcMain.on("next", (event, act, updateRequest) => {
   if (lesson || request === null) return;
   // A live conversation has no words to repeat.
   if (!request) return ui("listen");
-  const { text, number } = request;
+  const { text, number, scroll } = request;
   if (request.inspect) {
     // Look again is a read-only turn. Never replay a workflow or numbered
     // choice, even if the request was originally routed locally.
     if (
       number !== undefined ||
+      scroll ||
       isWorkflow(text) ||
       browserCommand(text) ||
       desktopCommand(text) ||
@@ -4121,6 +4122,7 @@ ipcMain.on("next", (event, act, updateRequest) => {
   }
   const local =
     number !== undefined ||
+    scroll ||
     shortcuts.match(text, config.language) ||
     isWorkflow(text);
   return run(
@@ -4129,9 +4131,10 @@ ipcMain.on("next", (event, act, updateRequest) => {
       : "Carry on with this request. Part of it may already be done, so look at the screen first: " +
           text,
     number,
+    scroll,
   );
 });
-async function run(input, command) {
+async function run(input, command, scroll) {
   if (desktopCommand(input))
     return end("note", tr("Type computer commands in the bar."));
   if (windowOnly.active && !windowOnly.pin) {
@@ -4144,8 +4147,12 @@ async function run(input, command) {
   if (command === undefined) numbers.clear();
   const step =
     command === undefined
-      ? shortcuts.match(input, config.language)
+      ? (scroll ?? shortcuts.match(input, config.language))
       : { action: "numbers", command };
+  // Matching “a little more” consumes the direction. Keep it on this request
+  // so a pause before input can't turn Carry on into a model request.
+  if (step?.action === "scroll" && request?.text === input)
+    request.scroll = step;
   const target = !step && pointTarget(input, config.language);
   const saved = isWorkflow(input);
   // File operations stay local on GNOME. Replay still requests sharing.
