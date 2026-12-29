@@ -212,7 +212,12 @@ class Server {
       );
     this.child.once("exit", stopped);
     this.child.stdin.on("error", stopped);
-    createInterface({ input: this.child.stdout }).on("line", (line) => {
+    // The pipe can close without an end event or a process exit.
+    this.child.stdout.once("close", stopped);
+    const replies = createInterface({ input: this.child.stdout });
+    replies.on("error", stopped);
+    replies.once("close", stopped);
+    replies.on("line", (line) => {
       if (this.closed) return;
       let msg;
       try {
