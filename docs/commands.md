@@ -201,6 +201,8 @@ Try this in a window with several buttons on your shared display. Type the comma
 2. Enter `click 2` or say “click number two”. Check the number, name and picture in the question. Press **Allow**, use the keys shown there or say it with the number in the question. That isn’t the number of the button. **Cancel** dismisses it.
 3. Use `hide numbers` to dismiss the badges without selecting anything. A selection uses up the list. If the window changes or a number expires, use `show numbers` again.
 
+A button that’s still there keeps its number the next time, even if the page moved. New buttons take the lowest free numbers. If most buttons are new, such as on another page, the count starts over.
+
 With **Language** set to Automatic or Chinese, try `显示编号`, then `点击编号 2` or `隐藏编号`. In Traditional Chinese, use `顯示編號`, then `點擊編號二` or `隱藏編號`. Include `编号` or `編號` when selecting a control. Both scripts accept digits or Chinese numerals from 1 to 48.
 
 Numbering uses the [same desktop support as local pointing](#how-opensky-checks-a-target). On Linux it requires X11 at normal display scaling. GNOME Wayland and Hyprland do not support numbering. The review needs screen capture access. Recognized number commands stay local, including a selection that cannot be verified. When no numbers are on the screen, a request such as “click three dots” isn’t a selection and goes to your AI. Whisper can mishear a number, so always check the preview.
