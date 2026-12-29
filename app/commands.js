@@ -223,7 +223,11 @@ function local(input, language, platform = process.platform) {
             modifiers.push(key);
             words.shift();
           }
-          return [...modifiers, normalizeShortcut(words.join(" "))].join("+");
+          // “Left arrow” names the same key with a modifier as on its own.
+          const name = words
+            .join(" ")
+            .replace(/^(left|right|up|down) arrow(?: key)?$/, "$1");
+          return [...modifiers, normalizeShortcut(name)].join("+");
         })
         .join("+");
     if (chordOnly.test(press)) return { action: "press", text: press };

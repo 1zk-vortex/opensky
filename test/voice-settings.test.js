@@ -6,7 +6,7 @@ const assert = require("node:assert/strict");
 const { translate } = require("../app/i18n");
 
 // The real Settings pages. A row is what its builder was asked to draw.
-function settingsPages(prefs) {
+function settingsPages(prefs, catalog) {
   const sent = [];
   const asked = [];
   const row = (kind) => (title, detail, _, props) => ({
@@ -19,9 +19,14 @@ function settingsPages(prefs) {
     window: { addEventListener() {} },
     panel: { addEventListener() {} },
     fail: assert.fail,
-    choices: () => ({}),
+    choices: (_, rows) => ({ rows }),
     $: () => ({ querySelector() {} }),
-    h: () => ({}),
+    h: () => ({
+      value: "",
+      replaceChildren(content) {
+        this.content = content;
+      },
+    }),
     tr: (text, values) => translate("en", text, values),
     tip: (text) => ({ kind: "tip", title: text, detail: "" }),
     row: row("row"),
@@ -34,6 +39,7 @@ function settingsPages(prefs) {
     sky: {
       invoke: (...args) => {
         asked.push(JSON.parse(JSON.stringify(args)));
+        if (args[0] === "models") return Promise.resolve(catalog);
         return new Promise(() => {});
       },
       send: (...args) => sent.push(args),
@@ -63,8 +69,32 @@ function settingsPages(prefs) {
   vm.runInContext("var prefs = saved", page);
   const open = (name) =>
     vm.runInContext(`pages.${name}()`, page).filter((r) => r?.title);
-  return { open, sent, asked };
+  const models = () => vm.runInContext("pages.models()", page);
+  return { open, sent, asked, models };
 }
+
+test("More models finds the displayed name and the server ID beyond the first 60 rows", async () => {
+  const id = "anthropic/claude-haiku-5.5";
+  const { models, asked } = settingsPages({ provider: "openrouter" }, [
+    ...Array.from({ length: 60 }, (_, i) => ({ id: "other/" + i })),
+    { id },
+  ]);
+  const [find, list] = models();
+  await Promise.resolve();
+  assert.equal(list.content.rows.length, 60);
+  for (const query of [id, "Claude Haiku 5.5", "  HAIKU 5  "]) {
+    find.value = query;
+    find.oninput();
+    assert.equal(list.content.rows?.length, 1, query);
+    assert.equal(list.content.rows[0].title, "Claude Haiku 5.5");
+    assert.equal(list.content.rows[0].value, id);
+  }
+  find.value = "something else";
+  find.oninput();
+  assert.equal(list.content.kind, "tip");
+  assert.deepEqual(asked, [["settings"], ["models"]]);
+});
+
 const speech = (rows) =>
   rows.find((r) => r.title === "Turn speech into text on this computer");
 
