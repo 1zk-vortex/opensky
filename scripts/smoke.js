@@ -1435,10 +1435,13 @@ app
           };
           try {
             driver.press = (key) => keys.push(key);
-            const ready = async (url) =>
-              url.endsWith("/health")
-                ? Response.json({ status: "ok" })
-                : transcript.promise;
+            let transcribing = false;
+            const ready = async (url) => {
+              if (url.endsWith("/health"))
+                return Response.json({ status: "ok" });
+              transcribing = true;
+              return transcript.promise;
+            };
             global.fetch = ready;
             target.focus();
             assert(target.isFocused());
@@ -1500,7 +1503,9 @@ app
             driver.typing = () => false;
             screen.getCursorScreenPoint = () => ({ x: 1, y: 1 });
             speak();
-            await check('said === "Working"');
+            await until(() => transcribing, "the words");
+            // They could still turn out to be the name of a button.
+            assert(await run('!$("sheet").hidden && mode === "idle"'));
             secondLaunch([], false);
             assert(bar.isFocused());
             await check(
@@ -1796,11 +1801,6 @@ app
     bar.webContents.send("ui", "again");
     await check(
       'voice && audioReady && mode === "listening" && !$("sheet").hidden && !$("wave").hidden',
-    );
-    console.log(
-      await run(
-        'JSON.stringify([$("sheet").getBoundingClientRect().bottom, panel.offsetHeight, innerHeight, size, screen.availHeight])',
-      ),
     );
     await check('$("sheet").getBoundingClientRect().bottom <= innerHeight + 1');
     bar.webContents.send("ui", "press", 1);
