@@ -741,10 +741,11 @@ class Guard {
     // knows who has the keyboard and the screen changed.
     if (this.unplaced && keys(step) && needsReview(step)) redrawn(step);
     const click = step.action.includes("click");
-    let item =
+    const items =
       click && step.x != null && observation
-        ? hit(await (observation.map ??= this.map()), step.x, step.y)
-        : null;
+        ? await (observation.map ??= this.map())
+        : [];
+    let item = hit(items, step.x, step.y);
     signal.throwIfAborted();
     const goal = capture?.goal;
     if (
@@ -825,7 +826,9 @@ class Guard {
     // A saved sequence can outlive the connection for which someone
     // reduced model prompts. Always review its sensitive steps.
     const app = review && !background ? this.front() : null;
-    const kind = review ? cost(step, { item, app }) : null;
+    const near = (other) => item && Math.abs(other.y - item.y) < 300;
+    const around = items.filter(near).map(({ name }) => name);
+    const kind = review ? cost(step, { item, around, app }) : null;
     // Clicking Allow, or pressing its shortcut, is the person's doing too, but
     // it changes nothing else. A long text takes a few presses.
     let allowed;
