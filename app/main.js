@@ -4381,6 +4381,7 @@ else
         previous = undefined;
       });
     bar.on("focus", barFocused);
+    if (driver.takeKeys) bar.on("focus", () => driver.takeKeys(bar));
     if (linux && !waylandOnly)
       bar.on("show", () => {
         position();

@@ -6,6 +6,7 @@ const { gnome, isGnomeWayland } = require("./gnome");
 const { normalizeShortcut } = require("./commands");
 const { plainKeys } = require("./input-method");
 const { waylandCommands, scrollSteps } = require("./wayland");
+const { keyTaker } = require("./x11-focus");
 const { spareKeys } = require("./x11-keys");
 
 function run(file, args, stdin, signal) {
@@ -479,6 +480,7 @@ function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
       await script(giveBack(window.address), signal);
     },
     ...(hypr && {
+      takeKeys: keyTaker({ env }),
       steady: () => script(barRules),
       quiet: (signal) => script(quietBar, signal),
     }),
