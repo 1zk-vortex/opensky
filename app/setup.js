@@ -97,6 +97,13 @@ function copy(title, text, top) {
 const link = (text, onclick) => h("button.link", { onclick }, text);
 const primary = (text, onclick, props) =>
   btn("pri", text, onclick, { id: "next", ...props });
+// Connect can become Continue while the key is still down.
+function freshEnter(event) {
+  if (event.key !== "Enter" || event.isComposing || event.defaultPrevented)
+    return false;
+  if (event.repeat) event.preventDefault();
+  return !event.repeat;
+}
 const foot = (...right) =>
   h(
     ".foot.in.d3",
@@ -799,7 +806,7 @@ const screens = {
     }
     field.oninput = read;
     field.onkeydown = (event) => {
-      if (event.key === "Enter" && !next.disabled) next.click();
+      if (freshEnter(event) && !next.disabled) next.click();
     };
     show(
       copy(
@@ -1033,7 +1040,7 @@ const screens = {
     };
     for (const field of [address, key, named])
       field.onkeydown = (event) => {
-        if (event.key === "Enter" && !next.disabled) next.click();
+        if (freshEnter(event) && !next.disabled) next.click();
       };
     show(
       copy(
@@ -1492,8 +1499,7 @@ sky.on((name, data) => {
 });
 $("close").onclick = () => sky.send("close");
 document.onkeydown = (event) => {
-  if (event.isComposing) return;
-  if (event.key === "Enter" && event.target === view.querySelector("h1"))
+  if (freshEnter(event) && event.target === view.querySelector("h1"))
     $("next")?.click();
 };
 // System Settings may have changed something while this window was away.

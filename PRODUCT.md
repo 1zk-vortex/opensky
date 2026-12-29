@@ -178,7 +178,7 @@ The order matters. Voice comes before the AI, because hearing it work is the mom
 | Rule | What must stay true |
 | --- | --- |
 | **SETUP-1** | Setup can always be finished. Every “no”, “not now” and failure has a way on. The whole window fits on the screen, also with very large text. |
-| **SETUP-2** | Nothing is downloaded, installed or sent until someone presses the button for it. |
+| **SETUP-2** | Nothing is downloaded, installed or sent until someone presses the button for it. Holding Enter advances only once. Pressing Enter to finish composing text leaves you on the same step. |
 | **SETUP-3** | Closing the window keeps what’s done. Opening Opensky again, also with a click on its icon, returns to the same step. |
 | **SETUP-4** | While you try your voice, nothing reaches an AI, and nothing you say is acted on outside the setup window. Closing setup, leaving this step or pressing Stop cancels the trial even while Whisper starts or transcribes a clip. |
 | **SETUP-5** | Practice uses the real bar and the real questions. The bar announces the instructions. Tab reaches the practice panel and Shift+Tab from the command field reaches **Skip** directly. No request is required to continue. The panel and its buttons stay on the screen at every display scale and text size, also when that changes while it’s open. On a narrow screen the panel first gives up the space on its sides. Then everything in it gets smaller. |
