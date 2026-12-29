@@ -19,6 +19,8 @@ yay -S --needed wlrctl
 sudo apt install python3-gi xdg-desktop-portal-gnome
 ```
 
+Speech recognition is included. It needs glibc 2.34 or newer, as in Ubuntu 22.04, Debian 12, Fedora 35 and anything newer. On an older system you can type, or [run your own speech server](local.md#add-voice-with-whisper).
+
 For the tray icon, your desktop needs a status notifier host. To save an API key, unlock Secret Service or KWallet.
 
 ## 2. Install Opensky
