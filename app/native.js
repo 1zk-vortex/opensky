@@ -471,7 +471,18 @@ function windows() {
           throw Error("Paused · The target changed. Ask again.");
       }
       const size = events.length / 40;
-      if (send(size, events, 40) !== size) throw Error(blocked);
+      const accepted = send(size, events, 40);
+      if (accepted !== size) {
+        // A move followed by down/up pairs stops on a press at 2 or 4.
+        // Try just its release before the pointer goes back.
+        if (accepted > 0 && accepted < size && accepted % 2 === 0) {
+          const at = accepted * 40;
+          try {
+            send(1, events.subarray(at, at + 40), 40);
+          } catch {}
+        }
+        throw Error(blocked);
+      }
       // Windows reports the button itself, whichever way they are swapped.
       if (count > 1) held.twice(flag === 8 ? 2 : 1);
     },
