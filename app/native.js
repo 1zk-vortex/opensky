@@ -95,6 +95,8 @@ function quartz() {
     clicks: () => [1, 3, 25].reduce((sum, type) => sum + counter(1, type), 0),
     // The same for keys. What Opensky types isn't in here.
     strokes: () => counter(1, 10),
+    // Whether only the desktop, the Dock or the menu bar is there.
+    bare: (p) => require("./controls/window-mac").bareAt(p),
     move: (p) => emit(mouse(null, 5, p, 0)),
     click(p, button, count) {
       const right = button === "right";
@@ -162,6 +164,7 @@ function windows() {
   const metric = lib.func("int GetSystemMetrics(int)");
   // POINT is passed by value, as one number.
   const under = lib.func("void *WindowFromPoint(int64_t)");
+  const ancestor = lib.func("void *GetAncestor(void *, uint32_t)");
   const system = ffi.load("kernel32.dll");
   const opened = system.func("void *OpenProcess(uint32_t, int, uint32_t)");
   const close = system.func("int CloseHandle(void *)");
@@ -306,6 +309,16 @@ function windows() {
       /^(?:Shell_(?:Secondary)?TrayWnd|NotifyIconOverflowWindow|TopLevelWindowForOverflowXamlIsland)$/.test(
         className(window),
       ),
+    // Whether only the desktop or the taskbar is there.
+    bare(p) {
+      const window = windowAt(p);
+      return (
+        !window ||
+        /^(?:Progman|WorkerW|Shell_(?:Secondary)?TrayWnd)$/.test(
+          className(ancestor(window, 2 /* ROOT */)),
+        )
+      );
+    },
     standing,
     cloaked,
     // The app window people see on top, which is the one they used last. Null
