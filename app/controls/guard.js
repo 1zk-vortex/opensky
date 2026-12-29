@@ -214,6 +214,8 @@ class Guard {
     lag = 0,
     // Which part of the screen Opensky's own bar covered until a moment ago.
     barWas = () => null,
+    // Where the pointer was when Opensky last looked, if the person shares it.
+    mouse = () => null,
   }) {
     Object.assign(this, {
       access,
@@ -243,6 +245,7 @@ class Guard {
       pressed,
       lag,
       barWas,
+      mouse,
     });
     this.reset();
   }
@@ -340,14 +343,15 @@ class Guard {
     this.sights.clear();
     this.typed = this.looked = null;
   }
-  // How often the person has clicked and pressed a key, and when that was
-  // counted. Null if nobody counts.
+  // How often the person has clicked and pressed a key, when that was counted
+  // and where a shared pointer was. Null if nobody counts.
   hands() {
     const at = performance.now();
     return {
       at,
       clicks: this.clicks() ?? null,
       strokes: this.strokes() ?? null,
+      mouse: this.mouse(),
     };
   }
   // A local name search must be able to rule out a second match. Only the
@@ -719,7 +723,7 @@ class Guard {
   async before(
     step,
     check,
-    { requireReview = false, background = false } = {},
+    { requireReview = false, background = false, putBack } = {},
   ) {
     const { signal, observation, capture } = this;
     this.cached = null;
@@ -878,7 +882,8 @@ class Guard {
     // so look again for a moment. A change that stays still stops the step.
     let quiet,
       late = 0,
-      waited = false;
+      waited = false,
+      home = click && !this.hoverFrame(step) && observation?.hands?.mouse;
     for (let looks = allowed ? 4 : 1; ;) {
       const now = await this.read();
       signal.throwIfAborted();
@@ -932,6 +937,10 @@ class Guard {
         (await this.lively(before, step, now, area));
       if (same) break;
       if (same === null) looks = 1;
+      // A shared pointer can be in that picture, right beside the button, with
+      // something lit up under it. Then the person took it to Allow.
+      if (home && (await putBack?.(home))) looks = 4;
+      home = null;
       if (looks === 1 && !waited && this.underBar(step, area)) {
         waited = true;
         looks = 4;

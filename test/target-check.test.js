@@ -150,6 +150,7 @@ function desktop({ focus, approve = () => true, time = {} } = {}) {
     untouched: async (since) => desk.quiet?.(since) ?? false,
     pressed: async (since) => desk.pressed?.(since) ?? false,
     barWas: () => desk.barWas ?? null,
+    mouse: () => desk.mouse ?? null,
   });
   // The app does this with each picture for a request.
   const look = async () => {
@@ -1290,6 +1291,64 @@ test("a click whose target changed while the AI was thinking is decided again", 
   desk.draw("button", 60);
   const error = await desk.guard.recheck(before, click).catch((e) => e);
   assert.match(await desk.guard.lookAgain(error, [type]), /first step ran/);
+});
+test("clicking Allow with a shared pointer doesn't look like a change", async () => {
+  // Opensky ticked the box above the button and left the pointer there. The page
+  // lights up under it. Then the person takes it to Allow.
+  places.lit = box(620, 440, 200, 24);
+  places.under = box(640, 470, 60, 40);
+  const box0 = { x: 460, y: 500 };
+  const pay = { ...click, effect: "pay" };
+  const start = async (allowed) => {
+    const desk = desktop({
+      time: { review: true },
+      approve() {
+        desk.draw("lit", 240);
+        desk.mouse = { x: 700, y: 300 };
+        allowed?.(desk);
+        return true;
+      },
+    });
+    desk.moved = [];
+    desk.options = {
+      putBack: async (place) => {
+        desk.moved.push(place);
+        desk.mouse = place;
+        desk.back?.();
+        // The page takes a moment to light up again.
+        const { waits } = desk;
+        desk.onWait = (n) => n > waits + 1 && desk.draw("lit", 60);
+        return true;
+      },
+    };
+    desk.mouse = box0;
+    desk.draw("lit", 60);
+    await desk.look();
+    return desk;
+  };
+  const desk = await start();
+  await desk.guard.recheck(
+    await desk.guard.before(pay, fine, desk.options),
+    pay,
+  );
+  assert.deepEqual(desk.moved, [box0]);
+  // It goes back once at most, and nothing else may have changed.
+  const other = await start((desk) => desk.draw("under", 60));
+  await assert.rejects(other.guard.before(pay, fine, other.options), changed);
+  assert.deepEqual(other.moved, [box0]);
+  // Stop while it goes back.
+  const stopped = await start();
+  stopped.back = () => stopped.guard.reset();
+  await assert.rejects(stopped.guard.before(pay, fine, stopped.options));
+  // It stays where it is if the button looks the same anyway.
+  const same = await start((desk) => desk.draw("lit", 60));
+  await same.guard.before(pay, fine, same.options);
+  assert.deepEqual(same.moved, []);
+  // With a pointer of its own, Opensky never moves the person's.
+  const own = await start((desk) => (desk.mouse = null));
+  own.guard.observation.hands = null;
+  await assert.rejects(own.guard.before(pay, fine, own.options), changed);
+  assert.deepEqual(own.moved, []);
 });
 test("a control that its page put there anew is clicked once", async () => {
   // Such as after a reload. The old one is gone then, so nothing was sent. An
