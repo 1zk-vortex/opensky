@@ -2017,7 +2017,19 @@ function finish(message, kind = "done") {
   clearThinkingBar();
   const here =
     lesson || request === null || (!request && voice) || ranHere(request);
-  if (guard.doubtful || (here && guard.unverified)) {
+  // A scroll changes nothing, and the AI saw where it ended. So what it says about
+  // that stays, and the doubt goes below.
+  const answered =
+    !here &&
+    guard.doubtful &&
+    guard.reason === "scroll" &&
+    !guard.lost &&
+    message &&
+    !/^done[.!]?$/i.test(message);
+  if (answered) {
+    kind = "reply";
+    message += "\n\n" + unsure(tr, "scroll").text;
+  } else if (guard.doubtful || (here && guard.unverified)) {
     kind = "notice";
     // It held the rest back, because the keys would have gone somewhere else.
     if (here) request = null;
