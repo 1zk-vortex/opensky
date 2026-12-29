@@ -364,6 +364,8 @@ The bar is Opensky, most of the time. It’s a small strip near the top of the s
 
 Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a Mac) and it opens and starts listening. Talk, or just type and it stops listening. Drag the Opensky icon to move the bar, including on GNOME with Wayland.
 
+When returning the keyboard to your last app on Windows, Opensky skips the taskbar and the panel of hidden tray icons.
+
 | The bar is | When | Until |
 | --- | --- | --- |
 | Idle | It’s open with nothing to do | You speak, type or hide it |
