@@ -144,6 +144,7 @@ const {
   pictureLag,
   wheelRest,
 } = require("./pointer");
+const { blocked: namesBlocked } = require("./controls/linux");
 const { createBrowser } = require("./browser");
 const {
   browserCommand,
@@ -877,7 +878,20 @@ async function navigate(command) {
     await followScreen();
     if (token !== epoch) throw Error("Cancelled");
     if (command === "show" || Number.isInteger(command)) visibility.park();
-    return tr(await numbers.run(command));
+    const result = await numbers.run(command);
+    if (linux && command === "show" && !numbers.active) {
+      const reason = await namesBlocked(guard.signal);
+      if (token !== epoch) throw Error("Cancelled");
+      if (reason === "desktop")
+        return tr(
+          "This desktop can’t show numbers yet. Say what to click instead.",
+        );
+      if (reason)
+        return tr(
+          "Numbers need at-spi2-core, python3-dbus and python3-xlib. Install them, then try again.",
+        );
+    }
+    return tr(result);
   } finally {
     if (numberedEpoch === token) numberedEpoch = undefined;
   }
@@ -1550,6 +1564,7 @@ setupHandler("testAccess", async (event) => {
         await ready("whisper", fetch, signal);
         return true;
       },
+      names: driver.x11 && (async () => !(await namesBlocked(signal))),
     });
     signal.throwIfAborted();
     refreshSettings();
@@ -4462,11 +4477,12 @@ async function run(input, command, scroll) {
       if (token === epoch) {
         shortcuts.completed(step);
         const done = tr("Done");
-        // Advice about the numbers isn't a success. It goes in the bar.
+        // Advice about the numbers isn't a success. It goes in the bar, or
+        // below it if it's too long for one line.
         const note = step.action === "numbers" && result && result !== done;
         finish(
           result || (step.action === "scroll" ? tr("Scroll sent") : done),
-          note ? "note" : "done",
+          !note ? "done" : result.length > 45 ? "reply" : "note",
         );
       }
     } else {
