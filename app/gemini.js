@@ -502,8 +502,9 @@ class Gemini {
       this.turn = null;
       clearTimeout(this.timer);
       const reply = finalReply(turn).trim();
-      // Silence after a plan that didn't run doesn't mean that it's done.
-      if (!lost && (reply || !turn.corrected)) this.done(reply || "Done");
+      // A rejected plan or a click held for a new picture is still missing.
+      const unfinished = turn.corrected || turn.partly;
+      if (!lost && (reply || !unfinished)) this.done(reply || "Done");
       else if (turn.rounds) this.done("Paused. Ask to continue.");
       // Without any words it was only a noise.
       else this.missed(!turn.asked);
@@ -672,7 +673,7 @@ class Gemini {
         });
       }
       // It can send the same again because it heard that the rest is missing.
-      if (!wrong)
+      if (!wrong && !repeat)
         turn.partly = results.some(({ response }) =>
           /\bnot sent\b/i.test(response.output),
         );
