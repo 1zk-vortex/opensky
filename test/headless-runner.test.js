@@ -5,6 +5,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { EventEmitter } = require("node:events");
 const { createRunner } = require("../app/headless/runner");
+const { linux } = require("../app/linux");
 const {
   createOpen,
   linuxFolder,
@@ -416,6 +417,28 @@ test("aborting while Windows rereads the pointer sends no click", async () => {
   await assert.rejects(run, /Cancelled/);
   assert.equal(moves, 2);
   assert.deepEqual(input(d.log), []);
+});
+
+test("CLI cancellation stops a Hyprland double-click between clicks", async () => {
+  for (const stopAfter of [0, 1, 2, null]) {
+    const d = desk();
+    const controller = new AbortController();
+    d.driver.click = linux(
+      { HYPRLAND_INSTANCE_SIGNATURE: "test" },
+      async (file, args) => {
+        d.log.push([file, ...args]);
+        if (d.log.length === stopAfter) controller.abort();
+      },
+    ).click;
+    if (stopAfter === 0) controller.abort();
+    const pending = runner(d).act([{ action: "double_click" }], {
+      signal: controller.signal,
+    });
+    if (stopAfter === null) await pending;
+    else await assert.rejects(pending, /aborted|Cancelled/);
+    const click = ["wlrctl", "pointer", "click", "left"];
+    assert.deepEqual(d.log, Array(stopAfter ?? 2).fill(click));
+  }
 });
 
 test("CLI cancellation reaches the running shortcut and stops the next step", async () => {

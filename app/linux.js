@@ -476,13 +476,16 @@ function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
         return dispatch("hl.dsp.cursor.move({ x = " + x + ", y = " + y + " })");
       await exec("xdotool", ["mousemove", String(x), String(y)]);
     },
-    async click(_, button, count) {
+    async click(_, button, count, signal) {
       supported();
       // Ctrl and Shift may still be down after keyboard approval. Let xdotool
       // clear them for each input, including wheel events and plain text.
       if (hypr) {
-        for (let i = 0; i < count; i++)
+        // Let each press and release finish, but Stop can cancel the next one.
+        for (let i = 0; i < count; i++) {
+          signal?.throwIfAborted();
           await exec("wlrctl", ["pointer", "click", button]);
+        }
       } else
         // xdotool also waits after the last click, 100 ms unless told otherwise.
         // A key the person presses meanwhile looks as if it came before the

@@ -978,6 +978,26 @@ for (const platform of ["win32", "darwin", "linux"]) {
   );
 }
 
+test("Stop during a Hyprland double-click prevents the second click", async () => {
+  const { desk } = hyprland();
+  const started = Promise.withResolvers();
+  const done = Promise.withResolvers();
+  desk.driver.click = linux(
+    { HYPRLAND_INSTANCE_SIGNATURE: "test" },
+    async (file, args) => {
+      desk.clicks.push([file, ...args]);
+      started.resolve();
+      await done.promise;
+    },
+  ).click;
+  const pending = desk.act([{ ...click, action: "double_click" }]);
+  await Promise.race([started.promise, pending]);
+  desk.stop();
+  done.resolve();
+  await assert.rejects(pending, /aborted|Cancelled/);
+  assert.deepEqual(desk.clicks, [["wlrctl", "pointer", "click", "left"]]);
+});
+
 test("Hyprland keeps native typing bound to the reviewed client between characters", async () => {
   for (const changed of ["xwayland", "owner", "focus", "none"]) {
     const desk = desktop("linux");
