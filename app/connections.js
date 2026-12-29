@@ -1,7 +1,7 @@
 const { serviceName } = require("./ai");
 const { untrusted } = require("./certificates");
 const { googleLocationError, openaiLocationError } = require("./trouble");
-const { wholeMessage, refusal } = require("./chat-stream");
+const { wholeMessage, failureStatus, refusal } = require("./chat-stream");
 const {
   normalizeBaseUrl,
   chatCompletionsPath,
@@ -128,7 +128,16 @@ const unlikely = (id) =>
 
 const modelId = /^[^\p{Cc}]{1,256}$/u;
 // The server can’t test a model right now. That says nothing about the model.
-class Busy extends Refused {}
+class Busy extends Refused {
+  constructor(root, limited) {
+    super(
+      limited
+        ? "{service} accepted the key, but the account is out of credit or over its limit."
+        : "{service} isn’t answering. Try again soon.",
+      { service: new URL(root).hostname },
+    );
+  }
+}
 
 async function serverRequest(root, path, key, request, data, ms = 8000) {
   const signal = AbortSignal.timeout(ms);
@@ -149,10 +158,9 @@ async function serverRequest(root, path, key, request, data, ms = 8000) {
   const limit = response.status === 402 || response.status === 429;
   if (data && (limit || response.status === 408 || response.status > 501))
     throw new Busy(
-      key && limit
-        ? "{service} accepted the key, but the account is out of credit or over its limit."
-        : "{service} isn’t answering. Try again soon.",
-      { service: new URL(root).hostname },
+      root,
+      // Without a key there might be no account at all.
+      key && limit,
     );
   if (!response.ok)
     throw Object.assign(Error("The server returned " + response.status), {
@@ -192,7 +200,14 @@ async function look(root, model, key, request) {
         ],
       },
       60000,
-    );
+    ).then((reply) => {
+      // A gateway can report a limit in the reply after accepting the request.
+      const status = failureStatus(reply?.error ?? reply?.choices?.[0]?.error);
+      const limit = status === 402 || status === 429;
+      if (limit || (Number.isInteger(status) && status > 501 && status < 600))
+        throw new Busy(root, key && limit);
+      return reply;
+    });
   // Newer OpenAI and Azure models refuse this way of limiting a reply.
   let limited = true;
   let reply = await ask({ max_tokens: 300 }).catch((error) => {
