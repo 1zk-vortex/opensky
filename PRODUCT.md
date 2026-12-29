@@ -139,11 +139,7 @@ An AI has one tool, called `desktop`, and these are the only things it can do wi
 
 With every step, the AI must also say what the step causes: pay, delete, send, move, run, agree or nothing. That can only make Opensky ask more often, never less.
 
-If the request times out while Opensky is reading a reply, none of its steps run. This also applies when the whole reply arrives in one piece.
-
 An AI gets one chance to correct a plan that Opensky can’t run, such as one with an app that isn’t on the list, a position outside the screen, a click that names a button but not where it is, a missing effect, too many steps or a close-up that isn’t possible. Opensky discards the entire plan before any action runs and tells the AI what was wrong. After a plan that can run, the AI gets a new chance for a later mistake. Two mistakes in a row end the request, unless they’re about a close-up. Then the AI gets the whole screen again, and the request goes on without close-ups. The correction uses the same screen and counts toward the 20 rounds. Stop and the usual target checks still apply. In a live conversation, the AI gets a new picture with the reason, as after every step. Two mistakes in a row end the conversation. If the AI stays silent after a plan that didn’t run, Opensky pauses and never calls it done.
-
-If the list of steps arrives as text, Opensky never runs the text. It asks for a new list and reminds the model to say what every step does, even a wait.
 
 An AI behind an API key or your own server can also correct a reply that was cut off, is empty or has a broken or unknown call. If a step worked and the AI then sends an empty reply twice, Opensky says that it can’t tell if the task is finished. It never calls that done. An action only runs once the reply says that it’s complete. Google ends it like an ordinary answer, and that counts too. OpenAI streams some models only to accounts it has verified. If it refuses for that reason, Opensky asks for the same answer in one piece. A call that Opensky has seen before and a reply that the AI’s safety filter blocked always end the request.
 
@@ -177,8 +173,6 @@ The order matters. Voice comes before the AI, because hearing it work is the mom
 | Practice | “Turn on dark mode”, “How do I make text bigger?” and “Put my screenshots in a folder”. They teach that Opensky can do things, show you things and ask first |
 | Ready | Lists what’s on, and offers to open at login |
 
-Some servers send the whole file again when you press **Resume**. Opensky then writes from the start without erasing the saved part first. It checks the complete file before using it.
-
 ### Rules
 
 | Rule | What must stay true |
@@ -189,7 +183,7 @@ Some servers send the whole file again when you press **Resume**. Opensky then w
 | **SETUP-4** | While you try your voice, nothing reaches an AI, and nothing you say is acted on outside the setup window. Closing setup, leaving this step or pressing Stop cancels the trial even while Whisper starts or transcribes a clip. |
 | **SETUP-5** | Practice uses the real bar and the real questions. The bar announces the instructions. Tab reaches the practice panel and Shift+Tab from the command field reaches **Skip** directly. No request is required to continue. The panel and its buttons stay on the screen at every display scale and text size, also when that changes while it’s open. On a narrow screen the panel first gives up the space on its sides. Then everything in it gets smaller. |
 | **SETUP-6** | Someone who updates keeps their AI, keys and settings. They can open setup again under **Settings → More → Set up again**. Signing in to ChatGPT again, or entering a new key for the same service or server, keeps the model they chose. If their ChatGPT plan no longer has it, Opensky picks another one and names it. Turning **Live conversation** on or off keeps the model they chose for each. |
-| **SETUP-7** | Changing a pasted API key or its model while the check runs cancels the pending change. **Back** and **Close** also keep the previous connection. Only **Continue** checks the new choice. |
+| **SETUP-7** | Changing a pasted key or its model while Opensky checks it cancels that check. **Back** and **Close** do too, and keep the previous connection. |
 
 ### Screens
 
@@ -239,8 +233,6 @@ Opensky doesn’t have an AI of its own. You choose one, and you can change it w
 | **Use an API key** | Paste a key. Opensky recognizes whose it is | You pay that company |
 | **Connect your own server** | Ollama, MonstarX Studio, LM Studio, vLLM, Azure OpenAI or anything else that speaks the OpenAI API | Up to you |
 
-**Cancelling the local model download.** If you press **Cancel** during the final write to disk, Opensky keeps the file for **Resume**. It checks the saved file again before using it, without downloading another copy.
-
 **Which model you start with**
 
 | Key from | Starts with | Live conversation |
@@ -254,15 +246,9 @@ Opensky doesn’t have an AI of its own. You choose one, and you can change it w
 
 **Two ways to talk to an AI.** Normally, your AI gets text and a picture of your screen only when you ask for something. In a **live conversation** it hears you directly and follows along until you stop. That feels quicker and costs more, and your voice goes to that company.
 
-If Gemini Live asks for two clicks in separate calls at once, Opensky sends only the first. Asking for that same click again without the second call won’t repeat it. Gemini can still ask for the other click after seeing the result.
-
 **What the private AI does with a request.** It first decides from your words alone whether you want an answer or want something done. Then it either explains what it sees, or acts step by step. It’s a small model. It finds single buttons well and often loses its way in longer tasks. [The results](docs/desktop-benchmarks.md#the-private-ai-on-this-computer) show how often.
 
-If the disk fills up while Opensky unpacks the connector for **Use ChatGPT**, it removes the incomplete file so you can free up space and try again.
-
 **Follow-up questions.** With an API key, ChatGPT or your own server, Opensky remembers the conversation while the connection is open. With a key or your own server, that’s the last four questions and answers. A request you interrupt counts too, so “No, make it green” still makes sense. If you ask in English about something it just said, it can answer from memory without another picture of your screen.
-
-**Resuming a download.** If the disk fills up while downloading the local model or the connector, Opensky keeps the part it saved. On the next try, it asks for the remaining bytes, starting where the last write stopped.
 
 **From before 0.9.** If someone connected Ollama, MonstarX Studio or MiniCPM Live in 0.8, it keeps working. New connections to Ollama and Studio go through **Connect your own server**. MiniCPM Live can’t be chosen any more.
 
@@ -278,7 +264,7 @@ If the disk fills up while Opensky unpacks the connector for **Use ChatGPT**, it
 | **AI-6** | Switching AI turns off **Share button names**, changes **Never** ask back to **Only when it matters**, and doesn’t carry over permission to listen when the bar opens. |
 | **AI-7** | A broken entry in ChatGPT’s list doesn’t hide the other models. On your own server, neither does one that refuses your key, unless all the models Opensky tests refuse it. When you change ChatGPT models in Settings, Opensky checks that your account offers the new model for pictures. If the check fails, you keep the current model. For loopback, private IP and `.local` addresses, browsing the list makes no model requests. **Continue** in setup and a new selection in **More models** check just the chosen model. For other addresses, Opensky checks up to four models while fetching the list. Checks use a tiny test picture, never your screen. Setup disables listed models that fail the picture test. If the server answers the test by saying that it’s busy or the account is out of credit, setup keeps the model available and tests it again before it replaces your connection. If the server doesn’t support listing models, you can enter a name. That model must return a usable answer. If it answers but vision is uncertain, Opensky warns you before you choose it. A refused key or network failure still needs to be resolved first. |
 | **AI-8** | HTTP works only for loopback addresses, private network IP addresses and device names such as `studio.local`. Opensky warns before using unencrypted HTTP on the network. Other hostnames require HTTPS even if they resolve to private addresses. |
-| **AI-9** | You can continue setup or press **Cancel** while the local model downloads or is checked. **Resume** keeps the bytes already downloaded. If the connection drops, the download carries on by itself where it was. It stops and says so when nothing more arrives after four more tries within a minute or so, or right away if nothing arrived at all. If a download exceeds the expected size, Opensky discards the partial file and starts from the beginning next time. Only completed files reduce the space required. Opensky checks each file against a built-in fingerprint before use and deletes a file that doesn’t match. If you press **Stop** while the model starts, Opensky discards the pending request. |
+| **AI-9** | You can continue setup or press **Cancel** while the local model downloads or is checked. **Resume** keeps the bytes already downloaded, also after the disk was full. If the connection drops, the download carries on by itself where it was. It stops and says so when nothing more arrives after four more tries within a minute or so, or right away if nothing arrived at all. If a download exceeds the expected size, Opensky discards the partial file and starts from the beginning next time. Only completed files reduce the space required. Opensky checks each file against a built-in fingerprint before use and deletes a file that doesn’t match. If you press **Stop** while the model starts, Opensky discards the pending request. |
 | **AI-10** | ChatGPT signs in through OpenAI’s own program, Codex. Opensky starts it read-only, so it can’t change files. If you use Codex yourself, Opensky shares its sign-in and nothing else that can act: your own servers, plugins, skills and hooks stay off here, so the AI only has Opensky’s desktop tool. The speed is the one you choose in Opensky, even if Codex is set to Fast. If Codex can’t say which servers you have, Opensky doesn’t connect. When ChatGPT no longer accepts the sign-in, for example because you signed out everywhere, **Sign in** opens a new one in your browser, even though Codex still lists the old one. Your own Codex then uses the new one too. On a Mac, an npm installation of Codex can use Node from Homebrew when Opensky starts from Finder. If Node is missing, Opensky looks for another installation or offers setup. A Codex that doesn’t start or is older than 0.177 can’t use every model that Opensky suggests, so choosing ChatGPT in setup adds Opensky’s own copy and leaves yours as it is. If that download fails, an old Codex that starts stays in use. A connection that works isn’t changed. If ChatGPT refuses the model or your Codex doesn’t know it, Opensky says that ChatGPT needs a newer connector and offers to add it. It never picks another model by itself. Replies and desktop requests must belong to the active turn, even when they arrive together with its start confirmation. |
 | **AI-11** | Downloads and cloud connections work behind an antivirus program or a company network that checks secure connections. Opensky trusts the certificates your system trusts as well as its own list. Every other certificate is refused. For an AI, its model and the ChatGPT connector, the message names the certificate instead of the internet or the server. |
 | **AI-12** | A slow or busy internet connection can still download the private model and reach the online services. Opensky gives each address of a server up to a second to answer before it tries the next one. |
@@ -378,8 +364,6 @@ Opensky can only see and click if your computer allows it. Each system does this
 The bar is Opensky, most of the time. It’s a small strip near the top of the screen, 240 by 42, in the color of the night sky. It gets bigger only when it has something to show, and it shrinks back.
 
 Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a Mac) and it opens and starts listening. Talk, or just type and it stops listening. Drag the Opensky icon to move the bar, including on GNOME with Wayland.
-
-When returning the keyboard to your last app on Windows, Opensky skips the taskbar and the panel of hidden tray icons.
 
 | The bar is | When | Until |
 | --- | --- | --- |
@@ -572,9 +556,7 @@ On Windows, a shared monitor can still show an earlier video frame just after a 
 
 On GNOME with Wayland, the latest picture can still show Opensky’s bar just after it hides. Opensky waits until the bar has gone from that spot, for up to 0.4 seconds. Otherwise its own bar could look like a change on your screen and pause the request.
 
-GNOME only sends a picture when something changes, and with several monitors it can hold one back for seconds. If nothing arrives when sharing starts, or only the pointer’s place keeps coming, Opensky asks GNOME to draw the screen again.
-
-If the connection to the GNOME sharing helper breaks, Opensky ends the session and stops waiting for any replies. You can start sharing again. A pending action is never sent again.
+GNOME only sends a picture when something changes, and with several monitors it can hold one back for seconds. If nothing arrives when sharing starts, or only the pointer’s place keeps coming, Opensky asks GNOME to draw the screen again. If the connection to the program that shares the screen breaks, sharing ends and you can start it again.
 
 On ChatGPT, OpenAI Responses, compatible gateways and local vision connections that use desktop tools, the model can request a close-up for a small target. Opensky crops the original pixels before reducing the size. A close-up can reveal finer text and cost another model request. Live video keeps its usual framing.
 
@@ -615,7 +597,7 @@ If Windows can’t tell Opensky where the mouse is before a click, Opensky stops
 
 On Windows, the pointer tip, label and click use the same physical pixel, even at 150% scaling. If you’ve swapped the mouse buttons in Windows, a click is still an ordinary click. A change of display interrupts the action. Every key includes its scan code, so browser apps, games and remote desktops can tell which key it is on press and release. The code follows the keyboard language of the box that gets the key, which can differ from its window’s, as in Notepad. A sign pressed on its own, such as / to search a page, uses the keys that type it there, such as Shift + 7 on a German keyboard. If none do, it’s the usual key. Browsers and apps built like one drop a line break that’s sent as a character, so there Opensky presses Shift and Return for it. Return alone could send a message before the rest of it is typed.
 
-On Windows, the input methods for Japanese and for Chinese in Taiwan take typed text for the start of a word. Return would then only confirm the word and not send the message. So if one of them is on, Opensky switches it off for as long as the text takes, then on again, also if you stop it halfway. The ones for Simplified Chinese, Hong Kong and Korean leave the text alone. Once the input method is ready, Opensky checks for Stop and makes sure the same window is still in front before typing the first character.
+On Windows, the input methods for Japanese and for Chinese in Taiwan take typed text for the start of a word. Return would then only confirm the word and not send the message. So if one of them is on, Opensky switches it off for as long as the text takes, then on again, also if you stop it halfway. The ones for Simplified Chinese, Hong Kong and Korean leave the text alone.
 
 On Linux there’s only one pointer, so Opensky moves yours. You can keep using the mouse while it thinks or types. Before a click or a scroll it waits until the pointer has rested for a quarter of a second, because you could be dragging something. If your hand moves the mouse during the click itself, it pauses. With **Slower mouse** on, it checks the target before the last move onto a button. That way the button can light up under the pointer without interrupting the click.
 
@@ -635,7 +617,7 @@ On X11, Opensky temporarily clears held modifiers when sending clicks, scrolling
 
 To type a character that isn’t on your keyboard on X11, such as “ or 😀, Opensky gives it one of the unused keys of your keyboard layout for as long as the text takes, and takes the key back a second later. The other keys stay as they are.
 
-On X11 and Hyprland, an input method such as Pinyin also gets the letters Opensky types, and turned “hello world” into “合理咯我人类的”. So if one from IBus or Fcitx is on, Opensky switches it off for as long as the text takes, then on again, also if you stop it halfway. If you ask Opensky to type again before the input method is back, the new request pauses before typing anything. Your keyboard layout stays the same. IBus starts its input method afresh then, so a Korean one is back to Latin letters, and Pinyin to Chinese.
+On X11 and Hyprland, an input method such as Pinyin also gets the letters Opensky types, and turned “hello world” into “合理咯我人类的”. So if one from IBus or Fcitx is on, Opensky switches it off for as long as the text takes, then on again, also if you stop it halfway. A new request that wants to type before it’s back pauses. Your keyboard layout stays the same. IBus starts its input method afresh then, so a Korean one is back to Latin letters, and Pinyin to Chinese.
 
 On a Mac, a short text arrives one character at a time and a longer one in small pieces. A space comes together with the character before it. If two pieces in a row start with a space, macOS takes that for a double space. It can turn it into a full stop, and in Mail and Safari some of the words landed in the wrong place. A gap of more than 17 spaces doesn’t fit into one piece, so there Opensky waits a moment before it goes on.
 
@@ -669,9 +651,7 @@ When checking whether a window fits on the shared screen, or when it uses one wi
 
 If the app can say whether a checkbox is ticked, Opensky checks that too. A ring around the box can mean it has the keyboard even if the tick didn’t change. In that case Opensky stops and offers **Look again**. That only looks and takes no steps. What you say next is a new request. On Windows, Opensky can use the helper that’s already running to check the control again without waiting for another copy to start.
 
-The Windows helper that checks where keys go stays ready between requests. It loads what it needs from Windows while it starts, so the first request doesn’t have to wait for that. **Stop** or quitting Opensky closes it and cancels any pending checks. It also closes after 10 minutes without work. With **One window only** on, opening the bar, choosing a window and sending a request wait for it to start again, up to 4.8 seconds.
-
-If the helper takes more than 30 seconds to give its first answer, Opensky closes it. The next request can start a fresh one. After three consecutive startup failures across the Windows UI Automation helpers, Opensky stops starting new ones until you reopen the app. Stop and timeouts don’t count as failed starts.
+The Windows helper that checks where keys go stays ready between requests. It loads what it needs from Windows while it starts, so the first request doesn’t have to wait for that. **Stop** or quitting Opensky closes it and cancels any pending checks. It also closes after 10 minutes without work. With **One window only** on, opening the bar, choosing a window and sending a request wait for it to start again, up to 4.8 seconds. After three consecutive startup failures across the Windows UI Automation helpers, Opensky stops starting new ones until you reopen the app. Stop and timeouts don’t count as failed starts.
 
 On a Mac, the part of Opensky that checks where keys go starts when the bar opens. Its first start after you turn on the Mac can be slow. If the first answer doesn’t come in time, Opensky asks once more, so the first request doesn’t pause for that reason.
 
@@ -692,7 +672,7 @@ On a Mac, the part of Opensky that checks where keys go starts when the bar open
 | **ACT-3** | Typing and keys only go to the window they were meant for, and to the box in it that had the keyboard. If another window is in front, or none for longer than a moment, or another box has the keyboard, or the words in the box were changed by someone else, Opensky stops. It can check this on a Mac, on Windows and on X11. On Wayland, the whole screen has to look the same. If an app doesn’t say which box has the keyboard, the check gets stricter, never weaker. If you click something or press a key right after Opensky’s own click or keys, or click while it types, the rest of the text doesn’t follow you there. On Linux, Opensky can’t count your clicks, so the whole window has to look the same. X11 can say that nobody has touched the mouse or keyboard since. Then the box counts, or in a window that never stands still, the place that Opensky itself just clicked. |
 | **ACT-4** | If nothing visibly changed, Opensky says that it isn’t sure. It never claims that something worked just because it clicked. After a final click, a window that appears on the next look counts as a result. A blinking caret alone doesn’t. |
 | **ACT-5** | If you’re holding a mouse button, Opensky waits up to 5 seconds for you to let go, and then pauses. If a drag begins while it borrows your mouse, it gives it back without clicking. Ordinary mouse movement doesn’t interrupt a request. Linux doesn’t say whether a button is down, so there Opensky waits up to 5 seconds for the shared pointer to rest, and then pauses. |
-| **ACT-6** | If Opensky uses the clipboard to type, it restores what you had there unless you copied something else. If you press Stop while pasting, Opensky skips any new paste that arrives before cleanup finishes. If it can’t confirm the clipboard still holds its own text in time, it skips the paste and leaves any newer copy alone. |
+| **ACT-6** | If Opensky uses the clipboard to type, it restores what you had there unless you copied something else. Until that’s done, also after Stop, a new paste pauses. If it can’t confirm the clipboard still holds its own text in time, it skips the paste and leaves any newer copy alone. |
 | **ACT-7** | A change to the display layout stops work. A focus change cannot redirect pending input. If Opensky’s own step opens a window on another display in automatic mode, it skips the remaining actions and looks again. The Dock or taskbar making room doesn’t count as a layout change. A Mac can also signal a brightness change without naming a display setting. Opensky continues only if the same displays, main screen, positions, sizes, rotation and scale are confirmed. |
 | **ACT-8** | Windows drops input for an app that may do more than Opensky, such as one running as administrator. While that app is in front, this goes for every other window too. Windows still reports the input as sent, so Opensky looks at the app’s rights before every click, scroll and key. If it may do more, Opensky sends nothing and asks you to do the step yourself. If Windows accepts only part of a step, Opensky stops as well and asks you to check what happened. It can’t tell why then, so the message names an antivirus or other security program too. |
 | **ACT-9** | While you type elsewhere, a voice task on Mac or Windows can still read, point and press a visible button directly. It rechecks the window and button before pressing. If it needs to borrow your pointer or use the keyboard, it pauses. |
@@ -811,7 +791,7 @@ You never have to fight Opensky for your computer.
 
 | Rule | What must stay true |
 | --- | --- |
-| **STOP-1** | After Stop, nothing more is clicked or typed. Work that was still waiting is thrown away. On Hyprland, pressing Stop during the first click of a double-click cancels the second. |
+| **STOP-1** | After Stop, nothing more is clicked or typed. Work that was still waiting is thrown away. |
 | **STOP-2** | Stop also ends the microphone, screen sharing and the connection to the AI. |
 | **STOP-3** | A late answer from an AI can’t start anything again. A request that reaches a closed connection can’t take a new picture or replace the last reply. |
 | **STOP-4** | Stop can’t undo a click that already reached an app, and Opensky doesn’t pretend that it can. |
@@ -954,7 +934,7 @@ npm run cli -- "open the downloads folder"
 | --- | --- |
 | **CLI-1** | It uses the same commands and the same checks as the app. Built-in commands still run if automatic selection finds no provider or detects a custom gateway without a model. The CLI checks explicit `--provider` and `--model` options before running any command. Each needs a nonblank ID, and a model needs a configured provider. The CLI rejects workflows, numbered controls and commands for the app’s browser locally. You can still open your default browser. |
 | **CLI-2** | It asks in your terminal, with a new four-digit code each time. No answer within 24 seconds means no. The question makes hidden characters visible, including line separators and Hangul fillers. A script can’t answer, so piping `yes` into it approves nothing. |
-| **CLI-3** | Where it can’t ask or can’t tell which window is in front, it does nothing. It never types into the terminal that asks. On Linux, if focus changes while the CLI checks the pointer, it stops before sending the next key or character. You can answer over SSH from another computer on Linux. Then the window in front may get the text, unless it could show a terminal too. |
+| **CLI-3** | Where it can’t ask or can’t tell which window is in front, it does nothing. It never types into the terminal that asks. On Linux you can answer over SSH from another computer. Then the window in front may get the text, unless it could show a terminal too. |
 | **CLI-4** | Keys come from the environment. It never reads the ones saved in the app. |
 | **CLI-5** | The built-in `type` command keeps spaces and tabs in the supplied text, including at the end. The videos folder is Movies on a Mac. On Windows the CLI asks the system where a folder is now, such as in OneDrive, and stops if it can’t tell. On Linux the CLI reads the desktop’s folder names from `user-dirs.dirs`. A missing entry uses the usual English name. A configured path must point to an existing folder. |
 | **CLI-6** | With `--json`, a provider selection error produces one error event on stdout before any action. In plain text mode the same error goes to stderr. |
@@ -1039,7 +1019,7 @@ The shortcut is Ctrl + Space. If that isn’t free, Opensky tries Alt + Space an
 | --- | --- |
 | **HOME-1** | The menu only shows what works right now. While Opensky is busy, **Stop** is at the top. If the menu window closes or its contents crash, the next click recreates it with the current choices. A late error from the old menu can’t open another one. |
 | **HOME-2** | If something is off, the way to fix it comes first. |
-| **HOME-3** | Back, Escape, Cancel, Close and a failed save keep the previous shortcut working. If another app takes those keys while you’re recording, Settings shows **Not set**. A late startup check keeps the shortcut paused while you record and never replaces a new choice or leaves two shortcuts active. Opensky warns you about keys already in use. A shortcut uses the letter or digit on the key, on any keyboard. On a Mac whose keyboard needs Shift for digits, such as a French one, Opensky asks for another key instead of one that would never arrive. Shift as the only modifier works with F1 through F24, so typing a capital letter won’t open the bar. |
+| **HOME-3** | Back, Escape, Cancel, Close and a failed save keep the previous shortcut working. If another app takes those keys while you’re recording, Settings shows **Not set**. A check that still runs from the start never replaces the shortcut you chose meanwhile. Opensky warns you about keys already in use. A shortcut uses the letter or digit on the key, on any keyboard. On a Mac whose keyboard needs Shift for digits, such as a French one, Opensky asks for another key instead of one that would never arrive. Shift as the only modifier works with F1 through F24, so typing a capital letter won’t open the bar. |
 | **HOME-4** | Opening at login is your choice. Opensky then waits quietly: no bar, no microphone, no sharing. |
 | **HOME-5** | **Quit Opensky** really quits, including its speech and AI programs. |
 | **HOME-6** | There’s only ever one Opensky running. Opening it again brings back the bar. |
@@ -1064,9 +1044,7 @@ The shortcut is Ctrl + Space. If that isn’t free, Opensky tries Alt + Space an
 
 ## When something is off
 
-Things go wrong: the internet drops, a key expires, a plan runs out. Opensky says what happened, what still works and what to do next, in normal words.
-
-If a service reports a limit or outage inside a streamed reply, Opensky gives the same advice as when the reply comes in one piece. It discards any unfinished action in that reply.
+Things go wrong: the internet drops, a key expires, a plan runs out. Opensky says what happened, what still works and what to do next, in normal words. That includes a limit or an outage that a service reports in the middle of a reply or a live conversation. Its own words stay private.
 
 | What happened | What Opensky offers |
 | --- | --- |
@@ -1082,8 +1060,7 @@ If a service reports a limit or outage inside a streamed reply, Opensky gives th
 | Gemini or an OpenAI key can’t be used in your location | Use another AI |
 | Your own Codex settings have something Codex can’t read | Correct the file it names, or use another AI |
 | Your Codex is too old for the ChatGPT model | Let Opensky add its own copy |
-| The connector can no longer send replies | If it couldn’t start, Opensky offers setup. If it was already running, choose **Try again**. You don’t need to sign in again |
-| The service fails or never answers | Try again, or choose another connection. It isn’t shown as a problem with your internet, key or sign-in |
+| The AI’s service fails or never answers, or ChatGPT’s connector stops during a request | Try again, or use another AI. It isn’t shown as a problem with your internet, key or sign-in |
 | Your server doesn’t answer, or answers with an error of its own | Try again, or use another AI |
 | Voice stopped or couldn’t start | Try again, or type. If the speech program inside Opensky stopped answering, Opensky has replaced it by then. The same goes for the private AI |
 | Speech took too long because memory is full, on Windows | Close some apps or browser tabs, then try again |
@@ -1095,8 +1072,6 @@ If a service reports a limit or outage inside a streamed reply, Opensky gives th
 | Opensky couldn’t see your screen | Try again. It isn’t shown as a problem with your AI or the internet |
 | A click changed nothing | Look again |
 | Windows blocked part or all of a step | Check the result and finish the step before you choose **Carry on** |
-
-If Realtime reports a limit or a service outage after the connection opens, Opensky gives the same advice as it does at startup. The service’s own error text stays private.
 
 ### Rules
 

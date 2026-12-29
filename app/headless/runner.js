@@ -10,23 +10,12 @@ const {
   macRest,
 } = require("../input-guard");
 const { typeLiterally } = require("../input-method");
-const { wheelRest } = require("../pointer");
+const { gridPoint, wheelRest } = require("../pointer");
 const { createOpen } = require("./open");
 
 // Both need Electron (desktop capture and the image clipboard).
 const unsupported = ["copy_region", "record"];
 const marks = ["label", "box", "line"];
-
-function toScreen(bounds, { x, y }) {
-  return {
-    x:
-      bounds.x +
-      Math.min(bounds.width - 1, Math.round((x * bounds.width) / 1000)),
-    y:
-      bounds.y +
-      Math.min(bounds.height - 1, Math.round((y * bounds.height) / 1000)),
-  };
-}
 
 // Rejects the whole batch before any input.
 function supported(steps) {
@@ -158,7 +147,7 @@ function createRunner({
         continue;
       }
       if (s.x != null && (a === "move" || pointerInput)) {
-        const p = toScreen(bounds, s);
+        const p = gridPoint(bounds, s);
         const start = last;
         const frames = slow ? 16 : 1;
         for (let i = 1; i <= frames; i++) {
@@ -252,4 +241,4 @@ function createRunner({
   return { act };
 }
 
-module.exports = { createRunner, supported, toScreen };
+module.exports = { createRunner, supported };
