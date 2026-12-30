@@ -4,7 +4,7 @@ Everything Opensky does, in one place: what each feature is for, how it behaves,
 
 It’s written for someone who joined today. You don’t need to know the code to follow it. If you do want the code, every feature ends with the files and tests behind it.
 
-This guide describes **Opensky 0.9.20**.
+This guide describes **Opensky 0.9.21**.
 
 **On this page**
 
@@ -426,7 +426,7 @@ On a Mac with Apple silicon, Opensky includes multilingual Whisper Small. Intel 
 
 **A second reading.** The shorter window answers a built-in command sooner, and now and then it costs a word. So when Small has read a short English request that isn’t Stop, a built-in command or a numbered button, it reads the same clip once more with the full window. Those words wait for the end of your sentence anyway, so you don’t wait longer. A built-in command that only the full window hears is carried out. Other words are replaced only if Small was surer of the second reading, because either one can be the better one. The second reading never becomes text to type, never takes a request away, and isn’t made for the words shown while you speak or for an answer to “Allow?”. It gets 0.3 seconds. Without an answer by then, or if it fails, the words stay as they were first heard. A computer that is too slow for previews reads once, as before.
 
-**Speech came to the Linux download after 0.9.20.** Before, people ran Whisper themselves or let the AI hear them. Nothing changes for them with the update (SET-5): the same one hears them, the microphone turns on when they press it, and their own server on port 8178 goes on while it runs. When it doesn’t, the included one takes over. Going through setup again gives them what a new setup gets. A copy that was built without the speech program still checks for a server on this computer during setup and offers [the guide](docs/local.md#add-voice-with-whisper) or **Type for now**. The check alone never starts listening.
+**Speech came to the Linux download in 0.9.21.** Before, people ran Whisper themselves or let the AI hear them. Nothing changes for them with the update (SET-5): the same one hears them, the microphone turns on when they press it, and their own server on port 8178 goes on while it runs. When it doesn’t, the included one takes over. Going through setup again gives them what a new setup gets. A copy that was built without the speech program still checks for a server on this computer during setup and offers [the guide](docs/local.md#add-voice-with-whisper) or **Type for now**. The check alone never starts listening.
 
 | Who hears you | When |
 | --- | --- |
