@@ -261,6 +261,11 @@ class Gemini {
       });
       ws.on("close", (code, reason) => {
         if (!current()) return;
+        // Google doesn't know that conversation any more. Start a new one.
+        if (opened && !this.ready && this.handle) {
+          this.handle = this.before = null;
+          return retryHandshake();
+        }
         if (this.direct && code === 1007) {
           const message = googleLocationError(reason?.toString());
           if (message) return fail(this.tr?.(message) ?? message);
@@ -327,6 +332,9 @@ class Gemini {
   }
   begin() {
     this.turn?.controller.abort();
+    // What the conversation was before this request. After a pause it goes on
+    // from there, so that nothing unfinished comes back.
+    this.before = this.handle ?? this.before;
     const turn = (this.turn = {
       rounds: 0,
       again: 0,
@@ -719,9 +727,9 @@ class Gemini {
     this.turn?.controller.abort();
     this.cancel();
     if (this.turn || this.speaking) {
+      this.handle = this.past();
       this.turn = null;
       this.speaking = false;
-      this.handle = null;
       this.disconnect();
       if (this.streaming) this.connect().catch((e) => this.fail(e.message));
     }
@@ -739,8 +747,13 @@ class Gemini {
     this.finishConnect?.();
     this.finishConnect = null;
   }
+  // Google keeps the conversation for a while. This only says where to go on.
+  past() {
+    return ((!this.turn && this.handle) || this.before) ?? null;
+  }
   close() {
     this.turn?.controller.abort();
+    this.before = this.past();
     this.closed = true;
     this.turn = null;
     this.disconnect();

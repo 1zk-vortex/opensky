@@ -2162,9 +2162,26 @@ function goesOn(message) {
     original !== "Paused · You took control" &&
     !/microphone/i.test(original) &&
     // After a lost connection, an AI that hears them directly isn't called again.
-    (!hearsDirectly() ||
-      /^(?:Paused · |(?:Action c|C)ancelled$)/.test(original))
+    (!hearsDirectly() || onlyPaused(original))
   );
+}
+const onlyPaused = (original) =>
+  /^(?:Paused · |(?:Action c|C)ancelled$)/.test(original);
+// What a live conversation was about when it paused. The words stay with its
+// service. Stop, another AI or ten minutes end it for good.
+let unfinished = null;
+const chosenAI = () =>
+  provider() + " " + modelSettings(config, providerEnv)[provider()];
+function keepConversation(message) {
+  const handle = live?.past?.();
+  if (!onlyPaused(originals.get(message) || message)) unfinished = null;
+  else if (handle)
+    unfinished = { handle, ai: chosenAI(), until: Date.now() + 600000 };
+}
+function takeConversation() {
+  const last = unfinished;
+  unfinished = null;
+  if (last?.ai === chosenAI() && Date.now() < last.until) return last.handle;
 }
 function stop(message = "", { listen = false } = {}) {
   const again = listen && goesOn(message);
@@ -2181,6 +2198,7 @@ function stop(message = "", { listen = false } = {}) {
   sharing.end();
   pictures = [];
   left = { pictures };
+  keepConversation(message);
   live?.close();
   live = null;
   // Ends GNOME's screen sharing. Only a new command or voice session opens it.
@@ -3562,6 +3580,7 @@ function connect() {
     }, 600);
   }
   const client = new Client(key, {
+    handle: takeConversation(),
     prepare,
     tr: trace,
     provider: mode,
@@ -4339,6 +4358,7 @@ let updateSequence = 0;
 ipcMain.on("next", (event, act, updateRequest) => {
   if (event.sender !== bar?.webContents || typeof act !== "string") return;
   offers = [];
+  if (act === "dismiss") unfinished = null;
   if (act === "update" || act === "dismiss") {
     if (updateRequest !== updateSequence) return;
     const answer = confirmUpdate;

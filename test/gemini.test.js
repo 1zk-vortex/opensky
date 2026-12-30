@@ -585,6 +585,77 @@ test("Google refreshes only an idle session and ignores old socket messages", as
   ws.message({ toolCall: { functionCalls: [call] } });
   assert.deepEqual(actions, []);
 });
+const resumes = (ws) => ws.sent[0].setup.sessionResumption;
+const known = (newHandle) => ({
+  sessionResumptionUpdate: { resumable: !!newHandle, newHandle },
+});
+test("a live conversation goes on after a pause, from before the request that was cut off", async (t) => {
+  const { bot, actions } = setup(t);
+  const ws = await start(bot);
+  assert.deepEqual(resumes(ws), {});
+  ws.message(known("before"));
+  const asking = bot.ask("Switch to the other window");
+  // Google can't resume in the middle of an answer.
+  ws.message(known());
+  await asking;
+  bot.interrupt();
+  const again = bot.voiceReady();
+  assert.notEqual(bot.ws, ws);
+  bot.ws.open();
+  assert.deepEqual(resumes(bot.ws), { handle: "before" });
+  bot.ws.message({ setupComplete: {} });
+  await again;
+  // What the old request still wanted never runs.
+  bot.ws.message({ toolCall: { functionCalls: [call] } });
+  await flush();
+  assert.deepEqual(actions, []);
+});
+test("a pause in a step leaves the conversation from before that request", async (t) => {
+  const { bot, errors } = setup(t, "gemini", {
+    act: async () => {
+      throw Error("Paused · The target changed. Ask again.");
+    },
+  });
+  assert.equal(bot.past(), null);
+  const ws = await start(bot);
+  ws.message(known("before"));
+  await bot.ask("Switch to the other window");
+  ws.message(known("half of it"));
+  ws.message({ toolCall: { functionCalls: [call] } });
+  await flush();
+  await flush();
+  assert.deepEqual(errors, ["Paused · The target changed. Ask again."]);
+  assert.equal(bot.past(), "before");
+  // Between requests, everything so far counts.
+  const next = setup(t, "gemini", { handle: "before" }).bot;
+  const resumed = await start(next);
+  assert.deepEqual(resumes(resumed), { handle: "before" });
+  assert.equal(next.past(), "before");
+  resumed.message(known("after"));
+  next.close();
+  assert.equal(next.past(), "after");
+});
+test("a conversation that Google no longer knows starts over", async (t) => {
+  const { bot, errors } = setup(t, "gemini", { handle: "too old" });
+  const ready = bot.voiceReady();
+  const first = bot.ws;
+  bot.Socket = class extends Socket {
+    constructor(...args) {
+      super(...args);
+      queueMicrotask(() => {
+        this.open();
+        this.message({ setupComplete: {} });
+      });
+    }
+  };
+  first.open();
+  assert.deepEqual(resumes(first), { handle: "too old" });
+  first.emit("close", 1008, "BidiGenerateContent session not found");
+  await ready;
+  assert.deepEqual(resumes(bot.ws), {});
+  assert.deepEqual(errors, []);
+  assert.equal(bot.past(), null);
+});
 test("Gemini Live retries a reset before the socket opens, without replaying input", async (t) => {
   const { bot } = setup(t);
   const ready = bot.voiceReady();
