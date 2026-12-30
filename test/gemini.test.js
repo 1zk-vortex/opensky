@@ -1624,6 +1624,35 @@ test("Gemini can restore missing spaces only where matching visible text confirm
   assert.deepEqual(actions, []);
 });
 
+test("OpenRouter silence cannot confirm a click held for a new picture", async (t) => {
+  const ran = [];
+  const { bot, answers } = setup(t, "routerlive", {
+    bind: () => async (plan) => {
+      const { steps, note } = upToNextLook(plan);
+      ran.push(...steps);
+      return note;
+    },
+  });
+  await start(bot);
+  const first = { action: "open", effect: "none", text: "calculator" };
+  const second = { action: "click", effect: "none", x: 800, y: 100 };
+  const send = (id, steps) =>
+    bot.receive({ calls: [{ id, name: "desktop", args: { steps } }] });
+  await bot.ask("Open Calculator and click 8");
+  await send("a", [first, second]);
+  // Skipping a duplicate plan doesn't complete the part that was held.
+  await send("again", [first, second]);
+  await bot.receive({ done: true });
+  assert.deepEqual(ran, [first]);
+  assert.deepEqual(answers, ["Paused. Ask to continue."]);
+  await bot.ask("Open Calculator and click 8");
+  await send("b", [first, second]);
+  await send("c", [second]);
+  await bot.receive({ done: true });
+  assert.deepEqual(ran, [first, first, second]);
+  assert.equal(answers.at(-1), "Done");
+});
+
 test("Gemini hears which part of a repeated plan is still missing", async (t) => {
   const click = (x) => ({ action: "click", x, y: 100, effect: "none" });
   const ran = [];
