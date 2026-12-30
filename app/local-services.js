@@ -841,7 +841,10 @@ async function heardName(wav, request, signal) {
   if (!packaged) return;
   const audio = Buffer.from(wav.split(",")[1], "base64");
   if (onlyHiss(audio)) return;
-  const url = await ready("whisper", request, signal);
+  // Never a server that people run themselves. It could keep what's said in the
+  // room.
+  const url = await packaged.start();
+  signal.throwIfAborted();
   async function read(prompt) {
     const form = new FormData();
     form.append("file", new Blob([audio], { type: "audio/wav" }), "name.wav");
