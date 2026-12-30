@@ -54,6 +54,7 @@ const {
   languageCatalog,
   languageCode,
   languageInstructions,
+  nothingToAdd,
   quickCommand,
   settingsCommand,
   spokenStop,
@@ -375,6 +376,8 @@ const trace = (text, values) => {
 // a retry must never turn it into a plain click or a request to the AI.
 let request,
   acted = false,
+  // The last step came from a built-in command, not from an AI.
+  builtIn = false,
   // Whether a request is under way, and whether speech just interrupted one.
   working = false,
   interrupted = false,
@@ -3640,7 +3643,7 @@ function connect() {
         return tr("Type browser commands in the bar.");
       }
       rememberRequest(text);
-      acted = false;
+      acted = builtIn = false;
       if (!isWorkflow(text)) return undefined;
       return inPlace(() => runWorkflow(text, true));
     },
@@ -3675,6 +3678,7 @@ function connect() {
       numbers.clear();
     },
     act: async (steps, localOnly) => {
+      builtIn = !!localOnly;
       if (!localOnly) return act(steps);
       const token = epoch;
       await followScreen({ pointer: await aimed(steps) });
@@ -3697,13 +3701,20 @@ function connect() {
           listen: true,
         });
       // After doing something, a few words are enough. An answer stays open.
+      const own =
+        builtIn ||
+        request === null ||
+        ranHere(request) ||
+        message === "Listening…";
+      // The bar has one line of plain text. Workflow names keep every character.
+      const words = own ? message : message.replace(/\*\*([^*\n]+)\*\*/g, "$1");
+      const brief =
+        acted &&
+        words.length <= 48 &&
+        !/[\n?]|^Paused\b/.test(words) &&
+        (own || nothingToAdd(words));
       const end = () =>
-        finish(
-          tr(message),
-          acted && message.length <= 48 && !/[\n?]|^Paused\b/.test(message)
-            ? "done"
-            : "reply",
-        );
+        finish(tr(brief ? words : message), brief ? "done" : "reply");
       // A workflow stopped at the step it couldn't confirm. That stays so.
       if (!guard.uncertain || lesson || ranHere(request)) return end();
       const token = epoch;
@@ -4418,7 +4429,7 @@ async function run(input, command, scroll) {
   }
   if (browserCommand(input))
     return end("note", tr("Type browser commands in the bar."));
-  acted = false;
+  acted = builtIn = false;
   working = heard = true;
   if (command === undefined) numbers.clear();
   const step =
