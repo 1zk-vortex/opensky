@@ -52,11 +52,11 @@ Na demonstração, o Opensky encontra uma Instax Mini 13 rosa na JB Hi-Fi, abre 
 
 1. Abra o Opensky e siga a configuração. Ela testa o microfone, ajuda você a escolher uma IA e pede o acesso necessário.
 2. Não tem conta? Escolha **Decide later** e conclua a configuração. Depois digite `label Olá` na barra e pressione <kbd>Enter</kbd>. Um rótulo aparece por um instante. [`open downloads`](../commands.md) abre sua pasta de downloads.
-3. O Opensky pergunta antes de enviar, comprar, apagar, mover ou gravar algo. Pressione ou diga **Allow**. Para pagar ou apagar, é preciso clicar ou usar as teclas.
+3. O Opensky pergunta antes de enviar, comprar, apagar, mover ou gravar algo. Pressione ou diga **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-A voz já vem no Mac e no Windows. Neles, por padrão, sua fala vira texto no seu computador. Em uma conversa ao vivo, sua voz vai para aquela IA. O ChatGPT também ouve você diretamente se **Turn speech into text on this computer** estiver desativado, como no início no Linux. Confira **Settings → Voice** antes de falar. Se o microfone estiver desativado, abra **Settings → Access**.
+A voz já vem no Mac, no Windows e no Linux. Neles, por padrão, sua fala vira texto no seu computador. Em uma conversa ao vivo, sua voz vai para aquela IA. O ChatGPT também ouve você diretamente se **Turn speech into text on this computer** estiver desativado. Confira **Settings → Voice** antes de falar. Se o microfone estiver desativado, abra **Settings → Access**.
 
 > [!IMPORTANT]
 > **Stop** — Encerre a sessão pela barra ou pelo menu da bandeja do sistema. Gemini Live e MiniCPM Live compartilham o áudio do microfone e a tela principal mesmo durante o silêncio. O MiniCPM processa esse fluxo no computador. **Start listening when Opensky opens** — Com essa opção ativa, o compartilhamento começa assim que você abre o Opensky. Feche janelas privadas e acompanhe as ações. [Privacidade e fluxos de dados](../../SECURITY.md)
@@ -141,7 +141,7 @@ Os pedidos mais longos dependem do modelo. Para a fala offline use Whisper multi
 ## Modelos locais
 
 - **Keep it on this Mac** / **this PC** — Privado e grátis depois de um único download de 1.9 GB.
-- **Connect your own server** — No Linux, ou para usar seu próprio modelo, inicie um servidor e digite o endereço. A voz no Linux precisa do Whisper.
+- **Connect your own server** — No Linux, ou para usar seu próprio modelo, inicie um servidor e digite o endereço.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

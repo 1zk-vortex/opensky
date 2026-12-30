@@ -44,11 +44,11 @@
 
 1. פתחו את Opensky ועקבו אחר ההגדרה. היא בודקת את המיקרופון, עוזרת לבחור AI ומבקשת את הגישה הדרושה.
 2. אין חשבון? בחרו **Decide later** וסיימו את ההגדרה. אחר כך הקלידו `label שלום` בסרגל ולחצו <kbd>Enter</kbd>. תווית מופיעה לרגע. [`open downloads`](../commands.md) פותח את תיקיית ההורדות.
-3. ‏Opensky שואל לפני שהוא שולח, קונה, מוחק, מעביר או מקליט משהו. לחצו **Allow** או אמרו את המילה. כדי לשלם או למחוק צריך ללחוץ בעכבר או במקשים.
+3. ‏Opensky שואל לפני שהוא שולח, קונה, מוחק, מעביר או מקליט משהו. לחצו **Allow** או אמרו את המילה.
 
 <p dir="ltr"><kbd>Ctrl</kbd> + <kbd>Space</kbd> · <strong>Ask Opensky</strong></p>
 
-הקול כלול ב־Mac וב־Windows. כברירת מחדל הדיבור הופך לטקסט במחשב שלכם. בשיחה חיה הקול שלכם מגיע ל־AI שבחרתם. גם ChatGPT שומע אתכם ישירות אם **Turn speech into text on this computer** כבוי, וכך זה בהתחלה ב־Linux. בדקו את **Settings → Voice** לפני שאתם מדברים. אם המיקרופון כבוי, פתחו את **Settings → Access**.
+הקול כלול ב־Mac, ב־Windows וב־Linux. כברירת מחדל הדיבור הופך לטקסט במחשב שלכם. בשיחה חיה הקול שלכם מגיע ל־AI שבחרתם. גם ChatGPT שומע אתכם ישירות אם **Turn speech into text on this computer** כבוי. בדקו את **Settings → Voice** לפני שאתם מדברים. אם המיקרופון כבוי, פתחו את **Settings → Access**.
 
 ### שפה
 
@@ -148,7 +148,7 @@
 ## מודלים מקומיים
 
 - **Keep it on this Mac** / **this PC** — פרטי וחינמי אחרי הורדה אחת של 1.9 GB.
-- **Connect your own server** — ב־Linux, או כדי להשתמש במודל משלכם, הפעילו שרת והזינו את הכתובת שלו. קול ב־Linux דורש Whisper.
+- **Connect your own server** — ב־Linux, או כדי להשתמש במודל משלכם, הפעילו שרת והזינו את הכתובת שלו.
 
 <div dir="ltr">
 
@@ -214,7 +214,7 @@ Opensky חינמי. על פקודות ומודלים מקומיים אין חי�
 
 ## פתרון תקלות
 
-הקול כלול ב־Mac וב־Windows. כברירת מחדל הדיבור הופך לטקסט במחשב שלכם. בשיחה חיה הקול שלכם מגיע ל־AI שבחרתם. גם ChatGPT שומע אתכם ישירות אם **Turn speech into text on this computer** כבוי, וכך זה בהתחלה ב־Linux. בדקו את **Settings → Voice** לפני שאתם מדברים. אם המיקרופון כבוי, פתחו את **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+הקול כלול ב־Mac, ב־Windows וב־Linux. כברירת מחדל הדיבור הופך לטקסט במחשב שלכם. בשיחה חיה הקול שלכם מגיע ל־AI שבחרתם. גם ChatGPT שומע אתכם ישירות אם **Turn speech into text on this computer** כבוי. בדקו את **Settings → Voice** לפני שאתם מדברים. אם המיקרופון כבוי, פתחו את **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

@@ -42,11 +42,11 @@ Bheka izibuyekezo ku-tray noma ku-**Settings → More → Updates**. I-Opensky i
 
 1. Vula i-Opensky ulandele ukusetha. Ihlola imakrofoni yakho, ikusize ukhethe i-AI, bese icela imvume eyidingayo.
 2. Awunayo i-akhawunti? Khetha **Decide later** uqedele ukusetha. Bese uthayipha `label Sawubona` kubha ucindezele u-<kbd>Enter</kbd>. Ilebula ivela isikhashana. [`open downloads`](../commands.md) ivula ifolda ye-Downloads.
-3. I-Opensky iyabuza ngaphambi kokuthumela, ukuthenga, ukususa, ukuhambisa noma ukurekhoda okuthile. Cindezela noma uthi **Allow**. Ukukhokha noma ukususa kudinga uchofoze noma ucindezele okhiye.
+3. I-Opensky iyabuza ngaphambi kokuthumela, ukuthenga, ukususa, ukuhambisa noma ukurekhoda okuthile. Cindezela noma uthi **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Izwi lifakiwe ku-Mac naku-Windows. Lapho, inkulumo yakho ngokuzenzakalela iguqulwa ibe umbhalo kukhompyutha yakho. Engxoxweni ebukhoma, izwi lakho liya kuleyo AI. I-ChatGPT nayo ikuzwa ngokuqondile uma i-**Turn speech into text on this computer** icishiwe, njengoba kunjalo ekuqaleni ku-Linux. Bheka i-**Settings → Voice** ngaphambi kokukhuluma. Uma imakrofoni icishiwe, vula i-**Settings → Access**.
+Izwi lifakiwe ku-Mac, ku-Windows naku-Linux. Lapho, inkulumo yakho ngokuzenzakalela iguqulwa ibe umbhalo kukhompyutha yakho. Engxoxweni ebukhoma, izwi lakho liya kuleyo AI. I-ChatGPT nayo ikuzwa ngokuqondile uma i-**Turn speech into text on this computer** icishiwe. Bheka i-**Settings → Voice** ngaphambi kokukhuluma. Uma imakrofoni icishiwe, vula i-**Settings → Access**.
 
 ### Sebenzisa ulimi lwakho
 
@@ -142,7 +142,7 @@ Embukisweni i-Opensky ithole ikhamera ephinki i-Instax Mini 13 e-JB Hi-Fi, yavul
 ## Amamodeli asekhompyutheni
 
 - **Keep it on this Mac** / **this PC** — Kuyimfihlo futhi kumahhala ngemva kokulanda u-1.9 GB kanye.
-- **Connect your own server** — Ku-Linux, noma kumodeli yakho, qala iseva bese ufaka ikheli layo. Izwi ku-Linux lidinga i-Whisper.
+- **Connect your own server** — Ku-Linux, noma kumodeli yakho, qala iseva bese ufaka ikheli layo.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -196,7 +196,7 @@ I-Opensky imahhala. Imiyalo namamodeli asendaweni awakhokhisi i-API. I-ChatGPT i
 
 ## Ukuxazulula izinkinga
 
-Izwi lifakiwe ku-Mac naku-Windows. Lapho, inkulumo yakho ngokuzenzakalela iguqulwa ibe umbhalo kukhompyutha yakho. Engxoxweni ebukhoma, izwi lakho liya kuleyo AI. I-ChatGPT nayo ikuzwa ngokuqondile uma i-**Turn speech into text on this computer** icishiwe, njengoba kunjalo ekuqaleni ku-Linux. Bheka i-**Settings → Voice** ngaphambi kokukhuluma. Uma imakrofoni icishiwe, vula i-**Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Izwi lifakiwe ku-Mac, ku-Windows naku-Linux. Lapho, inkulumo yakho ngokuzenzakalela iguqulwa ibe umbhalo kukhompyutha yakho. Engxoxweni ebukhoma, izwi lakho liya kuleyo AI. I-ChatGPT nayo ikuzwa ngokuqondile uma i-**Turn speech into text on this computer** icishiwe. Bheka i-**Settings → Voice** ngaphambi kokukhuluma. Uma imakrofoni icishiwe, vula i-**Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

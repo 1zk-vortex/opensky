@@ -54,11 +54,11 @@ Dans la démonstration, Opensky trouve un Instax Mini 13 rose chez JB Hi-Fi, ouv
 
 1. Ouvrez Opensky et suivez la configuration. Elle essaie votre micro, vous aide à choisir une IA et demande les accès nécessaires.
 2. Pas de compte ? Choisissez **Decide later** et terminez la configuration. Tapez ensuite `label Bonjour` dans la barre et appuyez sur Entrée. Une étiquette s’affiche un instant. [`open downloads`](../commands.md) ouvre votre dossier de téléchargements.
-3. Opensky demande avant d’envoyer, d’acheter, de supprimer, de déplacer ou d’enregistrer quoi que ce soit. Appuyez sur **Allow** ou dites-le. Pour payer ou supprimer, il faut cliquer ou utiliser les touches.
+3. Opensky demande avant d’envoyer, d’acheter, de supprimer, de déplacer ou d’enregistrer quoi que ce soit. Appuyez sur **Allow** ou dites-le.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-La voix est incluse sur Mac et Windows. Par défaut, vos paroles y sont converties en texte sur votre ordinateur. Lors d’une conversation en direct, votre voix est envoyée à l’IA choisie. ChatGPT vous entend aussi directement si **Turn speech into text on this computer** est désactivé, ce qui est le cas au départ sous Linux. Consultez **Settings → Voice** avant de parler. Si le micro est désactivé, ouvrez **Settings → Access**.
+La voix est incluse sur Mac, Windows et Linux. Par défaut, vos paroles y sont converties en texte sur votre ordinateur. Lors d’une conversation en direct, votre voix est envoyée à l’IA choisie. ChatGPT vous entend aussi directement si **Turn speech into text on this computer** est désactivé. Consultez **Settings → Voice** avant de parler. Si le micro est désactivé, ouvrez **Settings → Access**.
 
 > [!IMPORTANT]
 > **Stop** termine la session. Avec les raccourcis globaux, deux pressions sur <kbd>Esc</kbd> en une seconde masquent aussi la barre.
@@ -144,7 +144,7 @@ Essayez aussi ces commandes en anglais. [`open downloads` · `next tab` · `zoom
 ## Utilisation hors ligne
 
 - **Keep it on this Mac** / **this PC** — Privé et gratuit après un seul téléchargement de 1.9 GB.
-- **Connect your own server** — Sous Linux, ou pour votre propre modèle, lancez un serveur et saisissez son adresse. Sous Linux, la voix a besoin de Whisper.
+- **Connect your own server** — Sous Linux, ou pour votre propre modèle, lancez un serveur et saisissez son adresse.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

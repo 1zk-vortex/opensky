@@ -52,11 +52,11 @@ Saya meminta Opensky mencari Instax Mini 13 merah muda di JB Hi-Fi, membuka ulas
 
 1. Buka Opensky dan ikuti penyiapannya. Mikrofon dicoba, Anda dibantu memilih AI, lalu akses yang diperlukan diminta.
 2. Tidak punya akun? Pilih **Decide later** dan selesaikan penyiapan. Lalu ketik `label Halo` di bilah dan tekan <kbd>Enter</kbd>. Sebuah label muncul sebentar. [`open downloads`](../commands.md) membuka folder Unduhan.
-3. Opensky bertanya sebelum mengirim, membeli, menghapus, memindahkan, atau merekam sesuatu. Tekan atau ucapkan **Allow**. Untuk membayar atau menghapus, Anda harus mengeklik atau menekan tombolnya.
+3. Opensky bertanya sebelum mengirim, membeli, menghapus, memindahkan, atau merekam sesuatu. Tekan atau ucapkan **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Suara sudah termasuk di Mac dan Windows. Di sana, ucapan Anda secara bawaan diubah menjadi teks di komputer Anda. Dalam percakapan langsung, suara Anda dikirim ke AI tersebut. ChatGPT juga mendengar Anda langsung jika **Turn speech into text on this computer** nonaktif, seperti kondisi awal di Linux. Periksa **Settings → Voice** sebelum berbicara. Jika mikrofon nonaktif, buka **Settings → Access**.
+Suara sudah termasuk di Mac, Windows, dan Linux. Di sana, ucapan Anda secara bawaan diubah menjadi teks di komputer Anda. Dalam percakapan langsung, suara Anda dikirim ke AI tersebut. ChatGPT juga mendengar Anda langsung jika **Turn speech into text on this computer** nonaktif. Periksa **Settings → Voice** sebelum berbicara. Jika mikrofon nonaktif, buka **Settings → Access**.
 
 > [!IMPORTANT]
 > Pilih **Stop** di bilah atau baki sistem untuk mengakhiri sesi. Jika pintasan global berfungsi, <kbd>Esc</kbd> menghentikan tugas dan tekanan kedua dalam satu detik menyembunyikan bilah. Di Hyprland, gunakan `opensky --stop`, misalnya lewat <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd>. **Gemini Live dan MiniCPM Live terus berbagi mikrofon dan layar utama saat Anda diam.** MiniCPM memprosesnya di komputer ini. **Start listening when Opensky opens** mulai berbagi saat aplikasi dibuka. Tutup jendela pribadi dan awasi tindakan. **Stop** hanya membatalkan pekerjaan yang belum dijalankan.
@@ -126,7 +126,7 @@ Buka **Settings → Voice → Language**. Pilih **Automatic** untuk berganti bah
 ## Jalankan secara lokal
 
 - **Keep it on this Mac** / **this PC** — Privat dan gratis setelah sekali unduh 1.9 GB.
-- **Connect your own server** — Di Linux, atau untuk model Anda sendiri, jalankan server lalu masukkan alamatnya. Suara di Linux memerlukan Whisper.
+- **Connect your own server** — Di Linux, atau untuk model Anda sendiri, jalankan server lalu masukkan alamatnya.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -190,7 +190,7 @@ Coba `next tab`, `zoom in`, `open downloads`, `select all`, atau `bold the selec
 
 ## Pemecahan masalah
 
-Suara sudah termasuk di Mac dan Windows. Di sana, ucapan Anda secara bawaan diubah menjadi teks di komputer Anda. Dalam percakapan langsung, suara Anda dikirim ke AI tersebut. ChatGPT juga mendengar Anda langsung jika **Turn speech into text on this computer** nonaktif, seperti kondisi awal di Linux. Periksa **Settings → Voice** sebelum berbicara. Jika mikrofon nonaktif, buka **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Suara sudah termasuk di Mac, Windows, dan Linux. Di sana, ucapan Anda secara bawaan diubah menjadi teks di komputer Anda. Dalam percakapan langsung, suara Anda dikirim ke AI tersebut. ChatGPT juga mendengar Anda langsung jika **Turn speech into text on this computer** nonaktif. Periksa **Settings → Voice** sebelum berbicara. Jika mikrofon nonaktif, buka **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 [Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 

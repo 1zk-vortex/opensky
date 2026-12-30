@@ -52,11 +52,11 @@ Hiniling ko sa Opensky na hanapin ang pink na Instax Mini 13 sa JB Hi-Fi, buksan
 
 1. Buksan ang Opensky at sundan ang setup. Susubukan nito ang mikropono, tutulungan kang pumili ng AI, at hihingin ang access na kailangan.
 2. Walang account? Piliin ang **Decide later** at tapusin ang setup. Pagkatapos, i-type ang `label Kumusta` sa bar at pindutin ang <kbd>Enter</kbd>. Lalabas sandali ang isang label. Binubuksan ng [`open downloads`](../commands.md) ang Downloads folder mo.
-3. Nagtatanong ang Opensky bago magpadala, bumili, magbura, maglipat, o mag-record. Pindutin o sabihin ang **Allow**. Para magbayad o magbura, kailangang mag-click o pindutin ang mga key.
+3. Nagtatanong ang Opensky bago magpadala, bumili, magbura, maglipat, o mag-record. Pindutin o sabihin ang **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Kasama na ang boses sa Mac at Windows. Doon, karaniwang ginagawang teksto ang sinasabi mo sa sarili mong computer. Sa live na usapan, napupunta ang boses mo sa AI na iyon. Direkta ka ring naririnig ng ChatGPT kapag naka-off ang **Turn speech into text on this computer**, gaya sa simula sa Linux. Tingnan ang **Settings → Voice** bago magsalita. Kung naka-off ang mikropono, buksan ang **Settings → Access**.
+Kasama na ang boses sa Mac, Windows at Linux. Doon, karaniwang ginagawang teksto ang sinasabi mo sa sarili mong computer. Sa live na usapan, napupunta ang boses mo sa AI na iyon. Direkta ka ring naririnig ng ChatGPT kapag naka-off ang **Turn speech into text on this computer**. Tingnan ang **Settings → Voice** bago magsalita. Kung naka-off ang mikropono, buksan ang **Settings → Access**.
 
 > [!IMPORTANT]
 > Piliin ang **Stop** sa bar o tray para tapusin ang session. Kung gumagana ang global shortcut, pindutin ang <kbd>Esc</kbd> para ihinto ang gawain at ulitin sa loob ng isang segundo para itago ang bar. Sa Hyprland, gamitin ang `opensky --stop` o italaga ito sa <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd>. **Patuloy na ibinabahagi ng Gemini Live at MiniCPM Live ang mikropono at pangunahing screen kahit tahimik.** Lokal ang proseso ng MiniCPM. Kapag naka-on ang **Start listening when Opensky opens**, magsisimula agad ang pagbabahagi sa pagbukas. Isara ang mga pribadong window at bantayan ang mga aksyon. Hindi binabawi ng **Stop** ang click o input na naisagawa na.
@@ -126,7 +126,7 @@ Buksan ang **Settings → Voice → Language**. Piliin ang **Automatic** kung na
 ## Patakbuhin sa sariling computer
 
 - **Keep it on this Mac** / **this PC** — Pribado at libre pagkatapos ng isang 1.9 GB na download.
-- **Connect your own server** — Sa Linux, o para sa sarili mong model, magpatakbo ng server at ilagay ang address nito. Kailangan ng Whisper ang boses sa Linux.
+- **Connect your own server** — Sa Linux, o para sa sarili mong model, magpatakbo ng server at ilagay ang address nito.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -190,7 +190,7 @@ Pinapalitan ng `screenshot` ng larawan ang laman ng clipboard. Nagsa-save ang `r
 
 ## Kapag may problema
 
-Kasama na ang boses sa Mac at Windows. Doon, karaniwang ginagawang teksto ang sinasabi mo sa sarili mong computer. Sa live na usapan, napupunta ang boses mo sa AI na iyon. Direkta ka ring naririnig ng ChatGPT kapag naka-off ang **Turn speech into text on this computer**, gaya sa simula sa Linux. Tingnan ang **Settings → Voice** bago magsalita. Kung naka-off ang mikropono, buksan ang **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Kasama na ang boses sa Mac, Windows at Linux. Doon, karaniwang ginagawang teksto ang sinasabi mo sa sarili mong computer. Sa live na usapan, napupunta ang boses mo sa AI na iyon. Direkta ka ring naririnig ng ChatGPT kapag naka-off ang **Turn speech into text on this computer**. Tingnan ang **Settings → Voice** bago magsalita. Kung naka-off ang mikropono, buksan ang **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 [Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 

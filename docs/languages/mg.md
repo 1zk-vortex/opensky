@@ -42,11 +42,11 @@ Tadiavo ao amin’ny tray na **Settings → More → Updates** ny fanavaozana. M
 
 1. Sokafy ny Opensky ary araho ny fandrindrana. Mizaha ny mikrô izy, manampy anao hisafidy AI ary mangataka ny alalana ilainy.
 2. Tsy manana kaonty? Safidio ny **Decide later** ary vitao ny fandrindrana. Avy eo soraty ao amin’ny bara ny `label Salama` dia tsindrio ny <kbd>Enter</kbd>. Hisy marika hiseho vetivety. Manokatra ny lahatahiry Downloads ny [`open downloads`](../commands.md).
-3. Manontany ny Opensky alohan’ny handefasana, hividianana, hamafana, hamindrana na handraisana zavatra. Tsindrio na lazao ny **Allow**. Mila manindry amin’ny totozy na amin’ny fanalahidy ianao raha handoa na hamafa.
+3. Manontany ny Opensky alohan’ny handefasana, hividianana, hamafana, hamindrana na handraisana zavatra. Tsindrio na lazao ny **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Tafiditra ao amin’ny Mac sy Windows ny feo. Any, ny fitenenanao dia lasa soratra ao amin’ny solosainanao raha tsy ovainao. Amin’ny resaka mivantana, mandeha any amin’io AI io ny feonao. Mandre anao mivantana koa ny ChatGPT raha maty ny **Turn speech into text on this computer**, toy ny amin’ny voalohany ao amin’ny Linux. Jereo ny **Settings → Voice** alohan’ny hitenenanao. Raha maty ny mikrô, sokafy ny **Settings → Access**.
+Tafiditra ao amin’ny Mac, Windows sy Linux ny feo. Any, ny fitenenanao dia lasa soratra ao amin’ny solosainanao raha tsy ovainao. Amin’ny resaka mivantana, mandeha any amin’io AI io ny feonao. Mandre anao mivantana koa ny ChatGPT raha maty ny **Turn speech into text on this computer**. Jereo ny **Settings → Voice** alohan’ny hitenenanao. Raha maty ny mikrô, sokafy ny **Settings → Access**.
 
 ### Ampiasao ny fiteninao
 
@@ -142,7 +142,7 @@ Tao amin’ny lahatsary, nahita Instax Mini 13 mavokely tao amin’ny JB Hi-Fi i
 ## Modely eo amin’ny solosaina
 
 - **Keep it on this Mac** / **this PC** — Tsiambaratelo sy maimaim-poana aorian’ny fisintonana 1.9 GB indray mandeha.
-- **Connect your own server** — Ao amin’ny Linux, na ho an’ny modely anao manokana, alefaso ny mpizara ary ampidiro ny adiresiny. Mila Whisper ny feo ao amin’ny Linux.
+- **Connect your own server** — Ao amin’ny Linux, na ho an’ny modely anao manokana, alefaso ny mpizara ary ampidiro ny adiresiny.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -196,7 +196,7 @@ Maimaim-poana ny Opensky. Tsy misy sarany API ny baiko sy modely eo an-toerana. 
 
 ## Famahana olana
 
-Tafiditra ao amin’ny Mac sy Windows ny feo. Any, ny fitenenanao dia lasa soratra ao amin’ny solosainanao raha tsy ovainao. Amin’ny resaka mivantana, mandeha any amin’io AI io ny feonao. Mandre anao mivantana koa ny ChatGPT raha maty ny **Turn speech into text on this computer**, toy ny amin’ny voalohany ao amin’ny Linux. Jereo ny **Settings → Voice** alohan’ny hitenenanao. Raha maty ny mikrô, sokafy ny **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Tafiditra ao amin’ny Mac, Windows sy Linux ny feo. Any, ny fitenenanao dia lasa soratra ao amin’ny solosainanao raha tsy ovainao. Amin’ny resaka mivantana, mandeha any amin’io AI io ny feonao. Mandre anao mivantana koa ny ChatGPT raha maty ny **Turn speech into text on this computer**. Jereo ny **Settings → Voice** alohan’ny hitenenanao. Raha maty ny mikrô, sokafy ny **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

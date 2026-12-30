@@ -52,11 +52,11 @@ In de demo vindt Opensky een roze Instax Mini 13 bij JB Hi-Fi, opent het een rec
 
 1. Open Opensky en volg de installatie. Die probeert je microfoon, helpt je een AI te kiezen en vraagt om de nodige toegang.
 2. Geen account? Kies **Decide later** en rond de installatie af. Typ daarna `label Hallo` in de balk en druk op <kbd>Enter</kbd>. Er verschijnt even een label. [`open downloads`](../commands.md) opent je downloadmap.
-3. Opensky vraagt het eerst voordat het iets verstuurt, koopt, verwijdert, verplaatst of opneemt. Druk op **Allow** of zeg het. Voor betalen of verwijderen moet je klikken of de toetsen gebruiken.
+3. Opensky vraagt het eerst voordat het iets verstuurt, koopt, verwijdert, verplaatst of opneemt. Druk op **Allow** of zeg het.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Spraak zit er op Mac en Windows al bij. Daar wordt wat je zegt standaard op je eigen computer omgezet in tekst. Bij een livegesprek gaat je stem naar die AI. Ook ChatGPT hoort je rechtstreeks als **Turn speech into text on this computer** uit staat, zoals in het begin op Linux. Kijk bij **Settings → Voice** voordat je praat. Staat de microfoon uit, open dan **Settings → Access**.
+Spraak zit er op Mac, Windows en Linux al bij. Daar wordt wat je zegt standaard op je eigen computer omgezet in tekst. Bij een livegesprek gaat je stem naar die AI. Ook ChatGPT hoort je rechtstreeks als **Turn speech into text on this computer** uit staat. Kijk bij **Settings → Voice** voordat je praat. Staat de microfoon uit, open dan **Settings → Access**.
 
 > [!IMPORTANT]
 > **Stop** — Beëindig de sessie vanuit de balk of het systeemvak. Gemini Live en MiniCPM Live delen het microfoongeluid en het hoofdscherm ook als je niets zegt. MiniCPM verwerkt de stream lokaal. **Start listening when Opensky opens** — Met deze instelling begint het delen zodra je Opensky opent. Sluit privévensters en houd de acties in de gaten. [Privacy en gegevensstromen](../../SECURITY.md)
@@ -141,7 +141,7 @@ Langere aanvragen zijn afhankelijk van het model. Voor offline spraak gebruik mu
 ## Lokale modellen
 
 - **Keep it on this Mac** / **this PC** — Privé en gratis na één download van 1.9 GB.
-- **Connect your own server** — Op Linux, of voor je eigen model, start je een server en vul je het adres in. Spraak op Linux heeft Whisper nodig.
+- **Connect your own server** — Op Linux, of voor je eigen model, start je een server en vul je het adres in.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

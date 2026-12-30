@@ -42,11 +42,11 @@ Seetal yeesal yi ci tray bi walla ci **Settings → More → Updates**. Opensky 
 
 1. Ubbil Opensky te topp tëral gi. Dafay natt sa mikro, jàppale la nga tànn AI, te laaj ndigal yi mu soxla.
 2. Amuloo kont? Tànnal **Decide later** te nga mottali tëral gi. Ginnaaw ga bindal `label Salaam` ci bar bi te bësal <kbd>Enter</kbd>. Benn etiket dina feeñ ab diir bu gàtt. [`open downloads`](../commands.md) dafay ubbi dosiye Downloads.
-3. Opensky dafay laaj laataa muy yónnee, jënd, far, toxal walla enregistrer dara. Bësal walla nga wax **Allow**. Ngir fay walla far, danga wara klike walla bës caabi yi.
+3. Opensky dafay laaj laataa muy yónnee, jënd, far, toxal walla enregistrer dara. Bësal walla nga wax **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Baat bi mingi ci Mac ak Windows. Foofu, li ngay wax dafay nekk mbind ci sa ordinatëer, su fekkee soppiwoo ko. Ci waxtaan wu jub, sa baat dafay dem ci AI boobu. ChatGPT itam dina la dégg ci saasi su **Turn speech into text on this computer** fayee, ni mu nekke ci njàlbéen ci Linux. Xoolal **Settings → Voice** bala ngay wax. Su mikro bi fayee, ubbil **Settings → Access**.
+Baat bi mingi ci Mac, Windows ak Linux. Foofu, li ngay wax dafay nekk mbind ci sa ordinatëer, su fekkee soppiwoo ko. Ci waxtaan wu jub, sa baat dafay dem ci AI boobu. ChatGPT itam dina la dégg ci saasi su **Turn speech into text on this computer** fayee. Xoolal **Settings → Voice** bala ngay wax. Su mikro bi fayee, ubbil **Settings → Access**.
 
 ### Jëfandikool sa làkk
 
@@ -142,7 +142,7 @@ Ci wideo bi Opensky gis na Instax Mini 13 bu roos ci JB Hi-Fi, ubbi xalaati jëf
 ## Model yi dox ci ordinatër bi
 
 - **Keep it on this Mac** / **this PC** — Sutura la te amul fay, ginaaw yebb 1.9 GB benn yoon.
-- **Connect your own server** — Ci Linux, walla ngir sa modèle bopp, taalal serwër te bind adrees bi. Baat ci Linux dafa soxla Whisper.
+- **Connect your own server** — Ci Linux, walla ngir sa modèle bopp, taalal serwër te bind adrees bi.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -196,7 +196,7 @@ Opensky amul pey. Ndigeel ak model yi dox ci ordinatër bi amuñu peyu API. Chat
 
 ## Saafara jafe-jafe
 
-Baat bi mingi ci Mac ak Windows. Foofu, li ngay wax dafay nekk mbind ci sa ordinatëer, su fekkee soppiwoo ko. Ci waxtaan wu jub, sa baat dafay dem ci AI boobu. ChatGPT itam dina la dégg ci saasi su **Turn speech into text on this computer** fayee, ni mu nekke ci njàlbéen ci Linux. Xoolal **Settings → Voice** bala ngay wax. Su mikro bi fayee, ubbil **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Baat bi mingi ci Mac, Windows ak Linux. Foofu, li ngay wax dafay nekk mbind ci sa ordinatëer, su fekkee soppiwoo ko. Ci waxtaan wu jub, sa baat dafay dem ci AI boobu. ChatGPT itam dina la dégg ci saasi su **Turn speech into text on this computer** fayee. Xoolal **Settings → Voice** bala ngay wax. Su mikro bi fayee, ubbil **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

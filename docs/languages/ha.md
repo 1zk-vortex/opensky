@@ -42,11 +42,11 @@ Nemi sabuntawa a tray ko a **Settings → More → Updates**. Opensky na ɗauko 
 
 1. Buɗe Opensky ka bi matakan saitawa. Zai gwada makirufo, ya taimaka maka zaɓar AI, ya kuma nemi izinin da yake buƙata.
 2. Ba ka da asusu? Zaɓi **Decide later** ka kammala saitawa. Sannan rubuta `label Sannu` a sandar ka danna <kbd>Enter</kbd>. Wata alama za ta bayyana na ɗan lokaci. [`open downloads`](../commands.md) yana buɗe babban fayil ɗin Downloads.
-3. Opensky yana tambaya kafin ya aika, saya, goge, matsar ko ya naɗi wani abu. Danna ko ka ce **Allow**. Don biya ko gogewa, sai ka danna da linzami ko ka danna maɓallai.
+3. Opensky yana tambaya kafin ya aika, saya, goge, matsar ko ya naɗi wani abu. Danna ko ka ce **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Murya tana ciki a Mac da Windows. A can, yawanci ana mayar da maganarka rubutu a kwamfutarka. A hirar kai tsaye, muryarka tana zuwa wurin wannan AI. ChatGPT ma yana jin ka kai tsaye idan **Turn speech into text on this computer** a kashe yake, kamar yadda yake da farko a Linux. Duba **Settings → Voice** kafin ka yi magana. Idan makirufo a kashe yake, buɗe **Settings → Access**.
+Murya tana ciki a Mac, Windows da Linux. A can, yawanci ana mayar da maganarka rubutu a kwamfutarka. A hirar kai tsaye, muryarka tana zuwa wurin wannan AI. ChatGPT ma yana jin ka kai tsaye idan **Turn speech into text on this computer** a kashe yake. Duba **Settings → Voice** kafin ka yi magana. Idan makirufo a kashe yake, buɗe **Settings → Access**.
 
 ### Yi amfani da harshenka
 
@@ -142,7 +142,7 @@ A bidiyon Opensky ya samo kyamarar Instax Mini 13 mai ruwan hoda a JB Hi-Fi, ya 
 ## Samfuran cikin kwamfuta
 
 - **Keep it on this Mac** / **this PC** — Na sirri kuma kyauta bayan saukewa ɗaya ta 1.9 GB.
-- **Connect your own server** — A Linux, ko don samfurinka na kanka, fara sabar ka shigar da adireshinta. Murya a Linux tana buƙatar Whisper.
+- **Connect your own server** — A Linux, ko don samfurinka na kanka, fara sabar ka shigar da adireshinta.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -196,7 +196,7 @@ Opensky kyauta ne. Umarnin cikin kwamfuta da samfuran gida ba su da kuɗin API. 
 
 ## Magance matsala
 
-Murya tana ciki a Mac da Windows. A can, yawanci ana mayar da maganarka rubutu a kwamfutarka. A hirar kai tsaye, muryarka tana zuwa wurin wannan AI. ChatGPT ma yana jin ka kai tsaye idan **Turn speech into text on this computer** a kashe yake, kamar yadda yake da farko a Linux. Duba **Settings → Voice** kafin ka yi magana. Idan makirufo a kashe yake, buɗe **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Murya tana ciki a Mac, Windows da Linux. A can, yawanci ana mayar da maganarka rubutu a kwamfutarka. A hirar kai tsaye, muryarka tana zuwa wurin wannan AI. ChatGPT ma yana jin ka kai tsaye idan **Turn speech into text on this computer** a kashe yake. Duba **Settings → Voice** kafin ka yi magana. Idan makirufo a kashe yake, buɗe **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

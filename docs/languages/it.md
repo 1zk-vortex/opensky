@@ -52,11 +52,11 @@ Nella dimostrazione, Opensky trova una Instax Mini 13 rosa su JB Hi-Fi, apre una
 
 1. Apri Opensky e segui la configurazione. Prova il microfono, ti aiuta a scegliere un’IA e chiede gli accessi necessari.
 2. Non hai un account? Scegli **Decide later** e completa la configurazione. Poi scrivi `label Ciao` nella barra e premi Invio. Per un attimo appare un’etichetta. [`open downloads`](../commands.md) apre la cartella dei download.
-3. Opensky chiede prima di inviare, comprare, eliminare, spostare o registrare qualcosa. Premi o di’ **Allow**. Per pagare o eliminare devi fare clic o premere i tasti.
+3. Opensky chiede prima di inviare, comprare, eliminare, spostare o registrare qualcosa. Premi o di’ **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-La voce è inclusa su Mac e Windows. Lì, per impostazione predefinita, quello che dici diventa testo sul tuo computer. In una conversazione dal vivo la tua voce va a quell’IA. Anche ChatGPT ti sente direttamente se **Turn speech into text on this computer** è disattivato, come all’inizio su Linux. Controlla **Settings → Voice** prima di parlare. Se il microfono è spento, apri **Settings → Access**.
+La voce è inclusa su Mac, Windows e Linux. Lì, per impostazione predefinita, quello che dici diventa testo sul tuo computer. In una conversazione dal vivo la tua voce va a quell’IA. Anche ChatGPT ti sente direttamente se **Turn speech into text on this computer** è disattivato. Controlla **Settings → Voice** prima di parlare. Se il microfono è spento, apri **Settings → Access**.
 
 > [!IMPORTANT]
 > **Stop** — Termina la sessione dalla barra o dal menu nell’area di notifica. Gemini Live e MiniCPM Live condividono l’audio del microfono e lo schermo principale anche quando taci. MiniCPM elabora il flusso in locale. **Start listening when Opensky opens** — Con questa impostazione attiva, la condivisione inizia appena apri Opensky. Chiudi le finestre con informazioni riservate e segui le azioni. [Privacy e flussi di dati](../../SECURITY.md)
@@ -141,7 +141,7 @@ Le richieste più lunghe dipendono dal modello. Per il discorso offline utilizza
 ## Modelli locali
 
 - **Keep it on this Mac** / **this PC** — Privato e gratuito dopo un solo download da 1.9 GB.
-- **Connect your own server** — Su Linux, o per un tuo modello, avvia un server e inserisci il suo indirizzo. Su Linux la voce richiede Whisper.
+- **Connect your own server** — Su Linux, o per un tuo modello, avvia un server e inserisci il suo indirizzo.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

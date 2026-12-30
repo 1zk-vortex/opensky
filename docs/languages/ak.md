@@ -42,11 +42,11 @@ Hwehwɛ nkɔso foforo wɔ tray no mu anaa **Settings → More → Updates**. Ope
 
 1. Bue Opensky na di nhyehyɛe no akyi. Ɛsɔ wo microphone hwɛ, ɛboa wo ma wopaw AI, na ɛsrɛ kwan a ehia.
 2. Wunni akawnt? Paw **Decide later** na wie nhyehyɛe no. Afei kyerɛw `label Akwaaba` wɔ bar no mu na mia <kbd>Enter</kbd>. Nkyerɛwee bi bɛda adi kakra. [`open downloads`](../commands.md) bue wo Downloads folda.
-3. Opensky bisa wo ansa na akɔmena, atɔ, apopa, atu anaa akyere biribi. Mia anaa ka **Allow**. Sɛ wutua ka anaa wopopa biribi a, ɛsɛ sɛ woklik anaa womia safoa no.
+3. Opensky bisa wo ansa na akɔmena, atɔ, apopa, atu anaa akyere biribi. Mia anaa ka **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Nne ka ho wɔ Mac ne Windows so. Ɛhɔ no, wo kasa dan nkyerɛwee wɔ wo kɔmputa so gye sɛ wosesa no. Wɔ nkɔmmɔbɔ a ɛrekɔ so mu no, wo nne kɔ AI no nkyɛn. ChatGPT nso te wo nne tẽẽ sɛ **Turn speech into text on this computer** adum a, sɛnea ɛte wɔ Linux so mfitiase no. Hwɛ **Settings → Voice** ansa na woakasa. Sɛ microphone no adum a, bue **Settings → Access**.
+Nne ka ho wɔ Mac, Windows ne Linux so. Ɛhɔ no, wo kasa dan nkyerɛwee wɔ wo kɔmputa so gye sɛ wosesa no. Wɔ nkɔmmɔbɔ a ɛrekɔ so mu no, wo nne kɔ AI no nkyɛn. ChatGPT nso te wo nne tẽẽ sɛ **Turn speech into text on this computer** adum a. Hwɛ **Settings → Voice** ansa na woakasa. Sɛ microphone no adum a, bue **Settings → Access**.
 
 ### Fa wo kasa di dwuma
 
@@ -142,7 +142,7 @@ Wɔ video no mu no, Opensky huu Instax Mini 13 a ne kɔla yɛ pink wɔ JB Hi-Fi.
 ## AI a ɛyɛ adwuma wɔ wo kɔmputa no so
 
 - **Keep it on this Mac** / **this PC** — Ɛyɛ kokoam na wontua hwee, bere a woatwe 1.9 GB pɛnkoro no.
-- **Connect your own server** — Wɔ Linux so, anaa sɛ wopɛ w’ankasa model a, fi server ase na kyerɛw ne address. Nne wɔ Linux so hia Whisper.
+- **Connect your own server** — Wɔ Linux so, anaa sɛ wopɛ w’ankasa model a, fi server ase na kyerɛw ne address.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -196,7 +196,7 @@ Opensky yɛ kwa. Ahyɛde ne AI a ɛwɔ kɔmputa so no nni API ka. ChatGPT de Cod
 
 ## Siesie ɔhaw
 
-Nne ka ho wɔ Mac ne Windows so. Ɛhɔ no, wo kasa dan nkyerɛwee wɔ wo kɔmputa so gye sɛ wosesa no. Wɔ nkɔmmɔbɔ a ɛrekɔ so mu no, wo nne kɔ AI no nkyɛn. ChatGPT nso te wo nne tẽẽ sɛ **Turn speech into text on this computer** adum a, sɛnea ɛte wɔ Linux so mfitiase no. Hwɛ **Settings → Voice** ansa na woakasa. Sɛ microphone no adum a, bue **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Nne ka ho wɔ Mac, Windows ne Linux so. Ɛhɔ no, wo kasa dan nkyerɛwee wɔ wo kɔmputa so gye sɛ wosesa no. Wɔ nkɔmmɔbɔ a ɛrekɔ so mu no, wo nne kɔ AI no nkyɛn. ChatGPT nso te wo nne tẽẽ sɛ **Turn speech into text on this computer** adum a. Hwɛ **Settings → Voice** ansa na woakasa. Sɛ microphone no adum a, bue **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

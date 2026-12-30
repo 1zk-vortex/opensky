@@ -52,11 +52,11 @@ V ukázce Opensky našel růžový fotoaparát Instax Mini 13 v obchodě JB Hi-F
 
 1. Otevřete Opensky a projděte nastavením. Vyzkouší mikrofon, pomůže vybrat AI a požádá o potřebný přístup.
 2. Nemáte účet? Zvolte **Decide later** a dokončete nastavení. Potom do lišty napište `label Ahoj` a stiskněte <kbd>Enter</kbd>. Krátce se zobrazí popisek. [`open downloads`](../commands.md) otevře složku Stažené soubory.
-3. Opensky se zeptá, než něco odešle, koupí, smaže, přesune nebo nahraje. Stiskněte nebo řekněte **Allow**. Platbu a mazání musíte potvrdit kliknutím nebo klávesami.
+3. Opensky se zeptá, než něco odešle, koupí, smaže, přesune nebo nahraje. Stiskněte nebo řekněte **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Hlas je na Macu a ve Windows součástí aplikace. Řeč se tam ve výchozím stavu převádí na text ve vašem počítači. Při živém rozhovoru jde váš hlas do dané AI. ChatGPT vás také slyší přímo, když je **Turn speech into text on this computer** vypnuté, jako zpočátku v Linuxu. Než promluvíte, podívejte se do **Settings → Voice**. Pokud je mikrofon vypnutý, otevřete **Settings → Access**.
+Hlas je na Macu, ve Windows i v Linuxu součástí aplikace. Řeč se tam ve výchozím stavu převádí na text ve vašem počítači. Při živém rozhovoru jde váš hlas do dané AI. ChatGPT vás také slyší přímo, když je **Turn speech into text on this computer** vypnuté. Než promluvíte, podívejte se do **Settings → Voice**. Pokud je mikrofon vypnutý, otevřete **Settings → Access**.
 
 > [!IMPORTANT]
 > **Stop** — Ukončete relaci z lišty nebo z nabídky v oznamovací oblasti. Gemini Live a MiniCPM Live sdílejí zvuk z mikrofonu i hlavní obrazovku, i když nemluvíte. MiniCPM zpracovává přenos místně. **Start listening when Opensky opens** — Po zapnutí této volby se sdílení spustí při otevření Opensky. Zavřete soukromá okna a sledujte prováděné akce. [Soukromí a toky dat](../../SECURITY.md)
@@ -141,7 +141,7 @@ Další požadavky závisí na modelu. Pro offline řeč používejte vícejazy�
 ## Místní modely
 
 - **Keep it on this Mac** / **this PC** — Soukromé a zdarma po jednom stažení 1.9 GB.
-- **Connect your own server** — V Linuxu nebo pro vlastní model spusťte server a zadejte jeho adresu. Hlas v Linuxu potřebuje Whisper.
+- **Connect your own server** — V Linuxu nebo pro vlastní model spusťte server a zadejte jeho adresu.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

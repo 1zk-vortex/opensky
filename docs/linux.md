@@ -11,13 +11,23 @@ sudo pacman -S --needed grim wtype xorg-xwayland
 yay -S --needed wlrctl
 ```
 
-**On X11**, install `xdotool` instead. The optional [One window only](commands.md#keep-other-windows-private) mode needs a 100% display scale and a window visible to the X11 and AT-SPI helpers. Wayland sessions use their existing sharing controls.
+**On X11**, install `xdotool` instead. For “show numbers”, button names and One window only, Opensky also needs these packages. Without them everything else works, and Opensky says what’s missing when you ask for numbers.
+
+```sh
+sudo apt install xdotool at-spi2-core python3-dbus python3-xlib
+```
+
+On Fedora the names are the same, with `dnf` instead of `apt`. On Arch, the last two are `python-dbus` and `python-xlib`. On openSUSE, they’re `python3-dbus-python` and `python3-python-xlib`.
+
+The optional [One window only](commands.md#keep-other-windows-private) mode needs a 100% display scale and a window visible to the X11 and AT-SPI helpers. Wayland sessions use their existing sharing controls.
 
 **On GNOME with Wayland**, Ubuntu usually has everything already. If yours lacks something, install the portal and its Python library, then log out and back in.
 
 ```sh
 sudo apt install python3-gi xdg-desktop-portal-gnome
 ```
+
+Speech recognition is included. It needs glibc 2.34 or newer, as in Ubuntu 22.04, Debian 12, Fedora 35 and anything newer. On an older system you can type, or [run your own speech server](local.md#add-voice-with-whisper).
 
 For the tray icon, your desktop needs a status notifier host. To save an API key, unlock Secret Service or KWallet.
 
