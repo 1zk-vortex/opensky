@@ -1713,7 +1713,9 @@ const lastApp =
     delay,
   });
 // Without this, the keyboard stays with Opensky after somebody clicked the bar.
+// Windows even leaves it with a bar that nobody can see.
 function hideBar() {
+  if (windows && bar.isFocused()) letGo(bar, origin(), driver.focus);
   bar.hide();
   if (mac) lastApp.restore(guard.signal, 1).catch(() => {});
 }
@@ -1722,7 +1724,7 @@ function hideBar() {
 // the window from before, unless that's gone.
 function noteWindow() {
   const window = driver.active?.();
-  if (!driver.passing?.(window)) previous = window;
+  if (!driver.passing?.(window) && !presence?.holds(window)) previous = window;
   else if (!driver.standing(previous)) previous = undefined;
 }
 // Start and Windows Search close when the bar opens. If they got the keyboard,
@@ -1934,6 +1936,7 @@ async function release() {
   let window;
   const forced = letGo(bar, origin(), (target) => {
     window = driver.focus?.(target) ? target : undefined;
+    return window;
   });
   return { forced, window };
 }
@@ -4746,7 +4749,12 @@ else
         refreshSettings();
         presence.refresh();
       });
-    presence = new Presence({ state: presenceState, choose, tr });
+    presence = new Presence({
+      state: presenceState,
+      choose,
+      tr,
+      shrink: driver.shrink,
+    });
     applyPresence();
     for (const event of ["lock-screen", "suspend", "user-did-resign-active"])
       powerMonitor.on(event, () => goAway(true));
