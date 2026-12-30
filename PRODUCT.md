@@ -568,6 +568,8 @@ The command `browser click Find` also recognizes a button drawn with `<input typ
 | **WEB-4** | Stop cancels pending work. It leaves the page open. Neither the pointer nor the system keyboard is needed to perform the action. A site may ignore it or execute its own code. |
 | **WEB-5** | Wait up to 1.5 seconds for readiness without acting. A named row or group must be unique. Stay inside the active modal dialog. Check selections, checkboxes, radio buttons and reported expansion changes locally. Tell the person if the result is unclear. Once the page got the action, it may change its address or open another page of the site. That’s no reason to ask for the action again. Never repeat an action automatically. |
 
+An image’s alternative text can be part of a control’s name. For example, `browser click Checkout` finds a button containing an image with `alt="Checkout"`. If another button has the same name, Opensky asks for a unique match.
+
 **Code and tests.** [Commands](app/browser-commands.js), [browser](app/browser/index.js), [page controls](app/browser/control.js), [approval tests](test/browser-commands.test.js), [browser tests](test/browser.test.js) and [Chromium smoke test](scripts/browser-smoke.js).
 
 ## Seeing the screen
