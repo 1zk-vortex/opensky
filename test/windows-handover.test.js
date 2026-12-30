@@ -292,6 +292,8 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
         carry: () => ipcMain.listeners("next")[0]({ sender: bar.webContents }, "carry"),
         next: (act) => ipcMain.listeners("next")[0]({ sender: bar.webContents }, act),
         set setup(value) { setup = value; },
+        set presence(value) { presence = value; },
+        hide: () => ipcMain.listeners("hide")[0](),
         point: (text) => guard.point(text),
         shared: () => shared().id,
         cancel: () => cancel(),
@@ -2704,25 +2706,53 @@ test("clicking the bar between two spoken requests isn’t a takeover", async (t
 });
 
 test("opening the bar from its icon gives the keyboard to the last window, not the taskbar", async (t) => {
-  for (const [closed, lands] of [
-    [[], "editor"],
+  for (const [closed, lands, front] of [
+    [[], "editor", "taskbar"],
     // It closed meanwhile, so the bar only lets go.
-    [["editor"], "next"],
+    [["editor"], "next", "taskbar"],
+    // The hidden window behind the button is in front until the bar is.
+    [[], "editor", "behind the button"],
+    [["editor"], "next", "behind the button"],
   ]) {
     const desk = desktop(t);
     Object.assign(desk.bar, { show() {}, focus() {} });
+    desk.api.presence = {
+      holds: (window) => window === "behind the button",
+      refresh() {},
+      setToolTip() {},
+    };
     desk.api.previous = undefined;
     desk.barFocused = false;
     desk.front = "editor";
     await desk.api.open();
     // A click on the icon.
-    desk.front = "taskbar";
+    desk.front = front;
     desk.closed = closed;
     await desk.api.open();
     desk.front = "bar";
     desk.barFocused = true;
     assert(await desk.api.listen());
     await desk.pass(50);
+    assert.equal(desk.front, lands);
+  }
+});
+
+test("hiding the bar gives the keyboard back to the window from before", async (t) => {
+  for (const [focused, lands] of [
+    [true, "editor"],
+    // They went back themselves, or to another window.
+    [false, "browser"],
+  ]) {
+    const desk = desktop(t);
+    let hidden = false;
+    // Windows leaves the keyboard with a window that disappears.
+    desk.bar.hide = () => (hidden = true);
+    desk.api.previous = "editor";
+    desk.barFocused = focused;
+    desk.front = focused ? "bar" : "browser";
+    desk.api.hide();
+    await desk.pass(50);
+    assert.equal(hidden, true);
     assert.equal(desk.front, lands);
   }
 });
