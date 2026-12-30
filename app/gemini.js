@@ -286,6 +286,7 @@ class Gemini {
           clearTimeout(this.timeout);
           this.ready = true;
           this.finishConnect = null;
+          if (this.handle && this.cut) this.send(this.wire.cutOff);
           this.screen = new ScreenStream(
             // Whether somebody asked for something, or it's only listening.
             (background) => this.frame(background, !!this.turn),
@@ -332,8 +333,8 @@ class Gemini {
   }
   begin() {
     this.turn?.controller.abort();
-    // What the conversation was before this request. After a pause it goes on
-    // from there, so that nothing unfinished comes back.
+    // Google gives out no new handle during a request. After a pause, this one
+    // still leads back to the conversation, with this request in it.
     this.before = this.handle ?? this.before;
     const turn = (this.turn = {
       rounds: 0,
@@ -508,6 +509,7 @@ class Gemini {
       if (lost && turn.asked && turn.again < 2) return this.again(turn);
       turn.controller.abort();
       this.turn = null;
+      if (!lost) this.cut = false;
       clearTimeout(this.timer);
       const reply = finalReply(turn).trim();
       // Silence after a plan that didn't run doesn't mean that it's done.
@@ -692,6 +694,7 @@ class Gemini {
         for (const message of this.wire.results(results, null, true))
           this.send(message);
         this.turn = null;
+        this.cut = false;
         turn.controller.abort();
         clearTimeout(this.timer);
         this.done(turn.target ? "Marked · " + turn.target : "Done");
@@ -719,6 +722,7 @@ class Gemini {
     if (!this.turn) return;
     this.turn.controller.abort();
     this.turn = null;
+    this.cut = true;
     clearTimeout(this.timer);
     this.cancel();
     this.done("Listening…");
@@ -727,7 +731,8 @@ class Gemini {
     this.turn?.controller.abort();
     this.cancel();
     if (this.turn || this.speaking) {
-      this.handle = this.past();
+      const { handle = null, cut = false } = this.past() ?? {};
+      Object.assign(this, { handle, cut });
       this.turn = null;
       this.speaking = false;
       this.disconnect();
@@ -747,13 +752,16 @@ class Gemini {
     this.finishConnect?.();
     this.finishConnect = null;
   }
-  // Google keeps the conversation for a while. This only says where to go on.
+  // Google keeps the conversation for a while. This only says where to go on,
+  // and whether its last request never got an answer.
   past() {
-    return ((!this.turn && this.handle) || this.before) ?? null;
+    const handle = (!this.turn && this.handle) || this.before;
+    return handle ? { handle, cut: !!(this.turn || this.cut) } : null;
   }
   close() {
     this.turn?.controller.abort();
-    this.before = this.past();
+    this.before = (!this.turn && this.handle) || this.before;
+    this.cut ||= !!this.turn;
     this.closed = true;
     this.turn = null;
     this.disconnect();

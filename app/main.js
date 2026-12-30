@@ -2173,15 +2173,15 @@ let unfinished = null;
 const chosenAI = () =>
   provider() + " " + modelSettings(config, providerEnv)[provider()];
 function keepConversation(message) {
-  const handle = live?.past?.();
+  const past = live?.past?.();
   if (!onlyPaused(originals.get(message) || message)) unfinished = null;
-  else if (handle)
-    unfinished = { handle, ai: chosenAI(), until: Date.now() + 600000 };
+  else if (past)
+    unfinished = { past, ai: chosenAI(), until: Date.now() + 600000 };
 }
 function takeConversation() {
   const last = unfinished;
   unfinished = null;
-  if (last?.ai === chosenAI() && Date.now() < last.until) return last.handle;
+  if (last?.ai === chosenAI() && Date.now() < last.until) return last.past;
 }
 function stop(message = "", { listen = false } = {}) {
   const again = listen && goesOn(message);
@@ -3580,7 +3580,7 @@ function connect() {
     }, 600);
   }
   const client = new Client(key, {
-    handle: takeConversation(),
+    ...takeConversation(),
     prepare,
     tr: trace,
     provider: mode,

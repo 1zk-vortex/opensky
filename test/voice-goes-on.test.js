@@ -261,12 +261,13 @@ test("a live conversation is remembered after a pause, but not after Stop", asyn
   ]) {
     const desk = await talk({ direct: true });
     const { listen, client, clients } = desk;
-    client().past = () => "so far";
+    client().past = () => ({ handle: "so far", cut: true });
     client().status("Listening…");
     end(desk);
     assert(await listen("again"), what);
     assert.equal(clients.length, 2);
     assert.equal(client().handle, kept, what);
+    assert.equal(client().cut, kept && true, what);
     // It counts once. If going on with it fails, the next one starts over.
     client().status("Listening…");
     client().error(target);
