@@ -3280,13 +3280,21 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
         await pointer.free(check);
         // A command at the pointer can outlive a screen check or a drag.
         // Check the click position and the pointer that receives the wheel.
-        if (split && pointerInput) {
-          checkPoint(at);
-          checkPoint(pointer.cursor());
+        if (pointerInput) {
+          const current = pointer.cursor();
+          if (split) {
+            checkPoint(at);
+            checkPoint(current);
+          }
+          // “Click” has no target other than the person's pointer. Don't
+          // jump back to where a drag started or click what it landed on.
+          if (a.includes("click") && !samePlace(at, current))
+            throw Error("Paused · You took control");
+          await send(pointer.toScreen(at));
+        } else {
+          // Hovering only works while the real pointer stays there.
+          await driver.move(pointer.toScreen(at));
         }
-        // Hovering only works while the real pointer stays there.
-        if (pointerInput) await send(pointer.toScreen(at));
-        else await driver.move(pointer.toScreen(at));
       }
     } else if (p) {
       steering = false;
