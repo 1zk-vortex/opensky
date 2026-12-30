@@ -296,6 +296,49 @@ test("setup waits for the microphone's switch in Windows, then goes on by itself
   assert.equal(page.heading, "The microphone is off");
 });
 
+test("holding Enter to list models doesn't load the first one", async () => {
+  const root = "http://localhost:11434/v1";
+  const tests = [];
+  const page = renderSetup(
+    { platform: "win32", customBaseUrl: root },
+    async (name, address, key, model) => {
+      if (name !== "inspectServer") return new Promise(() => {});
+      tests.push(model);
+      return { root, deferred: true, models: [{ id: "one", sees: null }] };
+    },
+  );
+  let field;
+  const element = page.h;
+  Object.assign(page, {
+    safe() {},
+    choices() {},
+    h(tag, ...args) {
+      const node = {
+        ...element(tag, ...args),
+        value: "",
+        replaceChildren() {},
+      };
+      if (tag === "input.field") field = node;
+      return node;
+    },
+  });
+  page.emit("go", "server");
+  const { button } = page;
+  button.click = () => button.onclick();
+  const enter = async (props) => {
+    field.onkeydown({ key: "Enter", preventDefault() {}, ...props });
+    await new Promise(setImmediate);
+  };
+  await enter();
+  assert.equal(button.textContent, "Continue");
+  await enter({ repeat: true });
+  assert.deepEqual(tests, [""]);
+  await enter({ isComposing: true });
+  assert.deepEqual(tests, [""]);
+  await enter();
+  assert.deepEqual(tests, ["", "one"]);
+});
+
 test("a rejected ChatGPT choice stays in setup and does not advance", async () => {
   const page = renderSetup(
     { platform: "darwin", onboarded: true, provider: "here" },
