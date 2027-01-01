@@ -307,9 +307,65 @@ function windows() {
     );
     if (!send(1, b, 40)) throw Error(blocked);
   }
+  // Window titles are untrusted. Only the installed Calculator package
+  // counts, never a window named Calculator or a similarly named program.
+  let family;
+  function calculator(window) {
+    if (!standing(window) || long(window, -20) & (0x80 | 0x08000000)) return;
+    const id = Buffer.alloc(4);
+    if (!owner(window, id)) return;
+    const pid = id.readUInt32LE();
+    if (!pid || pid === process.pid) return;
+    const program = opened(0x1000, 0, pid);
+    if (!program) return;
+    try {
+      family ??= system.func(
+        "int GetPackageFamilyName(void *, _Inout_ uint32_t *, void *)",
+      );
+      const length = [128];
+      const data = Buffer.alloc(256);
+      if (
+        family(program, length, data) === 0 &&
+        data.toString("utf16le", 0, (length[0] - 1) * 2) ===
+          "Microsoft.WindowsCalculator_8wekyb3d8bbwe"
+      )
+        return pid;
+    } finally {
+      close(program);
+    }
+  }
   return {
     active,
     focus,
+    reuseCalculator(signal) {
+      const changed = "Paused · The target changed. Ask again.";
+      signal.throwIfAborted();
+      const start = active();
+      let candidate, pid;
+      // Bound the walk even while another app rearranges its windows.
+      let window = highest(null);
+      for (let i = 0; window && i < 1000; i++, window = below(window, 2)) {
+        const found = calculator(window);
+        if (!found) continue;
+        if (candidate) throw Error(changed);
+        candidate = window;
+        pid = found;
+      }
+      signal.throwIfAborted();
+      if (window || active() !== start) throw Error(changed);
+      if (!candidate) return null;
+      mayUse(start, candidate);
+      signal.throwIfAborted();
+      if (
+        calculator(candidate) !== pid ||
+        active() !== start ||
+        (start !== candidate && !focus(candidate)) ||
+        active() !== candidate ||
+        calculator(candidate) !== pid
+      )
+        throw Error(changed);
+      return candidate;
+    },
     passing: (window) => taskbar(className(window)),
     // Whether only the desktop or the taskbar is there.
     bare(p) {

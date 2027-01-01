@@ -82,6 +82,13 @@ function desktop(platform, client, extra = {}, wait = async () => {}, app) {
     "./linux": { linux: () => driver },
     "./updates": { Updates: class {} },
     "node:child_process": {
+      spawn(file) {
+        state.onLaunch(file);
+        const child = new EventEmitter();
+        child.unref = () => {};
+        queueMicrotask(() => child.emit("spawn"));
+        return child;
+      },
       execFile(file, args, done) {
         assert.equal(file, "/usr/bin/open");
         state.onOpen(args);
@@ -130,7 +137,7 @@ function desktop(platform, client, extra = {}, wait = async () => {}, app) {
       visibility = { park: () => false, restore() {}, review() {} };
       guard.read = async () => String(state.frame);
       guard.delay = async () => {};
-      return { act, cancel, guard, config, arm, disarm,
+      return { act, cancel, guard, config, arm, disarm, rememberRequest,
         place: () => followScreen(),
         point: () => cursor(),
         shared: () => shared().id,
@@ -1085,7 +1092,7 @@ test("X11 keeps repeated and non-layout characters intact, one code point at a t
       "--file",
       "-",
     ]);
-    assert.equal(signal, desk.guard.signal);
+    assert.equal(signal, undefined);
     sent.push(value);
   }).type;
   await desk.act([{ action: "type", text }]);
@@ -1237,7 +1244,7 @@ test("X11 credits Live only for completed characters, including the focus check"
   assert.deepEqual(credits, [5 + 17 + 12]);
 });
 
-test("Stop aborts a running X11 typing helper before any later step", async () => {
+test("Stop cancels typing before any later step", async () => {
   const desk = desktop("linux");
   const started = Promise.withResolvers();
   const helper = Promise.withResolvers();
@@ -1798,4 +1805,36 @@ test("Enter in a Mac program without an ID is asked about, since it could be a t
     await desk.act([{ ...press, effect: "none" }]);
     assert.deepEqual(desk.approvals, asked);
   }
+});
+
+test("a calculation reuses Calculator and discards keys planned for an empty display", async () => {
+  const desk = desktop("win32");
+  let calls = 0;
+  desk.driver.reuseCalculator = (signal) => {
+    signal.throwIfAborted();
+    calls++;
+    return (desk.focus = "calculator");
+  };
+  desk.rememberRequest("Calculate 345 multiplied by 678.");
+  const result = await desk.act([
+    { action: "open", text: "calculator" },
+    press,
+  ]);
+  assert.equal(calls, 1);
+  assert.match(result, /already open/i);
+  assert.deepEqual(desk.keys, []);
+  assert.equal(desk.focus, "calculator");
+});
+test("an explicit request for another Calculator window still launches one", async () => {
+  const desk = desktop("win32");
+  const launched = [];
+  desk.driver.reuseCalculator = () => assert.fail("existing window");
+  desk.onLaunch = (program) => {
+    launched.push(program);
+    desk.focus = "new window";
+  };
+  desk.rememberRequest("Open Calculator in a new window.");
+  await desk.act([{ action: "open", text: "calculator" }]);
+  assert.deepEqual(launched, ["calc.exe"]);
+  assert.deepEqual(desk.keys, []);
 });

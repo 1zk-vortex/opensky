@@ -292,3 +292,73 @@ test("both halves of Opensky's own double click count as one press", (t) => {
   assert.equal(driver.clicks(), ++expected);
   assert.equal(driver.clicks(), ++expected);
 });
+
+test("only one verified Windows Calculator window can be reused", () => {
+  const family = "Microsoft.WindowsCalculator_8wekyb3d8bbwe";
+  for (const outcome of [
+    "front",
+    "behind",
+    "absent",
+    "switched",
+    "ambiguous",
+    "replaced",
+    "blocked",
+    "denied",
+    "cancelled",
+  ]) {
+    const windows = [11, 12, 15];
+    owners[15] = 505;
+    levels[505] = normal;
+    const selected = [];
+    front = 11;
+    let seen = 0;
+    Object.assign(calls, {
+      GetTopWindow: () => windows[0],
+      GetWindow: (window) => windows[windows.indexOf(window) + 1],
+      IsWindowVisible: () => true,
+      IsIconic: () => false,
+      GetWindowLongW: () => 0,
+      DwmGetWindowAttribute: () => 0,
+      GetPackageFamilyName(handle, size, data) {
+        const target =
+          outcome === "front"
+            ? "p501"
+            : outcome === "blocked"
+              ? "p502"
+              : "p505";
+        if (outcome === "switched") {
+          front = 12;
+          return 15700;
+        }
+        if (
+          outcome === "absent" ||
+          (handle !== target && !(outcome === "ambiguous" && handle === "p502"))
+        )
+          return 15700;
+        if (outcome === "replaced" && seen++) return 15700;
+        size[0] = family.length + 1;
+        data.write(family, "utf16le");
+        return 0;
+      },
+      SetForegroundWindow(w) {
+        selected.push(w);
+        if (outcome === "denied") return 0;
+        front = w;
+        return 1;
+      },
+    });
+    const controller = new AbortController();
+    if (outcome === "cancelled") controller.abort();
+    const run = () => driver.reuseCalculator(controller.signal);
+    if (["front", "behind"].includes(outcome))
+      assert.equal(run(), outcome === "front" ? 11 : 15);
+    else if (outcome === "absent") assert.equal(run(), null);
+    else assert.throws(run, /aborted|target changed|blocked input/, outcome);
+    assert.deepEqual(
+      selected,
+      ["behind", "denied"].includes(outcome) ? [15] : [],
+      outcome,
+    );
+    assert.equal(open.size, 0);
+  }
+});

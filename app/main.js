@@ -3241,6 +3241,34 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
     if (a === "open") {
       if (!localOnly) await check();
       signal.throwIfAborted();
+      // A calculation can start from an earlier result. If Calculator
+      // already exists, never type keys intended for a blank window.
+      if (
+        windows &&
+        s.text === "calculator" &&
+        !resolveStep &&
+        !lesson &&
+        !windowOnly.active &&
+        !guard.concurrent &&
+        (localOnly ||
+          (/^(?:open (?:the )?calculator\b|calculate\b|what(?: is|’s|'s) [0-9])/i.test(
+            request?.text ?? "",
+          ) &&
+            !/\b(?:new|another|second|separate|fresh)\b/i.test(request.text)))
+      ) {
+        checkCapture?.();
+        const existing = driver.reuseCalculator(signal);
+        if (existing) {
+          if (localOnly) return;
+          hand.there = true;
+          hand.atApp = () => driver.active() === existing;
+          await verify();
+          signal.throwIfAborted();
+          if (!hand.atApp())
+            throw Error("Paused · The target changed. Ask again.");
+          return "Calculator was already open. No following steps were sent. Check the display before continuing.";
+        }
+      }
       if (localOnly) {
         await openLocal(s.text, signal);
         returned = null;
@@ -3387,7 +3415,8 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       }
       if (a === "scroll") {
         await check();
-        await driver.scroll(s.dy);
+        if (driver.hypr) await driver.scroll(s.dy, signal, check);
+        else await driver.scroll(s.dy);
       }
       // It arrived. Where the mouse goes now makes no difference to it.
       steering = false;
