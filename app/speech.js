@@ -27,6 +27,37 @@ function power(data, ceiling = Infinity) {
 function isLoud(data) {
   return power(data) > audible;
 }
+// Compare the shape of the sound, independent of volume. Products at
+// several short delays distinguish a steady hum or hiss from words mixed
+// into it. Keep just the ratios, never samples from an earlier block.
+function profile(data, level) {
+  if (level < 100 ** 2 || data.length < 128) return;
+  const count = data.length / 2;
+  const ratios = [];
+  for (const lag of [1, 3, 6, 10, 16, 24, 35, 48]) {
+    let both = 0,
+      energy = 0;
+    for (let i = lag; i < count; i++) {
+      const a = data.readInt16LE(i * 2),
+        b = data.readInt16LE((i - lag) * 2);
+      both += a * b;
+      energy += a * a + b * b;
+    }
+    ratios.push(energy ? (2 * both) / energy : 0);
+  }
+  // A stuck sample or alternating extremes don't identify a room.
+  if (ratios.every((r) => Math.abs(r) > 0.998)) return;
+  return ratios;
+}
+function matches(profile, other, tolerance = 0.16) {
+  return (
+    profile &&
+    other &&
+    profile.reduce((sum, value, i) => sum + (value - other[i]) ** 2, 0) <
+      tolerance
+  );
+}
+
 // A fan or a hissing headset can stay above the fixed limit all day, and then
 // no request ever seems to end. Speech always has gaps, so the quietest moments
 // of the last three seconds are the room itself.
@@ -34,6 +65,70 @@ class Room {
   levels = [];
   floor = 0;
   limit = audible;
+  history = [];
+  repeating = 0;
+  // A moving fan can change pitch at every turn. Only count a cycle
+  // that recurs throughout three seconds. Compare to the sound expected
+  // at this instant, never to a list of sounds heard during speech.
+  repeats(shape) {
+    const h = this.history;
+    h.push(shape);
+    if (h.length > 150) h.shift();
+    if (this.cycle) {
+      const expected = this.cycle[this.phase];
+      this.phase = (this.phase + 1) % this.cycle.length;
+      if (matches(shape, expected, 0.04)) {
+        this.repeating++;
+        this.misses = 0;
+        return true;
+      }
+      this.repeating = 0;
+      if (++this.misses >= 150) this.cycle = null;
+    }
+    if (!this.cycle && h.length === 150 && ++this.sinceCheck >= 25) {
+      this.sinceCheck = 0;
+      // A cycle can have brief dips. In a quiet room, louder blocks
+      // must still count as words even if they have the same pitch.
+      if (
+        !h.every(Boolean) ||
+        this.levels.filter((level) => level > audible).length < 120
+      )
+        return false;
+      for (let period = 10; period <= 50; period++) {
+        if (
+          !h.slice(period).every((current, i) => matches(current, h[i], 0.04))
+        )
+          continue;
+        this.cycle = h.slice(-period);
+        this.repeating = h.length;
+        this.phase = this.misses = 0;
+        return true;
+      }
+    }
+    return false;
+  }
+  sinceCheck = 24;
+  // Only learn a sound that has stayed nearly the same for a second.
+  // Compare to the last learned sound while somebody talks. Otherwise
+  // the first pause in their sentence would have to teach it again.
+  background(data, level) {
+    const shape = profile(data, level);
+    const periodic = this.repeats(shape);
+    if (!shape) {
+      this.candidate = null;
+      return false;
+    }
+    if (!matches(shape, this.candidate)) {
+      this.candidate = shape.slice();
+      this.consistent = 1;
+    } else {
+      const n = ++this.consistent;
+      for (let i = 0; i < shape.length; i++)
+        this.candidate[i] += (shape[i] - this.candidate[i]) / n;
+      if (n === 50) this.known = this.candidate.slice();
+    }
+    return periodic || (this.floor >= audible && matches(shape, this.known));
+  }
   // A single hit on a key can carry more energy than a whole vowel. When
   // waiting for speech to begin, cap what its peak counts for. The audio itself
   // stays the same.
@@ -54,6 +149,7 @@ class Room {
         ),
       );
     }
+    if (this.background(data, level)) return false;
     const { limit } = this;
     return (limitPeaks ? power(data, limit * 4 ** 2) : level) > limit;
   }
@@ -382,6 +478,17 @@ class Speech {
       if (this.room.limit > 2 * this.limit) this.settle();
       this.loud = loud ? this.loud + 1 : 0;
       this.blocks++;
+      // At startup the whole clip can have been the pattern we just
+      // learned. Keep the lead-in for any words about to follow. A
+      // single earlier block outside the pattern preserves the clip.
+      if (
+        this.blocks >= 150 &&
+        this.room.repeating >= this.blocks &&
+        this.sound
+      ) {
+        this.sound = 0;
+        this.parts = this.parts.slice(-14);
+      }
       if (this.loud >= wordBlocks) this.steady = this.blocks;
       if (loud) this.sound++;
       const limit = this.recognize ? thinkingBlocks : this.pauseBlocks;
