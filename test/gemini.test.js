@@ -1924,3 +1924,62 @@ test("Gemini pauses after 20 rounds instead of calling it a failure", async (t) 
   assert.equal(actions.length, 20);
   assert.deepEqual(errors, [longPause]);
 });
+
+test("a Live request for a key or a named app cannot turn into a click", async (t) => {
+  for (const provider of ["gemini", "routerlive"])
+    for (const words of [
+      "Press the Windows key.",
+      "Press the W key.",
+      "Press Enter.",
+      "Open Calculator.",
+    ]) {
+      const { bot, actions } = setup(t, provider, { platform: "win32" });
+      await start(bot);
+      bot.audio(Buffer.alloc(bot.direct ? 640 : 960));
+      await flush();
+      for (const transcript of bot.direct
+        ? [words.slice(0, 5), words.slice(5)]
+        : [words])
+        await bot.receive({ spoken: true, transcript });
+      assert.deepEqual(actions, []);
+      const click = { action: "click", effect: "none", x: 100, y: 900 };
+      await assert.rejects(
+        bot.receive({ calls: [{ ...call, args: { steps: [click] } }] }),
+        /did not match/,
+      );
+      assert.deepEqual(actions, []);
+    }
+});
+test("one exact key survives Live, including the review, without a follow-up click", async (t) => {
+  const { bot, actions } = setup(t, "gemini", { platform: "win32" });
+  await start(bot);
+  await bot.ask("Press the Windows key");
+  const key = { action: "press", text: "ctrl+escape", effect: "send" };
+  await bot.receive({
+    calls: [
+      {
+        ...call,
+        args: {
+          steps: [key, { action: "click", effect: "none", x: 100, y: 900 }],
+        },
+      },
+    ],
+  });
+  assert.deepEqual(actions, [[key]]);
+});
+test("an exact Live request cannot silently switch apps or keys", async (t) => {
+  for (const [text, action, other] of [
+    ["Open Calculator.", "open", "notepad"],
+    ["Press the W key.", "press", "enter"],
+  ]) {
+    const { bot, actions } = setup(t, "gemini", { platform: "win32" });
+    await start(bot);
+    await bot.ask(text);
+    const step = { action, text: other, effect: "none" };
+    await assert.rejects(
+      bot.receive({ calls: [{ ...call, args: { steps: [step] } }] }),
+      /did not match/,
+    );
+    assert.deepEqual(actions, []);
+  }
+});

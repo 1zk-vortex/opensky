@@ -399,12 +399,12 @@ class Gemini {
       .trim()
       .replace(/[.!?]+$/, "")
       .trim();
-    const step = local(text, this.language);
-    const newTab = step?.action === "press" && step.text === "primary+t";
-    turn.builtin =
-      step?.action === "scroll" || newTab || /^press space$/i.test(text)
-        ? step
-        : null;
+    const step = local(text, this.language, this.platform);
+    // Only a complete command constrains a call. A later fragment can
+    // turn it into a longer request, so replace the constraint every time.
+    turn.builtin = ["scroll", "press", "open"].includes(step?.action)
+      ? step
+      : null;
     turn.target = /^(?:point (?:at|to)|highlight) (?:the )?(.{1,120})$/i.exec(
       text,
     )?.[1];
@@ -602,7 +602,16 @@ class Gemini {
     if (single) {
       const first = batches[0][0];
       if (turn.builtin) {
-        if (first.action !== turn.builtin.action)
+        // Never turn a different app or shortcut into permission to run
+        // one from a partial transcript. Only the existing tab and space
+        // shortcuts can correct a proposed key.
+        if (
+          first.action !== turn.builtin.action ||
+          (first.action === "open" && first.text !== turn.builtin.text) ||
+          (first.action === "press" &&
+            !["primary+t", "space"].includes(turn.builtin.text) &&
+            first.text !== turn.builtin.text)
+        )
           throw Error("Action did not match the spoken command.");
         // Correct the command without dropping a reason to ask for review.
         const step = { ...turn.builtin };
