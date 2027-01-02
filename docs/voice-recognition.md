@@ -148,6 +148,20 @@ We also tried five synthetic backgrounds (a tone, broadband noise, two tones tog
 
 We separately streamed the same 64 clips through the complete 0.9.22 and updated pipelines with Small on Apple silicon. We used the Samantha computer voice and verified the audio hashes in all four rooms. Both builds got 52 transcripts exactly right (16 in quiet, 11 with a fan, 10 with a loud fan and 15 with a hum), kept working through all 15 background sounds and stopped for all 16 corrections. Neither run had a server error. These results leave room for better recognition, especially with a loud fan. They do not predict results with music, conversations or real microphones.
 
+### When the noise has no pattern
+
+Music, a TV and other people change all the time, so the detector can’t learn them. Since 2 January 2027 a request also ends once the sound has stayed below a third of the loudness of the voice for 1.2 seconds. The voice is the loudest 0.4 seconds of the clip.
+
+We mixed 14 recordings of a person’s requests with 140 room sounds at three levels: eight made ones, such as a hum and a simple tune, and everyday recordings from [ESC-50](https://github.com/karolpiczak/ESC-50). Each room sound played for 4.6 seconds before the request and 6 seconds after it. The 11,788 mixes went through the detectors of 0.9.22 and of this version, half as direct audio and half with a local transcription stub. This measures where a request starts and ends, not how well the words are recognized.
+
+| Of 11,788 mixes | 0.9.22 | Now |
+| --- | --- | --- |
+| The whole request in one clip | 8,484 | 10,191 |
+| Also sent within 1.5 seconds | 5,207 | 6,703 |
+| Not sent within 6 seconds | 2,873 | 1,170 |
+
+34 mixes got worse: 14 were split in two, 13 lost a soft start and 7 weren’t sent in time. A sound nearly as loud as the voice still keeps a request open. In a quiet room nothing changed for the same recordings, also when the second half of a request was up to 18 dB softer than the first or a bang came before it. All of this is mixed audio. We haven’t tested a real microphone next to a loudspeaker.
+
 [The packaged speech check](../scripts/check-whisper.js) also runs a short Arabic request, “افتح التقويم”, with the Arabic language selected. [The fixture](../test/fixtures/calendar-ar.pcm) is the Majed computer voice at 16 kHz, mono, signed 16-bit PCM. The check looks for the word for calendar and verifies that the server is still running. A single phrase cannot establish Arabic recognition accuracy or reproduce a fault on a particular PC.
 
 ### A second reading, and staying in English
