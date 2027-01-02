@@ -420,11 +420,13 @@ Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a M
 </tr>
 </table>
 
-**Code and tests.** [bar.js](app/bar.js) and [bar.css](app/bar.css) draw it, with parts from [ui.js](app/ui.js) and [ui.css](app/ui.css). [bar-bounds.js](app/bar-bounds.js) keeps it on the screen, [visibility.js](app/visibility.js) hides and returns it, and [wave.js](app/wave.js) draws your voice as mountains. Tests: [bar bounds](test/bar-bounds.test.js), [bar preview](test/bar-preview.test.js), [window lifecycle](test/window-lifecycle.test.js).
+**Code and tests.** [bar.js](app/bar.js) and [bar.css](app/bar.css) draw it, with parts from [ui.js](app/ui.js) and [ui.css](app/ui.css). [bar-bounds.js](app/bar-bounds.js) keeps it on the screen, [visibility.js](app/visibility.js) hides and returns it, and [wave.js](app/wave.js) keeps the mountains that follow your voice sharp even when only the bar’s height changes. Tests: [bar bounds](test/bar-bounds.test.js), [bar preview](test/bar-preview.test.js), [window lifecycle](test/window-lifecycle.test.js).
 
 ## Voice
 
 Voice works as soon as you install Opensky. A speech program called Whisper is inside the app and turns what you say into text on your computer. It’s free and works offline, and your AI only gets the text.
+
+The first time Whisper starts, Opensky checks that it answers and asks it to read a second of silence. Both checks share one minute. If that runs out, Opensky stops the program. The next request can start it again. On a Windows PC with both speech programs, a processor or memory access fault while reading speech switches the next request to the compatible program. It can also finish startup after repeated crashes. Opensky never plays a failed request back.
 
 On a Mac with Apple silicon, Opensky includes multilingual Whisper Small. Intel Macs, Windows and Linux use multilingual Base. For short requests from 0.8 to 5.12 seconds, Small processes a shorter window of silence around the complete recording. For English clips from 0.8 through 1 second, Small skips word timing to avoid long delays. Very short words such as “Stop” can need more context, so clips under 0.8 seconds keep the longer window and normal timing. On **Automatic**, the bundled server can use the same audio processing for the words and the language check. It starts fresh with each clip.
 
@@ -445,7 +447,9 @@ On a Mac with Apple silicon, Opensky includes multilingual Whisper Small. Intel 
 
 Two short requests can become text in the wrong order. The one said last counts, and the earlier one can’t interrupt it any more, not even with “Stop”.
 
-**In a noisy room.** A fan or a hissing headset never goes quiet. After three seconds Opensky knows how loud the room is, from the quietest moments in that time, and waits for quiet compared with that. If the room alone was too quiet to start the recording, Opensky keeps the opening words even when they were soft, such as “do not” before “scroll down”. It keeps only loudness levels, in memory. Other people’s voices still count as speech.
+**In a noisy room.** A fan or a hissing headset never goes quiet. After three seconds Opensky knows how loud the room is, from the quietest moments in that time, and waits for quiet compared with that. It also learns the sound of a steady hum or hiss, or a fan whose pitch repeats, so it still hears the end of your request when the volume changes. If the room alone was too quiet to start the recording, Opensky keeps the opening words even when they were soft, such as “do not” before “scroll down”.
+
+Music, a TV or people in the background have no such pattern. So a request also ends once everything has stayed below a third of the loudness of your voice for 1.2 seconds. If the room was quiet before you spoke, that takes six seconds, because you could be going on more softly. What’s left of the noise doesn’t start another request. For ten seconds, or until it has been quiet for three, only a voice above that third does. So in a noisy room, say “Stop” about as loudly as your request. Music or people nearly as loud as you still count as speech. The recording itself stays the same. Opensky keeps only loudness levels and a few figures about the sound, in memory.
 
 When detecting the start of a local request, Opensky limits how much a short noise like a key tap counts. Before asking Small for words, it checks for clips that sound like silence or pure hiss throughout. Those count as no words. If even 40 ms passes the check, Small receives the entire clip unchanged. Very faint words under a loud hiss can still be missed.
 
@@ -538,13 +542,13 @@ Opensky understands many short requests by itself. They run at once, don’t nee
 
 | Rule | What must stay true |
 | --- | --- |
-| **CMD-1** | The whole sentence has to match. “Scroll down and then send it” isn’t a built-in command, so it goes to your AI in one piece. When Gemini Live has heard exactly “open a new tab” before the first action, it can send only the open-tab shortcut, once. The transcript alone sends no keys and the usual reviews still apply. |
+| **CMD-1** | The whole sentence has to match. “Scroll down and then send it” isn’t a built-in command, so it goes to your AI in one piece. When Gemini Live has heard exactly “open a new tab” before the first action, it can send only the open-tab shortcut, once. If Gemini Live starts “Press the Windows key” or “Press Ctrl C” with anything else, nothing runs and it hears once which key you asked for. “Press Home” can also be a button on the screen, so there it decides. The transcript alone sends no keys and the usual reviews still apply. |
 | **CMD-2** | “Hey Opensky”, “can you” and “please” are fine, but not needed. The greeting can end with a comma, a period or an exclamation mark. “Hey Opensky” turns on the microphone only if you chose that (VOICE-22). On its own it isn’t a request, so Opensky goes on listening. |
 | **CMD-3** | Built-in commands that you say or type run without a question, because you asked for exactly that. |
 | **CMD-4** | What comes after `type` is typed as it is, even if it looks like a command. |
 | **CMD-5** | “A little more” only works within 15 seconds of scrolling, and it scrolls the same way. If a typed follow-up pauses, **Carry on** and **Try again** keep that direction and run locally. |
-| **CMD-6** | `open` only starts apps on a fixed list. Both “open my download folder” and “open my downloads folder” open Downloads. “Open download” alone has no shortcut. Opensky never searches for a program by a name it was given. For an unlisted app, the AI can use a clearly identified icon on the screen or explain the limit. On Windows, `open chrome` checks Chrome’s standard system folders first, then the current user’s installation. On Linux it starts Google Chrome, or Chromium if Chrome isn’t installed. The calculator, calendar, text editor and camera there are those of the desktop in use, or another one from the list if that isn’t installed. `open settings` only opens those of the desktop in use. Apps from Flatpak count too. A local launch says **Done** only if Opensky can identify the requested app in front. Otherwise it asks **Did that work?** without taking a picture or trying again. |
-| **CMD-7** | “Press Command A”, “Press Command+A” and “Press Command-A” mean the same local shortcut. Whisper can mix spaces and plus signs, as in “Press Command Shift + P”. An empty key between two plus signs still makes the shortcut invalid. A shortcut must end with exactly one key, which can have a name like “Page Down”. “Press Next” means a button on the screen, so it goes to your AI. As a step in a saved workflow, `press next` is still Page Down. |
+| **CMD-6** | `open` only starts apps on a fixed list. Both “open my download folder” and “open my downloads folder” open Downloads. “Open download” alone has no shortcut. Opensky never searches for a program by a name it was given. For an unlisted app, the AI can use a clearly identified icon on the screen or explain the limit. On Windows, a calculation or “Open Calculator” brings back the Calculator window you used last, unless it’s minimized or Windows refuses. When that happens, any keys planned for an empty window are dropped. On Windows, `open chrome` checks Chrome’s standard system folders first, then the current user’s installation. On Linux it starts Google Chrome, or Chromium if Chrome isn’t installed. The calculator, calendar, text editor and camera there are those of the desktop in use, or another one from the list if that isn’t installed. `open settings` only opens those of the desktop in use. Apps from Flatpak count too. A local launch says **Done** only if Opensky can identify the requested app in front. Otherwise it asks **Did that work?** without taking a picture or trying again. |
+| **CMD-7** | “Press Command A”, “Press Command+A” and “Press Command-A” mean the same local shortcut. Whisper can mix spaces and plus signs, as in “Press Command Shift + P”. An empty key between two plus signs still makes the shortcut invalid. “Press the W key” taps W once. On Windows, “Press the Windows key” opens Start with Ctrl+Esc. A shortcut must end with exactly one key, which can have a name like “Page Down”. “Press Next” means a button on the screen, so it goes to your AI. As a step in a saved workflow, `press next` is still Page Down. |
 | **CMD-8** | Sentence endings such as 。, ！ and ？ work on complete commands, and so does the “¡” in front of a Spanish one. A period that names a key, as in `press primary+.`, stays part of the shortcut. In Chinese, “往上滑” and “往下滑” scroll up and down locally. Spanish “Desplázate hacia abajo” and “Desplázate hacia arriba” stay local when Whisper writes the verb as “desplazate” or “desplásate”. Only complete commands match. |
 | **CMD-9** | “Scroll down” scrolls what’s under your mouse. If that’s the bar, the desktop, the taskbar, the Dock or the menu bar, the window you’re in scrolls instead, or the one on top if that’s minimized. So it also works right after pressing the microphone, or without a hand on the mouse. On a Mac and on Windows, the mouse goes back to where it was. On Wayland it always scrolls under the mouse. |
 
@@ -633,6 +637,8 @@ On Windows, the pointer tip, label and click use the same physical pixel, even a
 
 On Windows, the input methods for Japanese and for Chinese in Taiwan take typed text for the start of a word. Return would then only confirm the word and not send the message. So if one of them is on, Opensky switches it off for as long as the text takes, then on again, also if you stop it halfway. The ones for Simplified Chinese, Hong Kong and Korean leave the text alone.
 
+On Hyprland, niri and Sway, a scroll sends individual wheel steps. Stop or a change of focus interrupts the remaining steps.
+
 On Linux there’s only one pointer, so Opensky moves yours. You can keep using the mouse while it thinks or types. Before a click or a scroll it waits until the pointer has rested for a quarter of a second, because you could be dragging something. If your hand moves the mouse during the click itself, it pauses. With **Slower mouse** on, it checks the target before the last move onto a button. That way the button can light up under the pointer without interrupting the click.
 
 When you click **Allow**, you take that one pointer away from where Opensky left it, and something there can stop being lit up. If the button then looks different, Opensky puts the pointer back once and looks again before it clicks. If the button still looks different, it doesn’t click.
@@ -677,7 +683,7 @@ Some Windows buttons can only be clicked with a mouse. When Windows identifies o
 
 A Windows button that opens a dialog often answers only once that dialog has closed. After the app has been asked to press the button, Opensky waits less than half a second for the answer. Then it looks at the screen, as after a click with the pointer. It never presses twice.
 
-With **Share button names** on, your AI can pick a control directly from the current picture’s list. Opensky checks the same control in the same window and asks as usual. If a button chosen this way doesn’t support a direct press, Opensky pauses. On a Mac and on X11, it clicks such a button with the pointer instead, like a link, once the app confirms that it’s the same button.
+With **Share button names** on, your AI can pick a control directly from the current picture’s list. If rounding the center would point outside the control or make the target ambiguous, Opensky sends the exact center instead. Opensky checks the same control in the same window and asks as usual. If a button chosen this way doesn’t support a direct press, Opensky pauses. On a Mac and on X11, it clicks such a button with the pointer instead, like a link, once the app confirms that it’s the same button.
 
 On Windows, that list also has the entries of lists, such as the pages in Settings or the files in File Explorer. If an entry has a button of its own, the button comes first.
 
@@ -829,7 +835,7 @@ You never have to fight Opensky for your computer.
 
 | Rule | What must stay true |
 | --- | --- |
-| **STOP-1** | After Stop, nothing more is clicked or typed. Work that was still waiting is thrown away. |
+| **STOP-1** | After Stop, nothing more is clicked or typed. Work that was still waiting is thrown away. On X11 and Hyprland, a character that has already started is finished, so its key doesn’t stay down. |
 | **STOP-2** | Pressing Stop also ends the microphone, screen sharing and the connection to the AI. Saying it during work ends the work first (VOICE-12). |
 | **STOP-3** | A late answer from an AI can’t start anything again. A request that reaches a closed connection can’t take a new picture or replace the last reply. |
 | **STOP-4** | Stop can’t undo a click that already reached an app, and Opensky doesn’t pretend that it can. |
@@ -982,6 +988,7 @@ npm run cli -- "open the downloads folder"
 | **CLI-6** | With `--json`, a provider selection error produces one error event on stdout before any action. In plain text mode the same error goes to stderr. |
 | **CLI-7** | If PowerShell explicitly reports a security block while capturing the screen, the CLI explains the block without printing helper output or retrying capture. |
 | **CLI-8** | When asked to scroll at a specific point, the CLI can correct a small positioning error. It checks the exact point again before scrolling once. Stop or a changed target prevents the scroll. |
+| **CLI-9** | If a single button changes under the pointer on Linux, the first approval no longer applies. The terminal can ask for a new code. The pointer, new picture, display and focused window must still match. |
 
 On X11 it sends a picture of all your displays, not only the main one. There’s no voice, recording, numbers or workflows yet. Typing by an AI doesn’t work on a Mac or on Windows, and nothing that needs your approval works on Windows. [The full guide](docs/cli.md)
 
@@ -1072,7 +1079,7 @@ The shortcut is Ctrl + Space. If that isn’t free, Opensky tries Alt + Space an
 | **HOME-4** | Opening at login is your choice. Opensky then waits quietly: no bar, no sharing, and no microphone unless you turned on “Hey Opensky”. |
 | **HOME-5** | **Quit Opensky** really quits, including its speech and AI programs. |
 | **HOME-6** | There’s only ever one Opensky running. Opening it again brings back the bar. |
-| **HOME-7** | On Mac, **Dock** and **Both** show the full Opensky app icon at launch and after opening a window. **Menu bar** hides it. If the Dock can’t appear, the menu stays available. |
+| **HOME-7** | On Mac, **Dock** and **Both** use the app’s own icon with the usual macOS margins in the download at launch and after opening a window. **Menu bar** hides it. If the Dock can’t appear, the menu stays available. |
 | **HOME-8** | On Windows, Opensky’s button in the taskbar opens the bar, and you can type in it at once. Alt + Tab and the view of all windows leave Opensky out, so they go to the window you used before. |
 
 ### Screens

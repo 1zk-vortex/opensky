@@ -292,3 +292,94 @@ test("both halves of Opensky's own double click count as one press", (t) => {
   assert.equal(driver.clicks(), ++expected);
   assert.equal(driver.clicks(), ++expected);
 });
+
+test("the verified Windows Calculator used last can be reused", async (t) => {
+  const family = "Microsoft.WindowsCalculator_8wekyb3d8bbwe";
+  const before = { ...calls };
+  t.after(() => {
+    for (const name of Object.keys(calls)) delete calls[name];
+    Object.assign(calls, before);
+    delete owners[15];
+    delete owners[16];
+    delete levels[505];
+    delete levels[506];
+  });
+  // 11 and 12 are other apps. 15 is a Store app’s frame, which belongs to a
+  // program of Windows. The app itself is 16, inside it.
+  owners[15] = 505;
+  owners[16] = 506;
+  levels[505] = levels[506] = normal;
+  for (const [outcome, calculators, result, brought] of [
+    ["in front", ["p501"], 11, []],
+    ["behind another app", ["p506"], 15, [15]],
+    ["two open", ["p501", "p506"], 11, []],
+    ["none open", [], null, []],
+    ["another Store app in the frame", ["p505"], null, []],
+    ["brought forward a moment later", ["p506"], 15, [15]],
+    ["refused by Windows", ["p506"], null, [15]],
+    ["stopped while it comes forward", ["p506"], /aborted/, [15]],
+    ["another app came forward", ["p506"], /target changed/, []],
+    ["another app took its place", ["p506"], /target changed/, []],
+    ["something else came forward", ["p506"], /target changed/, [15]],
+    ["an administrator app", ["p502"], /blocked input/, []],
+    ["cancelled", ["p506"], /aborted/, []],
+  ]) {
+    const windows = [11, 12, 15];
+    const selected = [];
+    const controller = new AbortController();
+    front = 11;
+    let seen = 0;
+    Object.assign(calls, {
+      GetTopWindow: () => windows[0],
+      GetWindow: (window) => windows[windows.indexOf(window) + 1],
+      IsWindowVisible: () => true,
+      IsIconic: () => false,
+      GetWindowLongW: () => 0,
+      DwmGetWindowAttribute: () => 0,
+      GetClassNameW: (window, out) =>
+        window === 15 ? out.write("ApplicationFrameWindow", "utf16le") / 2 : 0,
+      FindWindowExW(window, after, name) {
+        assert.equal(window, 15);
+        assert.equal(name, "Windows.UI.Core.CoreWindow");
+        return 16;
+      },
+      GetPackageFamilyName(handle, size, data) {
+        if (outcome === "another app came forward") front = 12;
+        if (!calculators.includes(handle)) return 15700;
+        if (outcome === "another app took its place" && seen++) return 15700;
+        size[0] = family.length + 1;
+        data.write(family, "utf16le");
+        return 0;
+      },
+      SetForegroundWindow(window) {
+        selected.push(window);
+        if (outcome === "refused by Windows") return 0;
+        if (outcome === "stopped while it comes forward") {
+          front = null;
+          controller.abort();
+          return 1;
+        }
+        if (outcome === "brought forward a moment later") {
+          front = null;
+          setTimeout(() => (front = window), 50);
+          return 1;
+        }
+        front = outcome === "something else came forward" ? 12 : window;
+        return 1;
+      },
+    });
+    if (outcome === "cancelled") controller.abort();
+    const run = () => driver.reuseCalculator(controller.signal);
+    if (result instanceof RegExp) await assert.rejects(run, result, outcome);
+    else assert.equal(await run(), result, outcome);
+    assert.deepEqual(selected, brought, outcome);
+    // The only input is an empty event, right before the window comes forward.
+    assert.deepEqual(
+      sent,
+      brought.map(() => Buffer.alloc(40)),
+      outcome,
+    );
+    sent = [];
+    assert.equal(open.size, 0);
+  }
+});

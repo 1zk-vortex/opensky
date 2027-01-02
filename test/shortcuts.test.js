@@ -638,3 +638,26 @@ test("open still rejects web addresses and anything unlisted", () => {
       text,
     );
 });
+
+test("a single Windows key request opens Start, and an ordinary letter stays one press", () => {
+  for (const [phrase, key] of [
+    ["Press the Windows key.", "ctrl+escape"],
+    ["Press Win key", "ctrl+escape"],
+    ["press the W key", "w"],
+    ["Press W key", "w"],
+  ]) {
+    assert.deepEqual(local(phrase, "en", "win32"), {
+      action: "press",
+      text: key,
+    });
+  }
+  for (const phrase of [
+    "Press the Windows key and type Spotify",
+    "Don't press W key",
+    "press the W key twice",
+    "press the Windows key + R",
+  ])
+    assert.equal(local(phrase, "en", "win32"), undefined);
+  for (const os of ["darwin", "linux"])
+    assert.equal(local("press the Windows key", "en", os), undefined);
+});

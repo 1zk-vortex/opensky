@@ -1,4 +1,5 @@
 // Bind once. No shell or helper process on the input path.
+const { setTimeout: pause } = require("node:timers/promises");
 const ffi = require("koffi");
 const {
   windowsKeys,
@@ -307,9 +308,79 @@ function windows() {
     );
     if (!send(1, b, 40)) throw Error(blocked);
   }
+  // Window titles are untrusted. Only the installed Calculator package
+  // counts, never a window named Calculator or a similarly named program.
+  let family, inside;
+  function calculator(window) {
+    if (!standing(window) || long(window, -20) & (0x80 | 0x08000000)) return;
+    // Windows puts a Store app into a frame that belongs to another program.
+    const frame = className(window) === "ApplicationFrameWindow";
+    inside ??= lib.func(
+      "void *FindWindowExW(void *, void *, const char16_t *, void *)",
+    );
+    const app = frame
+      ? inside(window, null, "Windows.UI.Core.CoreWindow", null)
+      : window;
+    const id = Buffer.alloc(4);
+    if (!app || !owner(app, id)) return;
+    const pid = id.readUInt32LE();
+    if (!pid || pid === process.pid) return;
+    const program = opened(0x1000, 0, pid);
+    if (!program) return;
+    try {
+      family ??= system.func(
+        "int GetPackageFamilyName(void *, _Inout_ uint32_t *, void *)",
+      );
+      const length = [128];
+      const data = Buffer.alloc(256);
+      if (
+        family(program, length, data) === 0 &&
+        data.toString("utf16le", 0, (length[0] - 1) * 2) ===
+          "Microsoft.WindowsCalculator_8wekyb3d8bbwe"
+      )
+        return pid;
+    } finally {
+      close(program);
+    }
+  }
   return {
     active,
     focus,
+    async reuseCalculator(signal) {
+      const changed = "Paused · The target changed. Ask again.";
+      signal.throwIfAborted();
+      const start = active();
+      // With several open, the one on top is the one used last. Bound the walk
+      // even while another app rearranges its windows.
+      let candidate = highest(null),
+        pid;
+      for (let i = 0; candidate && i < 1000; i++) {
+        pid = calculator(candidate);
+        if (pid) break;
+        candidate = below(candidate, 2);
+      }
+      signal.throwIfAborted();
+      if (active() !== start) throw Error(changed);
+      if (!pid) return null;
+      mayUse(start, candidate);
+      signal.throwIfAborted();
+      if (calculator(candidate) !== pid || active() !== start)
+        throw Error(changed);
+      if (start !== candidate) {
+        // Windows lets a program bring a window forward if the last input came
+        // from it. An empty mouse event neither moves nor presses anything.
+        send(1, Buffer.alloc(40), 40);
+        focus(candidate);
+        // It can take Windows a moment.
+        for (let i = 0; i < 15 && active() !== candidate; i++)
+          await pause(20, undefined, { signal });
+        // It can still refuse. Then open one as usual.
+        if (active() === start) return null;
+      }
+      if (active() !== candidate || calculator(candidate) !== pid)
+        throw Error(changed);
+      return candidate;
+    },
     passing: (window) => taskbar(className(window)),
     // Whether only the desktop or the taskbar is there.
     bare(p) {
