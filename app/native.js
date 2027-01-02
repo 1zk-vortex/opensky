@@ -1,4 +1,5 @@
 // Bind once. No shell or helper process on the input path.
+const { setTimeout: pause } = require("node:timers/promises");
 const ffi = require("koffi");
 const {
   windowsKeys,
@@ -345,7 +346,7 @@ function windows() {
   return {
     active,
     focus,
-    reuseCalculator(signal) {
+    async reuseCalculator(signal) {
       const changed = "Paused · The target changed. Ask again.";
       signal.throwIfAborted();
       const start = active();
@@ -370,6 +371,9 @@ function windows() {
         // from it. An empty mouse event neither moves nor presses anything.
         send(1, Buffer.alloc(40), 40);
         focus(candidate);
+        // It can take Windows a moment.
+        for (let i = 0; i < 15 && active() !== candidate; i++)
+          await pause(20, undefined, { signal });
         // It can still refuse. Then open one as usual.
         if (active() === start) return null;
       }

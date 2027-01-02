@@ -293,7 +293,7 @@ test("both halves of Opensky's own double click count as one press", (t) => {
   assert.equal(driver.clicks(), ++expected);
 });
 
-test("the verified Windows Calculator used last can be reused", (t) => {
+test("the verified Windows Calculator used last can be reused", async (t) => {
   const family = "Microsoft.WindowsCalculator_8wekyb3d8bbwe";
   const before = { ...calls };
   t.after(() => {
@@ -315,7 +315,9 @@ test("the verified Windows Calculator used last can be reused", (t) => {
     ["two open", ["p501", "p506"], 11, []],
     ["none open", [], null, []],
     ["another Store app in the frame", ["p505"], null, []],
+    ["brought forward a moment later", ["p506"], 15, [15]],
     ["refused by Windows", ["p506"], null, [15]],
+    ["stopped while it comes forward", ["p506"], /aborted/, [15]],
     ["another app came forward", ["p506"], /target changed/, []],
     ["another app took its place", ["p506"], /target changed/, []],
     ["something else came forward", ["p506"], /target changed/, [15]],
@@ -324,6 +326,7 @@ test("the verified Windows Calculator used last can be reused", (t) => {
   ]) {
     const windows = [11, 12, 15];
     const selected = [];
+    const controller = new AbortController();
     front = 11;
     let seen = 0;
     Object.assign(calls, {
@@ -351,15 +354,24 @@ test("the verified Windows Calculator used last can be reused", (t) => {
       SetForegroundWindow(window) {
         selected.push(window);
         if (outcome === "refused by Windows") return 0;
+        if (outcome === "stopped while it comes forward") {
+          front = null;
+          controller.abort();
+          return 1;
+        }
+        if (outcome === "brought forward a moment later") {
+          front = null;
+          setTimeout(() => (front = window), 50);
+          return 1;
+        }
         front = outcome === "something else came forward" ? 12 : window;
         return 1;
       },
     });
-    const controller = new AbortController();
     if (outcome === "cancelled") controller.abort();
     const run = () => driver.reuseCalculator(controller.signal);
-    if (result instanceof RegExp) assert.throws(run, result, outcome);
-    else assert.equal(run(), result, outcome);
+    if (result instanceof RegExp) await assert.rejects(run, result, outcome);
+    else assert.equal(await run(), result, outcome);
     assert.deepEqual(selected, brought, outcome);
     // The only input is an empty event, right before the window comes forward.
     assert.deepEqual(

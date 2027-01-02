@@ -3257,7 +3257,8 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
             !/\b(?:new|another|second|separate|fresh)\b/i.test(request.text)))
       ) {
         checkCapture?.();
-        const existing = driver.reuseCalculator(signal);
+        const existing = await driver.reuseCalculator(signal);
+        signal.throwIfAborted();
         if (existing) {
           if (localOnly) return;
           hand.there = true;
