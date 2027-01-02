@@ -361,6 +361,13 @@ test("the verified Windows Calculator used last can be reused", (t) => {
     if (result instanceof RegExp) assert.throws(run, result, outcome);
     else assert.equal(run(), result, outcome);
     assert.deepEqual(selected, brought, outcome);
+    // The only input is an empty event, right before the window comes forward.
+    assert.deepEqual(
+      sent,
+      brought.map(() => Buffer.alloc(40)),
+      outcome,
+    );
+    sent = [];
     assert.equal(open.size, 0);
   }
 });

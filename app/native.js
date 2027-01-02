@@ -365,9 +365,14 @@ function windows() {
       signal.throwIfAborted();
       if (calculator(candidate) !== pid || active() !== start)
         throw Error(changed);
-      if (start !== candidate) focus(candidate);
-      // Windows can refuse to bring it forward. Then open one as usual.
-      if (active() === start && start !== candidate) return null;
+      if (start !== candidate) {
+        // Windows lets a program bring a window forward if the last input came
+        // from it. An empty mouse event neither moves nor presses anything.
+        send(1, Buffer.alloc(40), 40);
+        focus(candidate);
+        // It can still refuse. Then open one as usual.
+        if (active() === start) return null;
+      }
       if (active() !== candidate || calculator(candidate) !== pid)
         throw Error(changed);
       return candidate;
