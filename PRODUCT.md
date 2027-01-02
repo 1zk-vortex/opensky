@@ -540,7 +540,7 @@ Opensky understands many short requests by itself. They run at once, don’t nee
 
 | Rule | What must stay true |
 | --- | --- |
-| **CMD-1** | The whole sentence has to match. “Scroll down and then send it” isn’t a built-in command, so it goes to your AI in one piece. When Gemini Live has heard exactly “open a new tab” before the first action, it can send only the open-tab shortcut, once. An exact request to press a key or open a known app can’t turn into a click. The transcript alone sends no keys and the usual reviews still apply. |
+| **CMD-1** | The whole sentence has to match. “Scroll down and then send it” isn’t a built-in command, so it goes to your AI in one piece. When Gemini Live has heard exactly “open a new tab” before the first action, it can send only the open-tab shortcut, once. If Gemini Live starts “Press the Windows key” or “Press Ctrl C” with anything else, nothing runs and it hears once which key you asked for. “Press Home” can also be a button on the screen, so there it decides. The transcript alone sends no keys and the usual reviews still apply. |
 | **CMD-2** | “Hey Opensky”, “can you” and “please” are fine, but not needed. The greeting can end with a comma, a period or an exclamation mark. “Hey Opensky” turns on the microphone only if you chose that (VOICE-22). On its own it isn’t a request, so Opensky goes on listening. |
 | **CMD-3** | Built-in commands that you say or type run without a question, because you asked for exactly that. |
 | **CMD-4** | What comes after `type` is typed as it is, even if it looks like a command. |

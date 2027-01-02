@@ -1925,61 +1925,96 @@ test("Gemini pauses after 20 rounds instead of calling it a failure", async (t) 
   assert.deepEqual(errors, [longPause]);
 });
 
-test("a Live request for a key or a named app cannot turn into a click", async (t) => {
+test("a Live request for a key cannot turn into a click", async (t) => {
+  const click = { action: "click", effect: "none", x: 100, y: 900 };
   for (const provider of ["gemini", "routerlive"])
-    for (const words of [
-      "Press the Windows key.",
-      "Press the W key.",
-      "Press Enter.",
-      "Open Calculator.",
+    for (const [words, text] of [
+      ["Press the Windows key.", "ctrl+escape"],
+      ["Press the W key.", "w"],
+      ["Press Enter.", "enter"],
+      ["Press Control C.", "ctrl+c"],
     ]) {
       const { bot, actions } = setup(t, provider, { platform: "win32" });
       await start(bot);
-      bot.audio(Buffer.alloc(bot.direct ? 640 : 960));
-      await flush();
-      for (const transcript of bot.direct
-        ? [words.slice(0, 5), words.slice(5)]
-        : [words])
-        await bot.receive({ spoken: true, transcript });
+      const hear = async () => {
+        bot.audio(Buffer.alloc(bot.direct ? 640 : 960));
+        await flush();
+        for (const transcript of bot.direct
+          ? [words.slice(0, 5), words.slice(5)]
+          : [words])
+          await bot.receive({ spoken: true, transcript });
+      };
+      const plan = (id, ...steps) =>
+        bot.receive({ calls: [{ ...call, id, args: { steps } }] });
+      await hear();
       assert.deepEqual(actions, []);
-      const click = { action: "click", effect: "none", x: 100, y: 900 };
-      await assert.rejects(
-        bot.receive({ calls: [{ ...call, args: { steps: [click] } }] }),
-        /did not match/,
-      );
+      await plan("wrong", click);
+      assert.deepEqual(actions, []);
+      // It hears which key was meant, once.
+      const sent = JSON.stringify(bot.ws.sent);
+      assert.match(sent, /Nothing ran\. Action did not match/);
+      assert.ok(sent.includes(`Start with press ${text},`), text);
+      await assert.rejects(plan("again", click), /did not match/);
       assert.deepEqual(actions, []);
     }
 });
-test("one exact key survives Live, including the review, without a follow-up click", async (t) => {
+test("after one wrong step, the key that was asked for still works in Live", async (t) => {
   const { bot, actions } = setup(t, "gemini", { platform: "win32" });
   await start(bot);
   await bot.ask("Press the Windows key");
+  const plan = (id, ...steps) =>
+    bot.receive({ calls: [{ ...call, id, args: { steps } }] });
+  await plan("wrong", { action: "press", text: "win", effect: "none" });
+  assert.deepEqual(actions, []);
+  assert.match(JSON.stringify(bot.ws.sent), /Start with press ctrl\+escape,/);
   const key = { action: "press", text: "ctrl+escape", effect: "send" };
-  await bot.receive({
-    calls: [
-      {
-        ...call,
-        args: {
-          steps: [key, { action: "click", effect: "none", x: 100, y: 900 }],
-        },
-      },
-    ],
-  });
-  assert.deepEqual(actions, [[key]]);
+  await plan("right", key);
+  // The first key is pressed, so the next step is for the AI to choose.
+  const next = { action: "click", effect: "none", x: 100, y: 900 };
+  await plan("next", next);
+  assert.deepEqual(actions, [[key], [next]]);
 });
-test("an exact Live request cannot silently switch apps or keys", async (t) => {
-  for (const [text, action, other] of [
-    ["Open Calculator.", "open", "notepad"],
-    ["Press the W key.", "press", "enter"],
+test("Live takes the same key under another name, and the steps after it", async (t) => {
+  const then = { action: "type", text: "hello", effect: "none" };
+  for (const [platform, words, text] of [
+    ["win32", "Press Control C", "primary+c"],
+    ["linux", "Press Control Shift T", "shift+primary+t"],
+    ["win32", "Press Command C", "ctrl+c"],
+    ["darwin", "Press Command C", "cmd+c"],
+  ]) {
+    const { bot, actions } = setup(t, "gemini", { platform });
+    await start(bot);
+    await bot.ask(words);
+    const key = { action: "press", text, effect: "none" };
+    await bot.receive({ calls: [{ ...call, args: { steps: [key, then] } }] });
+    assert.equal(actions.length, 1, words);
+    assert.equal(actions[0][0].action, "press");
+    assert.deepEqual(actions[0][1], then);
+  }
+  // On a Mac those are two keys.
+  const { bot, actions } = setup(t, "gemini", { platform: "darwin" });
+  await start(bot);
+  await bot.ask("Press Control C");
+  const key = { action: "press", text: "primary+c", effect: "none" };
+  await bot.receive({ calls: [{ ...call, args: { steps: [key] } }] });
+  assert.deepEqual(actions, []);
+});
+test("words that can name a button, an app or more than a key stay with the AI in Live", async (t) => {
+  const click = { action: "click", effect: "none", x: 100, y: 900 };
+  for (const words of [
+    "Press 5",
+    "Press Home",
+    "Press Delete",
+    "Press Next",
+    "Go back",
+    "Open Calculator",
+    "Press Enter and then click Save",
+    "Don't press Enter",
   ]) {
     const { bot, actions } = setup(t, "gemini", { platform: "win32" });
     await start(bot);
-    await bot.ask(text);
-    const step = { action, text: other, effect: "none" };
-    await assert.rejects(
-      bot.receive({ calls: [{ ...call, args: { steps: [step] } }] }),
-      /did not match/,
-    );
-    assert.deepEqual(actions, []);
+    await bot.ask(words);
+    await bot.receive({ calls: [{ ...call, args: { steps: [click] } }] });
+    assert.deepEqual(actions, [[click]], words);
   }
 });
