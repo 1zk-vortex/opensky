@@ -309,11 +309,19 @@ function windows() {
   }
   // Window titles are untrusted. Only the installed Calculator package
   // counts, never a window named Calculator or a similarly named program.
-  let family;
+  let family, inside;
   function calculator(window) {
     if (!standing(window) || long(window, -20) & (0x80 | 0x08000000)) return;
+    // Windows puts a Store app into a frame that belongs to another program.
+    const frame = className(window) === "ApplicationFrameWindow";
+    inside ??= lib.func(
+      "void *FindWindowExW(void *, void *, const char16_t *, void *)",
+    );
+    const app = frame
+      ? inside(window, null, "Windows.UI.Core.CoreWindow", null)
+      : window;
     const id = Buffer.alloc(4);
-    if (!owner(window, id)) return;
+    if (!app || !owner(app, id)) return;
     const pid = id.readUInt32LE();
     if (!pid || pid === process.pid) return;
     const program = opened(0x1000, 0, pid);
@@ -341,28 +349,26 @@ function windows() {
       const changed = "Paused · The target changed. Ask again.";
       signal.throwIfAborted();
       const start = active();
-      let candidate, pid;
-      // Bound the walk even while another app rearranges its windows.
-      let window = highest(null);
-      for (let i = 0; window && i < 1000; i++, window = below(window, 2)) {
-        const found = calculator(window);
-        if (!found) continue;
-        if (candidate) throw Error(changed);
-        candidate = window;
-        pid = found;
+      // With several open, the one on top is the one used last. Bound the walk
+      // even while another app rearranges its windows.
+      let candidate = highest(null),
+        pid;
+      for (let i = 0; candidate && i < 1000; i++) {
+        pid = calculator(candidate);
+        if (pid) break;
+        candidate = below(candidate, 2);
       }
       signal.throwIfAborted();
-      if (window || active() !== start) throw Error(changed);
-      if (!candidate) return null;
+      if (active() !== start) throw Error(changed);
+      if (!pid) return null;
       mayUse(start, candidate);
       signal.throwIfAborted();
-      if (
-        calculator(candidate) !== pid ||
-        active() !== start ||
-        (start !== candidate && !focus(candidate)) ||
-        active() !== candidate ||
-        calculator(candidate) !== pid
-      )
+      if (calculator(candidate) !== pid || active() !== start)
+        throw Error(changed);
+      if (start !== candidate) focus(candidate);
+      // Windows can refuse to bring it forward. Then open one as usual.
+      if (active() === start && start !== candidate) return null;
+      if (active() !== candidate || calculator(candidate) !== pid)
         throw Error(changed);
       return candidate;
     },

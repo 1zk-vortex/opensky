@@ -180,6 +180,13 @@ const slow = 600;
 // “no words” was only about what had been read by then: the noise before “stop”,
 // or the first half of it.
 const wordBlocks = 8;
+// Somebody who talks is mostly louder than the music or the people around them.
+// The loudest 0.4 seconds of a clip are their voice. A door or a key is shorter.
+// What stays below a third of it is the room, even if the room is never quiet.
+const voiceBlocks = 20;
+const besides = 0.3 ** 2;
+// If the room was quiet before, it could also be somebody who goes on softly.
+const softBlocks = 300;
 // After this many answers without words, it's a noise that goes on.
 const noiseAnswers = 3;
 // What belongs to the clip being spoken now.
@@ -188,6 +195,7 @@ const clipState = [
   ...["limit", "overflow"],
   ...["pending", "partialRequest", "held", "late", "skipPreviews"],
   ...["blocks", "steady", "checked", "noises"],
+  ...["voice", "below", "above"],
 ];
 class Speech {
   // `working` says whether an earlier request is still under way.
@@ -202,6 +210,10 @@ class Speech {
     this.start = start;
     this.submit = submit;
     this.late = [];
+    // Whether the room made sounds before this clip. Without time to find out,
+    // it may have.
+    this.noisy = undefined;
+    this.since = this.sounds = this.calm = this.hush = 0;
     this.reset();
   }
   // `complete` says whether these words are a whole built-in command. It must
@@ -432,6 +444,24 @@ class Speech {
     this.loud = 0;
     this.quiet = 0;
     this.active = false;
+    this.voice = [];
+    this.below = this.above = 0;
+  }
+  // Notes how loud the voice in this clip is. Returns whether the sound has been
+  // well below it for so long that only the room is left.
+  faded(level, loud, limit) {
+    const { voice } = this;
+    if (loud && !(voice.length === voiceBlocks && level <= voice.at(-1))) {
+      const at = voice.findIndex((other) => other < level);
+      voice.splice(at < 0 ? voice.length : at, 0, level);
+      voice.splice(voiceBlocks);
+    }
+    if (voice.length < voiceBlocks) return false;
+    this.above = loud && level >= voice.at(-1) * besides ? this.above + 1 : 0;
+    this.below = this.above >= onsetBlocks ? 0 : this.below + 1;
+    return (
+      this.below >= (this.noisy === false ? Math.max(limit, softBlocks) : limit)
+    );
   }
   // The noise of a room starts a clip before anyone knows that it's the room.
   // Then keep only what stands out from it, and a moment before that. Twice the
@@ -451,6 +481,7 @@ class Speech {
     const data = Buffer.from(bytes);
     if (data.length !== this.rate / 25) return;
     const loud = this.room.loud(data, !this.active && !!this.recognize);
+    const level = this.room.levels.at(-1);
     this.parts.push(data);
     if (this.overflow) {
       this.parts = this.parts.slice(-14);
@@ -459,8 +490,12 @@ class Speech {
       this.overflow = false;
       this.quiet = 0;
     } else if (!this.active) {
-      if (this.parts.length > 14) this.parts.shift();
-      this.loud = loud ? this.loud + 1 : 0;
+      this.calm = loud ? 0 : this.calm + 1;
+      if (++this.since > 500 || this.calm >= 150) this.hush = 0;
+      if (loud) this.sounds++;
+      // The first word can be softer than the voice that starts the clip.
+      this.parts.splice(0, this.parts.length - (this.hush ? 75 : 14));
+      this.loud = loud && level >= this.hush ? this.loud + 1 : 0;
       if (this.loud >= onsetBlocks) {
         const prefix = this.parts;
         // The work can end while its last interruption is still being read.
@@ -469,6 +504,9 @@ class Speech {
         if (!this.held) this.start();
         this.parts = prefix;
         this.active = true;
+        if (this.since >= 25)
+          this.noisy =
+            this.sounds - onsetBlocks > (this.since - onsetBlocks) / 10;
         this.blocks = onsetBlocks;
         this.partialBlocks = 0;
         this.sound = onsetBlocks;
@@ -528,8 +566,14 @@ class Speech {
         this.attempts++;
         this.hear(false);
       }
-      const paused = !loud && this.quiet >= limit;
+      const faded = this.faded(level, loud, limit);
+      const paused = faded || (!loud && this.quiet >= limit);
       if (paused || this.parts.length >= longestBlocks) {
+        // What's left of the room isn't the next request. For ten seconds, or
+        // until it has been quiet for three, wait for a voice like this one.
+        const sounds = this.noisy || (faded && this.quiet < limit);
+        this.hush = sounds ? (this.voice.at(-1) ?? 0) * besides : 0;
+        this.since = this.sounds = this.calm = 0;
         this.end();
         this.overflow = !paused;
       } else if (this.recognize) this.decide();

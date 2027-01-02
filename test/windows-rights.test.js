@@ -293,22 +293,36 @@ test("both halves of Opensky's own double click count as one press", (t) => {
   assert.equal(driver.clicks(), ++expected);
 });
 
-test("only one verified Windows Calculator window can be reused", () => {
+test("the verified Windows Calculator used last can be reused", (t) => {
   const family = "Microsoft.WindowsCalculator_8wekyb3d8bbwe";
-  for (const outcome of [
-    "front",
-    "behind",
-    "absent",
-    "switched",
-    "ambiguous",
-    "replaced",
-    "blocked",
-    "denied",
-    "cancelled",
+  const before = { ...calls };
+  t.after(() => {
+    for (const name of Object.keys(calls)) delete calls[name];
+    Object.assign(calls, before);
+    delete owners[15];
+    delete owners[16];
+    delete levels[505];
+    delete levels[506];
+  });
+  // 11 and 12 are other apps. 15 is a Store app’s frame, which belongs to a
+  // program of Windows. The app itself is 16, inside it.
+  owners[15] = 505;
+  owners[16] = 506;
+  levels[505] = levels[506] = normal;
+  for (const [outcome, calculators, result, brought] of [
+    ["in front", ["p501"], 11, []],
+    ["behind another app", ["p506"], 15, [15]],
+    ["two open", ["p501", "p506"], 11, []],
+    ["none open", [], null, []],
+    ["another Store app in the frame", ["p505"], null, []],
+    ["refused by Windows", ["p506"], null, [15]],
+    ["another app came forward", ["p506"], /target changed/, []],
+    ["another app took its place", ["p506"], /target changed/, []],
+    ["something else came forward", ["p506"], /target changed/, [15]],
+    ["an administrator app", ["p502"], /blocked input/, []],
+    ["cancelled", ["p506"], /aborted/, []],
   ]) {
     const windows = [11, 12, 15];
-    owners[15] = 505;
-    levels[505] = normal;
     const selected = [];
     front = 11;
     let seen = 0;
@@ -319,46 +333,34 @@ test("only one verified Windows Calculator window can be reused", () => {
       IsIconic: () => false,
       GetWindowLongW: () => 0,
       DwmGetWindowAttribute: () => 0,
+      GetClassNameW: (window, out) =>
+        window === 15 ? out.write("ApplicationFrameWindow", "utf16le") / 2 : 0,
+      FindWindowExW(window, after, name) {
+        assert.equal(window, 15);
+        assert.equal(name, "Windows.UI.Core.CoreWindow");
+        return 16;
+      },
       GetPackageFamilyName(handle, size, data) {
-        const target =
-          outcome === "front"
-            ? "p501"
-            : outcome === "blocked"
-              ? "p502"
-              : "p505";
-        if (outcome === "switched") {
-          front = 12;
-          return 15700;
-        }
-        if (
-          outcome === "absent" ||
-          (handle !== target && !(outcome === "ambiguous" && handle === "p502"))
-        )
-          return 15700;
-        if (outcome === "replaced" && seen++) return 15700;
+        if (outcome === "another app came forward") front = 12;
+        if (!calculators.includes(handle)) return 15700;
+        if (outcome === "another app took its place" && seen++) return 15700;
         size[0] = family.length + 1;
         data.write(family, "utf16le");
         return 0;
       },
-      SetForegroundWindow(w) {
-        selected.push(w);
-        if (outcome === "denied") return 0;
-        front = w;
+      SetForegroundWindow(window) {
+        selected.push(window);
+        if (outcome === "refused by Windows") return 0;
+        front = outcome === "something else came forward" ? 12 : window;
         return 1;
       },
     });
     const controller = new AbortController();
     if (outcome === "cancelled") controller.abort();
     const run = () => driver.reuseCalculator(controller.signal);
-    if (["front", "behind"].includes(outcome))
-      assert.equal(run(), outcome === "front" ? 11 : 15);
-    else if (outcome === "absent") assert.equal(run(), null);
-    else assert.throws(run, /aborted|target changed|blocked input/, outcome);
-    assert.deepEqual(
-      selected,
-      ["behind", "denied"].includes(outcome) ? [15] : [],
-      outcome,
-    );
+    if (result instanceof RegExp) assert.throws(run, result, outcome);
+    else assert.equal(run(), result, outcome);
+    assert.deepEqual(selected, brought, outcome);
     assert.equal(open.size, 0);
   }
 });

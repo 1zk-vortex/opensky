@@ -133,3 +133,97 @@ test("a fan already pulsing at startup does not go to Whisper as a request", asy
   assert.equal(speech.active, false);
   assert.equal(reads.length, 0);
 });
+
+// A tune that never rests and never repeats: a new note and loudness every
+// fifth of a second.
+function tune() {
+  let seed = 11;
+  const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let until = 0,
+    pitch = 0,
+    level = 0;
+  return (t) => {
+    if (t >= until) {
+      until = t + 0.2;
+      pitch = 150 + 500 * next();
+      level = 0.1 + 0.95 * next();
+    }
+    return (
+      level *
+      (Math.sin(2 * Math.PI * pitch * t) +
+        0.7 * Math.sin(3.1 * Math.PI * pitch * t))
+    );
+  };
+}
+test("music in the room does not keep a request open", () => {
+  for (const local of [false, true]) {
+    const r = room(local, tune());
+    r.speak();
+    let blocks = 0;
+    while (!r.clips.length && blocks < 1000) r.push(900, null, blocks++);
+    assert.ok(blocks <= 90, `${local}: ${blocks * 20} ms`);
+    assert.ok(r.clips[0].length >= report.length);
+    // What's left of the music isn't another request.
+    for (let i = 0; i < 400; i++) r.push(900);
+    assert.equal(r.clips.length, 1);
+    assert.equal(r.speech.active, false);
+    // The next request is one again, with its first word.
+    r.speak();
+    for (let i = 0; i < 90; i++) r.push(900);
+    assert.equal(r.clips.length, 2);
+    assert.ok(r.clips[1].length >= report.length);
+    r.speech.reset();
+  }
+});
+
+// Blocks of a plain voice sound at a given level.
+function quietRoom(local) {
+  const clips = [];
+  const speech = new Speech(
+    () => {},
+    (audio) => clips.push(audio),
+    undefined,
+    16000,
+  );
+  if (local) speech.useLocalTranscription(async () => "make a report");
+  const say = (blocks, level) => {
+    for (let i = 0; i < blocks; i++) {
+      const data = Buffer.alloc(640);
+      for (let j = 0; j < 320; j++)
+        data.writeInt16LE(
+          Math.round(level * tone((320 * i + j) / 16000)),
+          j * 2,
+        );
+      speech.push(data);
+    }
+  };
+  return { clips, speech, say };
+}
+test("in a quiet room, somebody can go on much more softly", () => {
+  for (const local of [false, true]) {
+    const { clips, speech, say } = quietRoom(local);
+    say(200, 20);
+    say(50, 5000);
+    for (let i = 0; i < 3; i++) {
+      say(25, 20);
+      say(40, 900);
+    }
+    assert.equal(clips.length, 0);
+    say(70, 20);
+    assert.equal(clips.length, 1);
+    speech.reset();
+  }
+});
+test("a soft Stop is heard right after a loud request", () => {
+  for (const local of [false, true])
+    for (const before of [0, 200]) {
+      const { clips, speech, say } = quietRoom(local);
+      say(before, 20);
+      say(60, 6000);
+      say(65, 20);
+      assert.equal(clips.length, 1);
+      say(5, 600);
+      assert.equal(speech.active, true);
+      speech.reset();
+    }
+});
